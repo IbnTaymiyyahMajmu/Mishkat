@@ -1,0 +1,52 @@
+# Build the iPhone app on one of GitHub's Macs, since Apple's compiler runs on
+# nothing else, and keep the .ipa it makes as this run's artifact — and, when
+# the run is for a release tag, attach it to that release as Mishkat.ipa,
+# beside Mishkat.apk.
+#
+# The .ipa is unsigned: see ios/README.md for putting it on an iPhone. Run it
+# by hand from the Actions tab ("Build iPhone app" → Run workflow), or by
+# pushing a tag v*.
+name: Build iPhone app
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build the site for the app and the app
+        env:
+          NEXT_PUBLIC_TAFSIR_APP_BASE: ${{ vars.TAFSIR_APP_BASE }}
+          NEXT_PUBLIC_QF_RELAY: ${{ vars.QF_RELAY }}
+        run: npm run ios -- --ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mishkat-ipa
+          path: ios/build/Mishkat.ipa
+          if-no-files-found: error
+
+      # The release may not exist yet when the tag is pushed; the artifact above
+      # has the .ipa either way.
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${GITHUB_REF_NAME}" ios/build/Mishkat.ipa --clobber

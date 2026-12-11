@@ -10,4 +10,12 @@
     <string name="recitation_pause">Pause</string>
     <string name="recitation_previous">Previous ayah</string>
     <string name="recitation_next">Next ayah</string>
+    <!-- The lamp on the home screen, before the app has told it the reader's language: LampWidget.java. -->
+    <string name="lamp_label">Mishkāt · Today’s ayah</string>
+    <string name="lamp_description">Today’s ayah, and one tap back to where you stopped reading.</string>
+    <string name="lamp_today">Today’s ayah</string>
+    <string name="lamp_start">Begin reading</string>
+    <!-- What the launcher shows of the lamp before it is placed -->
+    <string name="lamp_sample_ayah" translatable="false">فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا</string>
+    <string name="lamp_sample_ref" translatable="false">Ash-Sharh 94:5</string>
 </resources>

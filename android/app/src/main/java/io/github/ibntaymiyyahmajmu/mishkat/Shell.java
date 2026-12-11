@@ -44,6 +44,9 @@ import java.util.Set;
  * <p>The recitation, which goes on when the app is out of sight, with its
  * notification and the lock screen's controls: {@link Recitation}.
  *
+ * <p>The lamp on the home screen, {@link LampWidget}, which the page tells
+ * where the reader is and can ask to be put there.
+ *
  * <p>Back, which puts down an open sheet before it goes back a page. And the
  * splash screen, which on Android 13 and later opens on the light the reader
  * last chose.
@@ -218,6 +221,24 @@ public class Shell extends Plugin {
         @JavascriptInterface
         public void light(String name) {
             bridge.executeOnMainThread(() -> setLight(name));
+        }
+
+        /** What the lamp on the home screen is to show: the site's LampFeed. */
+        @JavascriptInterface
+        public void lamp(String json) {
+            LampWidget.feed(getContext(), json);
+        }
+
+        /** Whether the launcher can be asked to put the lamp on the home screen. */
+        @JavascriptInterface
+        public boolean canPinLamp() {
+            return LampWidget.canPin(getContext());
+        }
+
+        /** Ask it to: the launcher shows its own sheet, and the reader places the lamp or not. */
+        @JavascriptInterface
+        public void pinLamp() {
+            bridge.executeOnMainThread(() -> LampWidget.pin(getContext()));
         }
 
         /**

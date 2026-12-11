@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { chooseLight, useLight, useSettings, type Theme } from "@/lib/store/settings";
 import { useLibrary } from "@/lib/store/library";
 import { useToast } from "@/components/Toast";
@@ -15,7 +15,9 @@ import { TAFSIR_CDN } from "@/lib/quran/tafsirCdn";
 import { TafsirLibrary } from "@/components/tafsir/TafsirShelf";
 import { useTafsirShelf } from "@/components/tafsir/useTafsirShelf";
 import written from "@/content/intros-written.json";
-import { LOCALES, useLocale, type MessageKey } from "@/lib/i18n";
+import { LOCALES, useLocale, useT, type MessageKey } from "@/lib/i18n";
+import { showWelcomeAgain } from "@/lib/store/welcome";
+import { canPinLamp, pinLamp } from "@/lib/app";
 import { TajweedSwatches } from "@/components/tajweed/TajweedSwatches";
 import { QARIS } from "@/lib/audio/qari";
 import Link from "next/link";
@@ -118,6 +120,17 @@ export function SettingsPage() {
                 <span lang={l.id}>{l.label}</span>
               </Chip>
             ))}
+          </div>
+        </Section>
+
+        {/* The welcome, opened again; and in the Android app, the lamp for
+            the home screen (components/welcome). */}
+        <Section title={t("welcome.settingsTitle")} note={t("welcome.settingsNote")}>
+          <div className={styles.chips}>
+            <Chip on={false} onClick={showWelcomeAgain}>
+              {t("welcome.again")}
+            </Chip>
+            <PinLamp />
           </div>
         </Section>
 
@@ -517,5 +530,21 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
       </span>
       {children}
     </button>
+  );
+}
+
+/** Puts the lamp on the home screen, where the launcher can be asked to (Android 8+). */
+function PinLamp() {
+  const t = useT();
+  const can = useSyncExternalStore(
+    () => () => {},
+    canPinLamp,
+    () => false,
+  );
+  if (!can) return null;
+  return (
+    <Chip on={false} onClick={pinLamp}>
+      {t("welcome.lamp.title")}
+    </Chip>
   );
 }

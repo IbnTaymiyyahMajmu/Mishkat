@@ -1,5 +1,6 @@
 package io.github.ibntaymiyyahmajmu.mishkat;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
 import androidx.activity.EdgeToEdge;
@@ -34,5 +35,28 @@ public class MainActivity extends BridgeActivity {
         // After it, since the bridge sets its own while it is made; and still
         // within onCreate, which is the only time it may register what it needs.
         bridge.getWebView().setWebChromeClient(new FullScreen(bridge));
+        openFrom(getIntent());
+    }
+
+    /** Opened again from the lamp on the home screen while the app was alive. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        openFrom(intent);
+    }
+
+    /**
+     * The lamp on the home screen ({@link LampWidget}) opens the app at a page
+     * of the site — today's ayah, or where the reader stopped. Only a path on
+     * this site is taken, and only of the shape the lamp makes.
+     */
+    private void openFrom(Intent intent) {
+        if (intent == null || bridge == null) return;
+        String path = intent.getStringExtra(LampWidget.EXTRA_PATH);
+        intent.removeExtra(LampWidget.EXTRA_PATH);
+        if (path == null || !path.matches("^/(read/\\d{1,3}/(#\\d{1,3}:\\d{1,3})?)?$")) return;
+        String url = bridge.getLocalUrl() + path;
+        bridge.getWebView().post(() -> bridge.getWebView().loadUrl(url));
     }
 }

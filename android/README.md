@@ -7,11 +7,13 @@ without a network; what the site fetches from elsewhere — the verses, the
 translations, the recitations, search — it still fetches, exactly as it does in
 a browser.
 
-Nothing in `src/` knows it is in an app, with two exceptions, both set by the
+Nothing in `src/` knows it is in an app, with three exceptions, all set by the
 build: a link copied to send to someone names the site on the web rather than
-the phone's own address (`NEXT_PUBLIC_SITE_URL`), and the page runs under the
-system bars (`NEXT_PUBLIC_EDGE_TO_EDGE`, read by the viewport in layout.tsx). Everything the app adds is in four
-Java files under `app/src/main/java/io/github/ibntaymiyyahmajmu/mishkat/`:
+the phone's own address (`NEXT_PUBLIC_SITE_URL`), the page runs under the
+system bars (`NEXT_PUBLIC_EDGE_TO_EDGE`, read by the viewport in layout.tsx),
+and the app opens the first time on the welcome (`NEXT_PUBLIC_APP`,
+`src/components/welcome`). Everything the app adds is in the Java files under
+`app/src/main/java/io/github/ibntaymiyyahmajmu/mishkat/`:
 
 - **`Pages`** answers each page's address with that page. The export is a
   folder to a page (`read/2/index.html`), and Capacitor, being made for
@@ -31,6 +33,14 @@ Java files under `app/src/main/java/io/github/ibntaymiyyahmajmu/mishkat/`:
   Media Session API, and Chrome does the rest; Android's WebView has no such API,
   so the app gives the page one and does what Chrome would. Without it a
   recitation stopped within a minute of the app leaving the screen.
+
+- **`LampWidget`** is the lamp on the home screen: today's ayah — the home
+  page's, from the twelve written into `res/values/lamp_ayat.xml` by
+  `npm run gen:lamp` — and the way back to where the reader stopped, each a tap
+  away. It works offline and turns over at midnight by itself. The page tells
+  it the reader's place and words (`LampFeed`, through `Shell`), and can ask
+  the launcher to pin it (Android 8+); `MainActivity` opens the page it was
+  tapped for.
 
 The icon is the lamp alight on the night sky, as `public/now-playing.jpg` draws
 it; it and the splash screen are vectors in `app/src/main/res/drawable`.
