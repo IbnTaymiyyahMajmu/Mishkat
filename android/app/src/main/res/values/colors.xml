@@ -10,4 +10,8 @@
          public/now-playing.jpg draws it on the night sky. -->
     <color name="lamp">#9D6D22</color>
     <color name="lamp_lit">#DEB46E</color>
+    <!-- The words of the lamp on the home screen (LampWidget.java): ink for
+         paper (dawn, day) and for the dark (evening, night). -->
+    <color name="lamp_paper_ink">#1C1B19</color>
+    <color name="lamp_dark_ink">#EEDFC2</color>
 </resources>

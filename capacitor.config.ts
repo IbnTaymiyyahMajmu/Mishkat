@@ -1,6 +1,6 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
-// The Android app is the site itself, carried inside it. Capacitor puts the
+// The Android and iPhone apps are the site itself, carried inside it. Capacitor puts the
 // static export (`out/`) into the app and serves it from https://localhost,
 // so every page, the tafsir library and the word timings are on the phone
 // and need no server; what the site fetches from elsewhere (verses,
@@ -23,6 +23,10 @@ const config: CapacitorConfig = {
     // them instead, and the app colours the strips (Shell.java).
     SystemBars: { insetsHandling: "css", initialViewportFitValueHint: "cover" },
   },
+  // The iPhone app (ios/README.md): the page runs under the status bar and the
+  // home indicator and keeps clear of them itself, as on Android; the evening's
+  // ground shows for the moment before the first page is drawn.
+  ios: { contentInset: "never", backgroundColor: "#261c0f" },
 };
 
 export default config;

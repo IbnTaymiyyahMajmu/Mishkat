@@ -9,6 +9,8 @@ import { PlanKeeper } from "./plan/PlanKeeper";
 import { NicheKeeper } from "./niche/NicheKeeper";
 import { useT } from "@/lib/i18n";
 import { closeFront } from "@/lib/back";
+import { Welcome } from "./welcome/Welcome";
+import { LampFeed } from "./welcome/LampFeed";
 import styles from "./AppShell.module.css";
 
 /**
@@ -44,7 +46,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className={`${styles.shell} ${onHome ? styles.shellHome : ""}`}>
+    <>
+    {/* data-under: what the welcome covers, hidden and out of reach while it
+        is open (components/welcome). */}
+    <div className={`${styles.shell} ${onHome ? styles.shellHome : ""}`} data-under>
       <a href="#main" className="skip-link">
         {t("shell.skip")}
       </a>
@@ -59,5 +64,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <NicheKeeper />
       <PlanKeeper />
     </div>
+    <Welcome />
+    <LampFeed />
+    </>
   );
 }

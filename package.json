@@ -1,6 +1,6 @@
 {
   "name": "mishkat",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -28,11 +28,14 @@
     "gen:horizons": "node scripts/build-horizons.mjs",
     "android": "node scripts/build-android.mjs",
     "gen:fiqh": "node scripts/build-fiqh.mjs",
-    "gen:voices": "node scripts/build-voices.mjs"
+    "gen:voices": "node scripts/build-voices.mjs",
+    "gen:lamp": "node scripts/build-lamp-ayat.mjs",
+    "ios": "node scripts/build-ios.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
     "@capacitor/core": "^8.5.3",
+    "@capacitor/ios": "^8.7.1",
     "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8"

@@ -10,7 +10,8 @@
 // the site on the web instead — NEXT_PUBLIC_SITE_URL, read by the reader's
 // "copy link". And the page runs to the edges of the screen, under the status
 // bar and the gesture bar, as an app's screens do — NEXT_PUBLIC_EDGE_TO_EDGE,
-// read by the viewport in layout.tsx.
+// read by the viewport in layout.tsx. And it is an app — NEXT_PUBLIC_APP, which
+// opens it the first time on the welcome (src/components/welcome).
 //
 // Then `cap sync` copies the export into android/app/src/main/assets/public,
 // where the app reads it from.
@@ -41,8 +42,11 @@ function run(command, args, options = {}) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+// The ayat the lamp on the home screen shows, from the same list as the home page's.
+run(process.execPath, [join(ROOT, "scripts/build-lamp-ayat.mjs")]);
+
 run(process.execPath, [join(ROOT, "node_modules/next/dist/bin/next"), "build"], {
-  env: { ...process.env, NEXT_PUBLIC_BASE_PATH: "", NEXT_PUBLIC_SITE_URL: SITE, NEXT_PUBLIC_EDGE_TO_EDGE: "1", NEXT_PUBLIC_ULUM_ORIGIN: SITE },
+  env: { ...process.env, NEXT_PUBLIC_BASE_PATH: "", NEXT_PUBLIC_SITE_URL: SITE, NEXT_PUBLIC_EDGE_TO_EDGE: "1", NEXT_PUBLIC_ULUM_ORIGIN: SITE, NEXT_PUBLIC_APP: "android" },
 });
 // The books of grammar, readings and fiqh the ayah study reads are left out of
 // the app — they would take it past what the store accepts — and read from the

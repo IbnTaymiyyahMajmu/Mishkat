@@ -468,6 +468,12 @@
    reader sees the page's own colour and not a white flash. */
 :root[data-i18n-pending] body > * { visibility: hidden; }
 
+/* The welcome the app opens with covers the page under it, which is not drawn
+   while it is open — from the opening script, so the home page does not show
+   for a moment before the welcome arrives (components/welcome). */
+:root[data-welcome] [data-under] { visibility: hidden; }
+:root[data-welcome] body { background: var(--mk-hero-ground); }
+
 *,
 *::before,
 *::after {
