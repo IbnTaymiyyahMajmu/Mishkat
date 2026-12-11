@@ -182,6 +182,59 @@ file, and that every ayah mentioned exists. The deploy runs the check.
 
 Run `lock:intros` after editing any file here.
 
+### In the site's other languages
+
+A reader who has chosen Arabic, Urdu, Pashto or Persian on the settings page
+is shown the introduction in that language; all 114 are translated into each.
+Spanish has only surahs 111–114 so far, and a Spanish reader of any other
+surah is shown the English. The translations are
+not here but in `public/intros/<language>/<n>.json`, because each is fetched by
+the readers of that language alone: an object from a place in the English
+(`lede`, `names.0.note`, `occasions.2.story.1`) to what is written there in
+that language. What is not written is not in them — numbers, the scholars'
+Arabic, which work said it, how a report stands — so a translation can change
+nothing but the words. The page puts each string where the English stood
+(`src/lib/intros/translated.ts`).
+
+They were made to the owner's rule: the meaning of every word true to the
+English, nothing added to it and nothing taken from it. Each surah was
+translated by one reader, who ran `check` on it before leaving it. Only
+surahs 111–114 (in every language) and the Arabic of some early surahs have
+also been gone through line by line against the English by a second reader;
+the owner set that second reading aside for later. Two things are not
+a translation of the English, and both are Arabic's:
+
+- Where the English quotes the Qur'an, the Arabic gives the ayah's own words,
+  from the muṣḥaf text the site ships (`public/corpus/morph`), inside ﴿ ﴾.
+- Where the English quotes a hadith from the six books, the Arabic gives the
+  narration's own words from the open hadith corpus. Where they could not be
+  found, the Arabic says the meaning without quotation marks after «ما معناه»,
+  rather than put a back-translation into the Prophet's ﷺ mouth.
+
+An Arabic reader is not shown the English aim, what a quoted scholar "says",
+or what each name of the surah means: the Arabic each of these renders is
+already on the page. A reader of any Arabic-script language is not shown a
+name's Latin spelling.
+
+```
+npm run check:intro-translations          # every language, every surah
+node scripts/intro-i18n.mjs check ur 18   # one
+node scripts/intro-i18n.mjs pairs ur 18   # the English and the Urdu, line by line, for a reader
+node scripts/intro-i18n.mjs stamp         # after a translation has been read and corrected
+```
+
+The check counts what can be counted: every string there and no other, every
+ayah reference, number, ﷺ, and mark of a report's standing or of a doubt, and
+no Latin letters left in an Arabic-script file. It says which strings are much
+shorter or longer than the English, for a reader to look at. It cannot read
+meaning — that is what `pairs` is for.
+
+**When an English introduction is corrected**, its translations are behind it.
+`stamp` records which English each file was made from
+(`src/content/intro-translations.json`), and `check` names every translation
+whose English has changed since; translate the changed strings, then stamp
+again.
+
 ## `surah-aims.json`, `intros-written.json`, `ayah-words.json`
 
 Generated; do not edit.

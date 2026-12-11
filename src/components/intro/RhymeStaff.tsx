@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, type CSSProperties, type PointerEvent } from "react";
 import type { Passage } from "@/lib/intros/types";
+import { useWrittenLang } from "@/lib/intros/translated";
 import { useLocale } from "@/lib/i18n";
 import styles from "./RhymeStaff.module.css";
 
@@ -65,6 +66,7 @@ function runsOf(values: string[]): { from: number; to: number; said: string }[] 
 
 export function RhymeStaff({ surah, codes, passages, active, onActive }: Props) {
   const { t, n } = useLocale();
+  const written = useWrittenLang();
   const [peek, setPeek] = useState(0);
 
   const staff = useMemo(() => {
@@ -301,7 +303,7 @@ export function RhymeStaff({ surah, codes, passages, active, onActive }: Props) 
               </span>
             </span>
             {peekPassage >= 0 && (
-              <span lang="en" dir="ltr" className={styles.readoutPassage}>
+              <span {...written} className={styles.readoutPassage}>
                 {passages[peekPassage].title}
               </span>
             )}
