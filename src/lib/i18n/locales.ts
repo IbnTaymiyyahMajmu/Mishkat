@@ -13,7 +13,7 @@
  * for key, so a language cannot be added with a screen left unsaid.
  */
 
-export type LocaleId = "en" | "ps" | "fa" | "es";
+export type LocaleId = "en" | "ar" | "ur" | "ps" | "fa" | "es";
 
 export interface LocaleInfo {
   id: LocaleId;
@@ -45,6 +45,8 @@ export interface LocaleInfo {
 
 export const LOCALES: LocaleInfo[] = [
   { id: "en", label: "English", name: "English", dir: "ltr", script: "latin", surahNames: "latin", dates: "en", numbers: "en-US" },
+  { id: "ar", label: "العربية", name: "Arabic", dir: "rtl", script: "arabic", surahNames: "arabic", dates: "ar-u-nu-latn", numbers: "en-US" },
+  { id: "ur", label: "اردو", name: "Urdu", dir: "rtl", script: "arabic", surahNames: "arabic", dates: "ur-u-nu-latn", numbers: "en-US" },
   { id: "ps", label: "پښتو", name: "Pashto", dir: "rtl", script: "arabic", surahNames: "arabic", dates: "ps-u-nu-latn", numbers: "en-US" },
   { id: "fa", label: "فارسی", name: "Persian", dir: "rtl", script: "arabic", surahNames: "arabic", dates: "fa-u-nu-latn", numbers: "en-US" },
   { id: "es", label: "Español", name: "Spanish", dir: "ltr", script: "latin", surahNames: "arabic", dates: "es", numbers: "es" },

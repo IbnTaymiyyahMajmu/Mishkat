@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Evidence, HadithRef, Intro, Passage, Period, Rank, Voice } from "@/lib/intros/types";
+import { WrittenLang, useWrittenIntro, useWrittenLang } from "@/lib/intros/translated";
 import { juzStartsIn } from "@/lib/quran/juz";
 import { MAKKAN_COUNT, REVELATION_ORDER, SURAH_FACTS } from "@/lib/quran/surahFacts";
 import { SURAH_NAMES } from "@/lib/quran/surahNames";
@@ -123,7 +124,11 @@ const LOOKUP = new Set(["bukhari", "muslim", "tirmidhi", "abudawud", "nasai", "i
 
 interface Props {
   surah: number;
-  /** The written introduction, or null where there is none yet. */
+  /**
+   * The written introduction, in English, or null where there is none yet. A
+   * reader who has chosen another language is shown it in theirs: see
+   * lib/intros/translated.ts.
+   */
   intro: Intro | null;
   /** al-Mukhtaṣar's statement of the surah's aim, in its own Arabic. */
   aimArabic: string;
@@ -137,8 +142,12 @@ interface Stop {
   label: string;
 }
 
-export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props) {
+export function SurahIntro({ surah, intro: english, aimArabic, ayahWords, rhyme }: Props) {
   const { t, n, arrows, locale } = useLocale();
+  const { intro, lang, dir, pending, arabic, arabicScript } = useWrittenIntro(english, surah);
+  // What the written parts are in, said on each of them: the labels round them
+  // are the site's, and follow the reader in any case.
+  const w = useMemo(() => ({ lang, dir, "data-written": "" as const }), [lang, dir]);
   const names = useSurahNames();
   const say = useTafsirSay();
   const facts = SURAH_FACTS[surah - 1];
@@ -157,23 +166,25 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
   // The books behind the page: every one it quotes, and every one its own
   // list of sources names. What is left of that list is what is not a tafsir —
   // the collections of hadith, the sīrah.
+  // The sources are told apart by their English names, so this is read from
+  // the English; what is shown of the rest is the reader's language, by place.
   const { works, others } = useMemo(() => {
-    if (!intro) return { works: [] as TafsirWork[], others: [] as string[] };
+    if (!english) return { works: [] as TafsirWork[], others: [] as number[] };
     const quoted = new Set<string>([
       "mukhtasar",
-      ...(intro.voices ? ["ibn-aashoor"] : []),
-      ...intro.revelation.evidence.map((e) => e.work),
-      ...(intro.revelation.attested ?? []).map((e) => e.work),
-      ...intro.occasions.flatMap((o) => (o.evidence ? [o.evidence.work] : [])),
-      ...intro.virtues.flatMap((v) => (v.evidence ? [v.evidence.work] : [])),
+      ...(english.voices ? ["ibn-aashoor"] : []),
+      ...english.revelation.evidence.map((e) => e.work),
+      ...(english.revelation.attested ?? []).map((e) => e.work),
+      ...english.occasions.flatMap((o) => (o.evidence ? [o.evidence.work] : [])),
+      ...english.virtues.flatMap((v) => (v.evidence ? [v.evidence.work] : [])),
     ]);
     return {
-      works: WORKS.filter(([id, named]) => quoted.has(id) || intro.sources.some((s) => named.test(s)))
+      works: WORKS.filter(([id, named]) => quoted.has(id) || english.sources.some((s) => named.test(s)))
         .map(([id]) => tafsirWork(`app:${id}`))
-        .filter((w): w is TafsirWork => !!w),
-      others: intro.sources.filter((s) => !WORKS.some(([, named]) => named.test(s))),
+        .filter((work): work is TafsirWork => !!work),
+      others: english.sources.flatMap((s, i) => (WORKS.some(([, named]) => named.test(s)) ? [] : [i])),
     };
-  }, [intro]);
+  }, [english]);
 
   // Which marks of standing the account of the surah carries, for the key under it.
   const marks = useMemo(() => {
@@ -228,7 +239,8 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
   ];
 
   return (
-    <div className={`page-shell ${styles.shell}`} ref={page}>
+    <WrittenLang.Provider value={w}>
+    <div className={`page-shell ${styles.shell}`} ref={page} data-pending={pending ? "" : undefined}>
       <div className={styles.progress} aria-hidden="true" />
       {/* ── the frontispiece ───────────────────────────────────────────── */}
       <header id="opening" className={styles.hero}>
@@ -245,7 +257,7 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
             {names.meaning(surah) && <div className={styles.meaning}>{names.meaning(surah)}</div>}
 
             {intro ? (
-              <div lang="en" dir="ltr" className={styles.written}>
+              <div {...w} className={styles.written}>
                 <p className={styles.epithet}>{intro.epithet}</p>
                 <p className={styles.lede}>{intro.lede}</p>
               </div>
@@ -303,7 +315,7 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
               {picked ? (
                 <>
                   <span className={styles.captionRange}>{range(picked.from, picked.to)}</span>
-                  <span lang="en" dir="ltr" className={styles.captionTitle}>
+                  <span {...w} className={styles.captionTitle}>
                     {picked.title}
                   </span>
                   <a href={`#passage-${picked.from}`} className={styles.captionGo}>
@@ -345,7 +357,7 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
           <section id="revelation" className={styles.section} data-reveal="head">
             <div className="kicker">{t("intro.revelation.kicker")}</div>
             {intro ? (
-              <div lang="en" dir="ltr" className={styles.written}>
+              <div {...w} className={styles.written}>
                 <h2 className={styles.title}>{intro.revelation.verdict}</h2>
                 <p className={styles.when}>
                   <Prose text={intro.revelation.when} />
@@ -359,7 +371,7 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
 
             {intro && (
               <>
-                <div lang="en" dir="ltr" className={styles.written}>
+                <div {...w} className={styles.written}>
                   <p className={styles.prose}>
                     <Prose text={intro.revelation.detail} />
                   </p>
@@ -372,7 +384,7 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
                 )}
 
                 <h3 className={styles.subtitle}>{t("intro.setting.title")}</h3>
-                <div lang="en" dir="ltr" className={`${styles.written} ${styles.telling}`} data-reveal="prose">
+                <div {...w} className={`${styles.written} ${styles.telling}`} data-reveal="prose">
                   {intro.setting.map((para, i) => (
                     <p key={i} className={styles.prose}>
                       <Prose text={para} />
@@ -406,7 +418,7 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
                               t("intro.occasions.whole")
                             )}
                           </div>
-                          <div lang="en" dir="ltr" className={styles.written}>
+                          <div {...w} className={styles.written}>
                             <h4 className={styles.occasionTitle}>{o.title}</h4>
                             <div className={o.story ? styles.account : undefined}>
                               <p className={styles.prose}>
@@ -437,8 +449,8 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
             <p lang="ar" dir="rtl" className={styles.aimArabic}>
               {aimArabic}
             </p>
-            {intro && (
-              <p lang="en" dir="ltr" className={styles.aimEnglish}>
+            {intro && !arabic && (
+              <p {...w} className={styles.aimEnglish}>
                 {intro.aim}
               </p>
             )}
@@ -446,7 +458,7 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
               <Link href={`/tafsir/?v=${surah}:1&w=app:mukhtasar`}>{t("intro.aim.credit")}</Link>
             </p>
             {intro && (
-              <ul lang="en" dir="ltr" className={styles.themes} aria-label={t("intro.aim.themes")} data-reveal="list">
+              <ul {...w} className={styles.themes} aria-label={t("intro.aim.themes")} data-reveal="list">
                 {intro.themes.map((theme) => (
                   <li key={theme} className="tag tag-accent">
                     {theme}
@@ -502,7 +514,7 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
                         </span>
                       </div>
                       <div className={styles.passageText}>
-                        <div lang="en" dir="ltr" className={styles.written}>
+                        <div {...w} className={styles.written}>
                           <h3 className={styles.passageTitle}>{p.title}</h3>
                           <p className={styles.prose}>
                             <Prose text={p.summary} />
@@ -548,16 +560,15 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
                         {v.arabic}
                       </p>
                     )}
-                    <blockquote lang="en" dir="ltr" className={styles.narrationText}>
+                    <blockquote {...w} className={styles.narrationText}>
                       {v.text}
                     </blockquote>
                     <figcaption className={styles.narrationFoot}>
-                      <span lang="en" dir="ltr" className={styles.narrationSource}>
+                      <span {...w} className={styles.narrationSource}>
                         {[v.narrator && t("intro.narrated.from", { name: v.narrator }), v.source].filter(Boolean).join(" · ")}
                       </span>
                       <span
-                        lang="en"
-                        dir="ltr"
+                        {...w}
                         className={`${v.grade.length > 34 ? styles.gradeLong : styles.grade} ${NOTED[v.rank] ? styles.gradeSoft : ""} ${v.caveat ? styles.flagged : ""}`}
                         title={v.rank === "sahih" ? t("intro.rank.note.sahih") : undefined}
                       >
@@ -585,7 +596,7 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
               {intro.virtuesNote && (
                 <aside className={styles.caution} data-reveal="item">
                   <div className="kicker kicker-sm">{t("intro.narrated.caution")}</div>
-                  <p lang="en" dir="ltr" className={styles.prose}>
+                  <p {...w} className={styles.prose}>
                     {intro.virtuesNote}
                   </p>
                 </aside>
@@ -604,9 +615,9 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
                     <div lang="ar" dir="rtl" className={styles.nameArabicBig}>
                       {item.arabic}
                     </div>
-                    <div lang="en" dir="ltr" className={styles.written}>
-                      <div className={styles.nameLatin}>{item.name}</div>
-                      <div className={styles.nameMeaning}>{item.meaning}</div>
+                    <div {...w} className={styles.written}>
+                      {!arabicScript && <div className={styles.nameLatin}>{item.name}</div>}
+                      {!arabic && <div className={styles.nameMeaning}>{item.meaning}</div>}
                       {item.note && (
                         <p className={styles.nameNote}>
                           <Prose text={item.note} />
@@ -654,7 +665,7 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
                           {surah}:{item.ayah}
                           {item.to ? `–${item.to}` : ""}
                         </span>
-                        <span lang="en" dir="ltr" className={styles.notableLabel}>
+                        <span {...w} className={styles.notableLabel}>
                           {item.label}
                         </span>
                       </Link>
@@ -702,9 +713,9 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
               {others.length > 0 && (
                 <>
                   <h3 className={styles.subtitle}>{t("intro.sources.also")}</h3>
-                  <ul lang="en" dir="ltr" className={styles.sourceList}>
-                    {others.map((source) => (
-                      <li key={source}>{source}</li>
+                  <ul {...w} className={styles.sourceList}>
+                    {others.map((i) => (
+                      <li key={i}>{intro.sources[i]}</li>
                     ))}
                   </ul>
                 </>
@@ -741,6 +752,7 @@ export function SurahIntro({ surah, intro, aimArabic, ayahWords, rhyme }: Props)
         </article>
       </div>
     </div>
+    </WrittenLang.Provider>
   );
 }
 
@@ -974,6 +986,7 @@ function Standing({ rank, caveat }: { rank: Rank; caveat?: string }) {
 function Attested({ surah, items }: { surah: number; items: Evidence[] }) {
   const { t, arrows } = useLocale();
   const say = useTafsirSay();
+  const w = useWrittenLang();
 
   return (
     <div className={styles.attested} data-reveal="list">
@@ -997,8 +1010,8 @@ function Attested({ surah, items }: { surah: number; items: Evidence[] }) {
                 </span>
               </div>
               <div>
-                {e.says && (
-                  <p lang="en" dir="ltr" className={styles.attestedSays}>
+                {e.says && w.lang !== "ar" && (
+                  <p {...w} className={styles.attestedSays}>
                     <Prose text={e.says} />
                   </p>
                 )}
@@ -1031,6 +1044,7 @@ function KeyAyah({ surah, ayah, why }: { surah: number; ayah: number; why: strin
   const { t, arrows } = useLocale();
   const key = `${surah}:${ayah}`;
   const verse = useDailyAyah(key);
+  const w = useWrittenLang();
 
   return (
     <aside className={styles.keyAyah} data-reveal="key">
@@ -1045,7 +1059,7 @@ function KeyAyah({ surah, ayah, why }: { surah: number; ayah: number; why: strin
           </p>
         </>
       )}
-      <p lang="en" dir="ltr" className={styles.keyWhy}>
+      <p {...w} className={styles.keyWhy}>
         {why}
       </p>
       <Link href={`/read/${surah}/#${key}`} className={styles.keyLink}>
@@ -1071,6 +1085,7 @@ function Neighbour({
 }) {
   const { t } = useLocale();
   const names = useSurahNames();
+  const w = useWrittenLang();
   return (
     <Link href={`/read/${surah}/about/`} className={`${styles.neighbour} ${end ? styles.neighbourEnd : ""}`}>
       <span className={styles.neighbourLabel}>
@@ -1085,7 +1100,7 @@ function Neighbour({
         )}
       </span>
       {text && (
-        <span lang="en" dir="ltr" className={styles.neighbourText}>
+        <span {...w} className={styles.neighbourText}>
           {text}
         </span>
       )}
@@ -1148,6 +1163,7 @@ function Prose({ text }: { text: string }) {
  */
 function Doubt({ reason, written, grading }: { reason: string; written?: boolean; grading?: boolean }) {
   const { t } = useLocale();
+  const w = useWrittenLang();
   return (
     <span
       className={styles.doubt}
@@ -1156,7 +1172,7 @@ function Doubt({ reason, written, grading }: { reason: string; written?: boolean
       aria-label={`${t(grading ? "intro.caveat.label" : "intro.doubt.label")}: ${reason}`}
     >
       <span aria-hidden="true">?</span>
-      <span className={styles.doubtWhy} lang={written ? "en" : undefined} dir={written ? "ltr" : undefined} aria-hidden="true">
+      <span className={styles.doubtWhy} lang={written ? w.lang : undefined} dir={written ? w.dir : undefined} aria-hidden="true">
         {reason}
       </span>
     </span>
@@ -1173,7 +1189,7 @@ function Linked({ text }: { text: string }) {
     if (s < 1 || s > 114 || a < 1 || a > SURAH_FACTS[s - 1].ayat) continue;
     if (from > at) out.push(text.slice(at, from));
     out.push(
-      <Link key={from} href={`/read/${s}/#${s}:${a}`} className={styles.ayahRef}>
+      <Link key={from} href={`/read/${s}/#${s}:${a}`} className={styles.ayahRef} dir="ltr">
         {m[0]}
       </Link>,
     );

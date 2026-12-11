@@ -50,6 +50,8 @@ interface Pack {
 }
 
 const LOADERS: Record<Exclude<LocaleId, "en">, () => Promise<Pack>> = {
+  ar: () => import("./messages/ar").then((m) => ({ messages: m.ar, tafsir: m.tafsirWords, pos: null })),
+  ur: () => import("./messages/ur").then((m) => ({ messages: m.ur, tafsir: m.tafsirWords, pos: null })),
   ps: () => import("./messages/ps").then((m) => ({ messages: m.ps, tafsir: m.tafsirWords, pos: null })),
   fa: () => import("./messages/fa").then((m) => ({ messages: m.fa, tafsir: m.tafsirWords, pos: null })),
   es: () => import("./messages/es").then((m) => ({ messages: m.es, tafsir: m.tafsirWords, pos: m.posWords })),

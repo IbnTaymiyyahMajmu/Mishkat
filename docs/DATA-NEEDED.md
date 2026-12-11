@@ -694,23 +694,25 @@ stale; the notice is right.
 
 ---
 
-## 9. The site in four languages — what needs a native reader
+## 9. The site in six languages — what needs a native reader
 
 **Status: built.** The site's own words — menus, labels, buttons, messages — are
-in English, Pashto, Persian and Spanish, chosen under **Language** at the head
-of the settings page. As you set it out: it is for finding one's way around and
+in English, Arabic, Urdu, Pashto, Persian and Spanish, chosen under **Language**
+at the head of the settings page (Arabic and Urdu added 2026-12-07). As you set it out: it is for finding one's way around and
 for nothing else. It does not touch the translation under an ayah, the word
 meanings or the tafsir, which stay as the reader has them; and outside English
 a surah is named in Arabic alone.
 
-**What I need from you: a reader for each language.** I wrote all three
-translations, some 748 sentences each, and nobody who speaks the language has
-read them. In order of how much I would trust them unread:
+**What I need from you: a reader for each language.** I wrote all five
+translations, and nobody who speaks the language has read them. In order of
+how much I would trust them unread:
 
 | Language | File | What to know |
 |---|---|---|
 | Spanish | `src/lib/i18n/messages/es.ts` | The most reliable of the three. Uses *sura*, *aleya*, *yuz*, *mushaf* |
 | Persian | `src/lib/i18n/messages/fa.ts` | Written to be read in Iran and Afghanistan alike. Uses سوره, آیه, جزء |
+| Arabic | `src/lib/i18n/messages/ar.ts` | Modern Standard Arabic. Plurals in Arabic's six forms |
+| Urdu | `src/lib/i18n/messages/ur.ts` | Set in the site's Naskh, not Nastaʿlīq |
 | Pashto | `src/lib/i18n/messages/ps.ts` | **The one most in need of checking.** Uses سورت, آیت, سپاره, and امستنې for settings |
 
 Each file is one sentence to a line, English key on the left, so it can be
@@ -729,7 +731,15 @@ that says it loosely says something untrue. Its Pashto, as ever, most of all.
 translations are as the corpus gives them. The lexicon entries, the English
 gloss under each word are other people's writing, not the site's, and are not
 translated. The surah introductions are the site's own, written in English,
-and are not translated either — see §1. Reciters and the authors of the tafsir
+and since 2026-12-07 are translated into Arabic, Urdu, Pashto and Persian
+(all 114) and Spanish (111–114 only; the rest show the English), by your
+instruction that the meaning of every word stay true to the English with
+nothing added or removed. Each surah was translated by one reader and passed
+the mechanical check; the line-by-line second reading was done only for
+111–114, and you set the rest aside for later. How they are kept and checked
+is in `src/content/README.md` (*In the site's other languages*); a native
+reader of each language should still go through them, starting with the
+Pashto. Reciters and the authors of the tafsir
 are shown in Arabic letters to a reader of Pashto or Persian — العفاسي, الطبري —
 because the Latin spelling is a transliteration made for people who cannot
 read the original, and they can.
