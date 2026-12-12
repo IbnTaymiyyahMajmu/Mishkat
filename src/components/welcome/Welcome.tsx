@@ -8,6 +8,9 @@ import { useClosedByBack } from "@/lib/back";
 import { canPinLamp, pinLamp } from "@/lib/app";
 import { useSwipe } from "@/lib/useSwipe";
 import { WelcomeScene } from "./WelcomeScene";
+import { PrintChoice, ReciterChoice, TranslationChoice, languageName } from "./Choices";
+import { useSettings } from "@/lib/store/settings";
+import { GLOSS_LANGUAGES } from "@/lib/quran/resources";
 import styles from "./Welcome.module.css";
 
 /**
@@ -54,7 +57,13 @@ const TOUR: { icon: ReactNode; title: MessageKey; text: MessageKey }[] = [
   { icon: <NicheIcon />, title: "welcome.tour.niche", text: "welcome.tour.nicheText" },
 ];
 
-const STEPS = 4;
+/**
+ * Language, light, muṣḥaf, reciter, translation, what is here, and in. Every
+ * step after the first is a choice with a sensible answer already made, so
+ * Skip, from the second on, keeps what was chosen and leaves the rest.
+ */
+const STEPS = 7;
+const TOUR_STEP = 5;
 
 /** The words of an-Nūr 24:35 the site is named from, as the corpus gives them (public/corpus/morph/24.json). */
 const AYAH = "ٱللَّهُ نُورُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ مَثَلُ نُورِهِۦ كَمِشْكَوٰةٍ فِيهَا مِصْبَاحٌ ٱلْمِصْبَاحُ فِى زُجَاجَةٍ";
@@ -121,7 +130,8 @@ export function Welcome() {
 function Flow({ initialStep, onDone }: { initialStep: number; onDone: () => void }) {
   const { t, chosen: locale, setLocale, rtl, arrows } = useLocale();
   const light = useLight();
-  const [step, setStep] = useState(initialStep);
+  const { update } = useSettings();
+  const [step, setStep] = useState(() => Math.min(initialStep, STEPS - 1));
   const [picked, setPicked] = useState(hadSettings || initialStep > 0);
   const [leaving, setLeaving] = useState(false);
   const [frame, setFrame] = useState({ focus: 0.36, span: 0.3 });
@@ -200,6 +210,9 @@ function Flow({ initialStep, onDone }: { initialStep: number; onDone: () => void
   const choose = (id: LocaleId) => {
     setLocale(id);
     setPicked(true);
+    // A new reader's word meanings follow the language they read in, where
+    // the corpus has meanings in it. Someone who had settings keeps theirs.
+    if (!hadSettings && GLOSS_LANGUAGES.some((g) => g.id === id)) update({ glossLanguage: id });
     try {
       navigator.vibrate?.(8);
     } catch {
@@ -274,9 +287,9 @@ function Flow({ initialStep, onDone }: { initialStep: number; onDone: () => void
                 <span className={styles.choiceLabel} data-script={l.script} lang={l.id} dir={l.dir}>
                   {l.label}
                 </span>
-                {l.id !== "en" && (
-                  <span className={styles.choiceName} lang="en" dir="ltr">
-                    {l.name}
+                {l.id !== locale && (
+                  <span className={styles.choiceName} data-script={LOCALES.find((x) => x.id === locale)?.script}>
+                    {languageName(l.id, locale, l.name)}
                   </span>
                 )}
                 {device === l.id && (
@@ -320,19 +333,56 @@ function Flow({ initialStep, onDone }: { initialStep: number; onDone: () => void
           </div>
         </Slide>
 
-        {/* ── 3. What is here ─────────────────────────────────────────── */}
-        <Slide index={2} step={step} register={register} rtl={rtl}>
+        {/* ── 3. The muṣḥaf ──────────────────────────────────────────── */}
+        <Slide index={2} step={step} register={register} rtl={rtl} listed>
+          <header className={styles.head}>
+            <h2 tabIndex={-1} className={styles.title}>
+              {t("welcome.print.title")}
+            </h2>
+            <p className={styles.note}>{t("print.note")}</p>
+          </header>
+          <div className={styles.space} data-space />
+          <PrintChoice />
+        </Slide>
+
+        {/* ── 4. The reciter ──────────────────────────────────────────── */}
+        <Slide index={3} step={step} register={register} rtl={rtl} listed>
+          <header className={styles.head}>
+            <h2 tabIndex={-1} className={styles.title}>
+              {t("welcome.reciter.title")}
+            </h2>
+            <p className={styles.note}>{t("welcome.reciter.note")}</p>
+          </header>
+          <div className={styles.space} data-space />
+          <ReciterChoice active={step === 3 && !leaving} />
+        </Slide>
+
+        {/* ── 5. The translation ──────────────────────────────────────── */}
+        <Slide index={4} step={step} register={register} rtl={rtl} listed>
+          <header className={styles.head}>
+            <h2 tabIndex={-1} className={styles.title}>
+              {t("welcome.translation.title")}
+            </h2>
+            <p className={styles.note}>{t("welcome.translation.note")}</p>
+          </header>
+          <div className={styles.space} data-space />
+          {/* Asked for only once the step is near, so the first steps ask nothing of the network. */}
+          {step >= 3 && <TranslationChoice fresh={!hadSettings} />}
+        </Slide>
+
+        {/* ── 6. What is here ─────────────────────────────────────────── */}
+        <Slide index={TOUR_STEP} step={step} register={register} rtl={rtl}>
           <header className={styles.head}>
             <h2 tabIndex={-1} className={styles.title}>
               {t("welcome.tour.title")}
             </h2>
           </header>
           <div className={styles.space} data-space />
-          <Tour active={step === 2} />
+          <Tour active={step === TOUR_STEP} />
         </Slide>
 
-        {/* ── 4. In ───────────────────────────────────────────────────── */}
-        <Slide index={3} step={step} register={register} rtl={rtl}>
+        {/* ── 7. In ───────────────────────────────────────────────────── */}
+        <Slide index={STEPS - 1} step={step} register={register} rtl={rtl}>
           <header className={styles.head}>
             <h2 tabIndex={-1} className={styles.title}>
               {t("niche.kicker")}
@@ -373,12 +423,15 @@ function Slide({
   step,
   register,
   rtl,
+  listed = false,
   children,
 }: {
   index: number;
   step: number;
   register: (index: number, el: HTMLElement | null) => void;
   rtl: boolean;
+  /** A step whose choices are a list, which scrolls under a lamp kept smaller. */
+  listed?: boolean;
   children: ReactNode;
 }) {
   const place = index === step ? "here" : (index < step) !== rtl ? "before" : "after";
@@ -387,6 +440,7 @@ function Slide({
       ref={(el) => register(index, el)}
       className={styles.slide}
       data-place={place}
+      data-listed={listed ? "" : undefined}
       aria-hidden={index !== step}
       inert={index !== step}
     >

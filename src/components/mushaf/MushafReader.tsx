@@ -13,6 +13,7 @@ import { useToast } from "@/components/Toast";
 import { arabicNumber, plainText } from "@/lib/text";
 import { translationName } from "@/lib/quran/translations";
 import { surahPage } from "@/lib/quran/pages";
+import { INDOPAK_FAMILY, isIndoPak, loadIndoPakFont } from "@/lib/quran/prints";
 import { useLocale } from "@/lib/i18n";
 import { useSurahNames } from "@/lib/i18n/surah";
 import { useReadingTracker } from "@/lib/useReadingTracker";
@@ -57,7 +58,23 @@ export function MushafReader({ surah }: { surah: number }) {
 
   // One state object stamped with the request it answers, so the previous
   // surah's text is never on screen under this surah's heading.
-  const request = `${surah}:${nonce}`;
+  // The hand the surah is written in follows the reader's muṣḥaf: the IndoPak
+  // prints' spelling in their Nastaʿlīq. The colours of tajweed are drawn
+  // only on the Madinah hand, so with them on it is that one.
+  const indopak = isIndoPak(settings.print) && !settings.tajweed;
+  const [indopakFace, setIndopakFace] = useState(false);
+  useEffect(() => {
+    if (!indopak) return;
+    let alive = true;
+    loadIndoPakFont().then(
+      () => alive && setIndopakFace(true),
+      () => {},
+    );
+    return () => {
+      alive = false;
+    };
+  }, [indopak]);
+  const request = `${surah}:${nonce}:${indopak ? "ip" : "u"}`;
   const [data, setData] = useState<{ request: string; verses: Verse[]; failed: boolean }>({
     request: "",
     verses: [],
@@ -73,13 +90,13 @@ export function MushafReader({ surah }: { surah: number }) {
 
   useEffect(() => {
     let alive = true;
-    fetchMushaf(surah)
+    fetchMushaf(surah, indopak)
       .then((rows) => alive && setData({ request, verses: rows, failed: false }))
       .catch(() => alive && setData({ request, verses: [], failed: true }));
     return () => {
       alive = false;
     };
-  }, [request, surah]);
+  }, [request, surah, indopak]);
 
   // The muṣḥaf keeps its own type size: comfortable continuous reading wants
   // larger type than a reader with three rows and a translation under it.
@@ -254,7 +271,9 @@ export function MushafReader({ surah }: { surah: number }) {
         </header>
 
         {chapter?.bismillah_pre && !loading && (
-          <div className={styles.bismillah}>بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
+          <div className={styles.bismillah} style={indopak && indopakFace ? { fontFamily: `"${INDOPAK_FAMILY}"` } : undefined}>
+            {indopak ? "بِسۡمِ اللّٰهِ الرَّحۡمٰنِ الرَّحِيۡمِ" : "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"}
+          </div>
         )}
 
         {loading && <p className={styles.state}>{t("common.loadingText")}</p>}
@@ -277,7 +296,8 @@ export function MushafReader({ surah }: { surah: number }) {
             {...(settings.tajweed ? spotlight(tjFocus) : {})}
             dir="rtl"
             lang="ar"
-            style={{ fontSize: `${size}px` }}
+            style={{ fontSize: `${size}px`, fontFamily: indopak && indopakFace ? `"${INDOPAK_FAMILY}", var(--arabic-font)` : undefined }}
+            data-hand={indopak ? "indopak" : undefined}
             onClick={(e) => {
               const el = (e.target as HTMLElement).closest("[data-key]");
               const key = el?.getAttribute("data-key");
@@ -305,7 +325,9 @@ export function MushafReader({ surah }: { surah: number }) {
                 }}
                 aria-label={t("verse.label", { key: v.verse_key })}
               >
-                {tajweed?.get(v.verse_key)
+                {indopak && v.text_indopak
+                  ? v.text_indopak
+                  : tajweed?.get(v.verse_key)
                   ? tajweed
                       .get(v.verse_key)!
                       .filter(Boolean)

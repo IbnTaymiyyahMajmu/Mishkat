@@ -698,6 +698,110 @@
 .doneDoors .go { margin-top: 0; }
 .doneDoors :global(.btn) { border-color: color-mix(in srgb, var(--mk-hero-ink) 30%, transparent); color: var(--mk-hero-ink); }
 
+/* ── the ear ───────────────────────────────────────────────────────────── */
+
+/* How a word was said, once the ear has heard it: its ink in the colour of
+   the verdict, and its pane gone. */
+.shell { --ear-right: #8fd19e; --ear-khafi: #e8b15a; }
+:global(html[data-theme="day"]) .shell,
+:global(html[data-theme="dawn"]) .shell { --ear-right: #1f7a3d; --ear-khafi: #8a5a00; }
+.word[data-heard] .ink { transition: color 300ms ease, opacity 420ms ease 60ms, transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.word[data-heard="right"] .ink { color: var(--ear-right); }
+.word[data-heard="khafi"] .ink {
+  color: var(--ear-khafi);
+  text-decoration: underline dotted color-mix(in srgb, var(--ear-khafi) 80%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5em;
+}
+.word[data-heard="jali"] .ink {
+  color: var(--slip);
+  text-decoration: underline wavy color-mix(in srgb, var(--slip) 75%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.5em;
+}
+.word[data-heard="missing"] .ink {
+  color: color-mix(in srgb, var(--slip) 70%, transparent);
+  text-decoration: line-through color-mix(in srgb, var(--slip) 55%, transparent);
+}
+
+/* The voice's level, a line of light along the foot of Done: a transform
+   only, drawn each frame by the page. */
+.go { position: relative; overflow: hidden; }
+.level {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: color-mix(in srgb, currentColor 70%, transparent);
+  transform: scaleX(0.06);
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+
+.private {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--muted-55);
+  text-align: center;
+}
+
+.textButton {
+  display: inline;
+  padding: 2px 4px;
+  margin: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--color-accent);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  text-underline-offset: 3px;
+}
+.textButton:hover { text-decoration-color: currentColor; }
+
+/* What the ear had to say. */
+.remarks {
+  margin: 18px 0 0;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  animation: appear 320ms ease both;
+}
+.remarksHead {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+}
+.remarkList { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.remark {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 14px;
+  align-items: baseline;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--color-divider) 70%, transparent);
+}
+.remark:first-child { border-top: 0; padding-top: 0; }
+.remarkWord { grid-row: span 2; font-size: 26px; line-height: 1.6; }
+.remark[data-heard="jali"] .remarkWord, .remark[data-heard="missing"] .remarkWord { color: var(--slip); }
+.remark[data-heard="khafi"] .remarkWord { color: var(--ear-khafi); }
+.remark[data-heard="right"] .remarkWord { color: var(--ear-right); }
+.remarkNotes { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.55; }
+.remarkNotes li[data-severity="mended"] { color: var(--ear-right); }
+.remarkDoors { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-inline-start: -4px; }
+.notice {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted-55);
+}
+
+/* The answer the recitation points to. */
+.grade[data-suggested] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 70%, transparent); }
+
 @media (max-width: 640px) {
   .body { padding: 26px 16px 70px; gap: 18px; }
   .card { padding: 20px 18px; }
@@ -711,5 +815,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .motes::before, .title, .leaf, .dockInner, .letter, .word[data-next]::after { animation: none; }
-  .word::before, .ink, .fill { transition: none; }
+  .word::before, .ink, .fill, .word[data-heard] .ink { transition: none; }
+  .remarks { animation: none; }
 }

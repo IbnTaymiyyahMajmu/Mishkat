@@ -16,6 +16,10 @@ const eslintConfig = defineConfig([
     ".claude/**",
     // The Android app: Java, and a copy of the export it carries.
     "android/**",
+    // The iOS app: Swift, and the copy of the export it carries.
+    "ios/**",
+    // The ear's worker, bundled and minified from src/lib/recite (npm run build:ear).
+    "public/recite/hear.worker.js",
   ]),
 ]);
 
