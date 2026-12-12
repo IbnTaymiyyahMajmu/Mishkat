@@ -5,6 +5,7 @@ import {
   Cormorant_Garamond,
   Lora,
   Noto_Naskh_Arabic,
+  Noto_Nastaliq_Urdu,
   Noto_Sans_Arabic,
   Scheherazade_New,
 } from "next/font/google";
@@ -67,6 +68,17 @@ const notoSansArabic = Noto_Sans_Arabic({
   preload: false,
 });
 
+/* Urdu as it is written: in Nastaʿlīq, which an Urdu reader knows on sight —
+   the welcome sets the word "language" and the language's own name in it.
+   Not preloaded, so it is fetched only where Urdu is drawn. */
+const nastaliq = Noto_Nastaliq_Urdu({
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  variable: "--font-nastaliq",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: {
     default: "Mishkāt · Read the Qur'an",
@@ -116,6 +128,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     scheherazade.variable,
     notoNaskh.variable,
     notoSansArabic.variable,
+    nastaliq.variable,
   ].join(" ");
 
   return (
