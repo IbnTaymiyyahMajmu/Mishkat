@@ -21,6 +21,7 @@ import {
   type ArabicFontId,
 } from "../quran/resources";
 import { DEFAULT_TAFSIR_SHELF, reviveTafsirShelf, tafsirWork } from "../quran/tafsir";
+import { DEFAULT_PRINT, isPrint, type PrintId } from "../quran/prints";
 import { DEFAULT_LOCALE, isLocale, type LocaleId } from "../i18n/locales";
 import { createPersistedStore } from "./persisted";
 import { isValidVerseKey } from "../text";
@@ -65,6 +66,18 @@ export interface Settings {
   showTranslation: boolean;
   /** Whether the rules of tajweed are drawn in colour in the reader and the muṣḥaf. */
   tajweed: boolean;
+  /**
+   * How the ear hears a recitation in By heart: strictly (the fine points of
+   * tajwīd count against the ayah, and the ear speaks up when it is fairly
+   * sure) or gently (only clear mistakes count, and it speaks only when it is
+   * sure).
+   */
+  reciteStrict: boolean;
+  /**
+   * The printed muṣḥaf the page view is, and whose hand the muṣḥaf view is
+   * written in: the Madinah prints, or the IndoPak. See lib/quran/prints.ts.
+   */
+  print: PrintId;
   /** The Qari whose voice a word is heard in, in the tajweed panel. See lib/audio/qari.ts. */
   qari: QariId;
   layout: Layout;
@@ -117,6 +130,8 @@ export const DEFAULT_SETTINGS: Settings = {
   showWbw: true,
   showTranslation: true,
   tajweed: false,
+  reciteStrict: true,
+  print: DEFAULT_PRINT,
   qari: DEFAULT_QARI,
   layout: "rows",
   // Evening is the light the site was drawn in, and the one the landing page's
@@ -183,6 +198,8 @@ function sanitise(stored: unknown, fallback: Settings): Settings {
     loopTimes: Math.round(clamp(s.loopTimes, 0, 20)),
     loopEcho: !!s.loopEcho,
     tajweed: !!s.tajweed,
+    reciteStrict: s.reciteStrict !== false,
+    print: isPrint(s.print) ? s.print : fallback.print,
     qari: isQari(s.qari) ? s.qari : fallback.qari,
   };
 }

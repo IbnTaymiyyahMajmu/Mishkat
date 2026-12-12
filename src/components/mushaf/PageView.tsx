@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { LINES, PAGES, ayatOn, colourPagesDrawn, loadPage, loadPageFont, pageOf, pageStart, placeOf, type MushafPage } from "@/lib/quran/pages";
+import { ayatOn, colourPagesDrawn, loadPage, loadPageFont, pageOf, pageStart, placeOf, type MushafPage } from "@/lib/quran/pages";
+import { printOf, usePrintLayout, type PrintId } from "@/lib/quran/prints";
 import type { Family } from "@/lib/quran/tajweed";
 import { TajweedLegend } from "@/components/tajweed/TajweedLegend";
 import { PALETTE, useTajweedPalette } from "./useTajweedPalette";
@@ -21,8 +22,9 @@ import styles from "./PageView.module.css";
  * The muṣḥaf, a page at a time: `/mushaf/?p=42`, or `/mushaf/?v=2:255` for the
  * page an ayah is on.
  *
- * One page of the Madīnah muṣḥaf on the screen, its fifteen lines as they are
- * printed and every word on the line it is printed on. It is set in the
+ * One page of the muṣḥaf on the screen, in the print the reader chose (the
+ * Madīnah prints or the IndoPak, `lib/quran/prints.ts`), its lines as they
+ * are printed and every word on the line it is printed on. It is set in the
  * page's own font (see `lib/quran/pages.ts`) at whatever size makes the
  * longest line exactly as wide as the page, and the other lines are spread to
  * that width, as the printer's are.
@@ -42,6 +44,8 @@ import styles from "./PageView.module.css";
 
 const noSubscription = () => () => {};
 const BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ";
+/** …and as the IndoPak prints spell it. */
+const BASMALA_INDOPAK = "بِسۡمِ اللّٰهِ الرَّحۡمٰنِ الرَّحِيۡمِ";
 /**
  * The basmala in the muṣḥaf's own hand. Each page's font numbers its words
  * from the same place, and the first four words of the first page are the
@@ -56,13 +60,23 @@ function wholeIn(raw: string | null, lo: number, hi: number): number {
 }
 
 export function PageView() {
-  const ready = useSyncExternalStore(noSubscription, () => true, () => false);
+  const inBrowser = useSyncExternalStore(noSubscription, () => true, () => false);
   const params = useSearchParams();
   const router = useRouter();
   const { settings, update, lastRead, setLastRead } = useSettings();
-  // The tajweed pages need a browser that draws a font's own colours.
+  const printId: PrintId = settings.print;
+  const print = printOf(printId);
+  // The print's pages: held for the Madinah print, asked for once for another.
+  const layout = usePrintLayout(printId);
+  const ready = inBrowser && !!layout;
+  const PAGES = layout?.pages ?? print.pages;
+  /** The Madinah prints set their first two pages in a frame, with fewer lines. */
+  const framed = (p: number) => print.drawing !== "indopak" && p <= 2;
+  // The tajweed pages need a browser that draws a font's own colours, and
+  // there are such pages only of the Madinah print.
   const drawsColour = useSyncExternalStore(noSubscription, colourPagesDrawn, () => false);
-  const tajweed = settings.tajweed && drawsColour;
+  const colourable = drawsColour && print.drawing === "v2";
+  const tajweed = settings.tajweed && colourable;
   const [focus, setFocus] = useState<Family[]>([]);
   const { t, n } = useLocale();
   const names = useSurahNames();
@@ -72,8 +86,8 @@ export function PageView() {
   const ayah = isValidVerseKey(askedAyah) ? askedAyah : "";
   const page =
     wholeIn(params.get("p"), 1, PAGES) ||
-    (ayah ? pageOf(ayah) : 0) ||
-    (ready && lastRead ? pageOf(lastRead.verseKey ?? `${lastRead.surah}:1`) : 1);
+    (ayah && layout ? pageOf(ayah, layout) : 0) ||
+    (ready && lastRead ? pageOf(lastRead.verseKey ?? `${lastRead.surah}:1`, layout) : 1);
 
   /** Which way the last turn went, so the page can come in from that side. */
   const [turned, setTurned] = useState<"next" | "prev" | null>(null);
@@ -92,7 +106,7 @@ export function PageView() {
   };
 
   // ── the page and its font ─────────────────────────────────────────────────
-  const [held, setHeld] = useState<{ data: MushafPage; family: string | null; tajweed: boolean; opening: string | null } | null>(null);
+  const [held, setHeld] = useState<{ print: PrintId; data: MushafPage; family: string | null; tajweed: boolean; opening: string | null } | null>(null);
   const [failed, setFailed] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -102,13 +116,14 @@ export function PageView() {
     // The font is waited for with the page, so the lines are never drawn once
     // in a face that is not theirs and then again in the one that is. Without
     // it the page is still set, from its words as text.
-    const font = loadPageFont(page, tajweed).catch(() => null);
-    loadPage(page)
+    const font = loadPageFont(page, tajweed, printId).catch(() => null);
+    loadPage(page, printId)
       .then(async (data) => {
-        // A page with a basmala on it wants the first page's font as well.
-        const drawn = data.lines.some((l) => l.kind === "basmala") ? loadPageFont(1).catch(() => null) : null;
+        // A page with a basmala on it wants the first page's font as well:
+        // the Madinah print's basmala is drawn by the hand of its first page.
+        const drawn = print.drawing === "v2" && data.lines.some((l) => l.kind === "basmala") ? loadPageFont(1).catch(() => null) : null;
         const [family, opening] = await Promise.all([font, drawn]);
-        return { data, family, tajweed: tajweed && !!family, opening: family ? opening : null };
+        return { print: printId, data, family, tajweed: tajweed && !!family, opening: family ? opening : null };
       })
       .then(
         (next) => {
@@ -122,17 +137,17 @@ export function PageView() {
     const ahead = setTimeout(() => {
       for (const near of [page + 1, page - 1]) {
         if (near < 1 || near > PAGES) continue;
-        void loadPage(near).catch(() => {});
-        void loadPageFont(near, tajweed).catch(() => {});
+        void loadPage(near, printId).catch(() => {});
+        void loadPageFont(near, tajweed, printId).catch(() => {});
       }
     }, 600);
     return () => {
       alive = false;
       clearTimeout(ahead);
     };
-  }, [ready, page, attempt, tajweed]);
+  }, [ready, page, attempt, tajweed, printId, print.drawing, PAGES]);
 
-  const shown = held?.data.page === page ? held : null;
+  const shown = held?.data.page === page && held.print === printId ? held : null;
 
   // ── the size of the type ──────────────────────────────────────────────────
   // Every line is first set at a known size and left as long as it wants to
@@ -168,11 +183,14 @@ export function PageView() {
     });
     const longest = Math.max(...lengths, 1);
     // The first two pages stand in a frame, which takes an em of the width.
-    const frame = shown.data.page <= 2 ? 1 : 0;
+    const frame = print.drawing !== "indopak" && shown.data.page <= 2 ? 1 : 0;
     // Not past what fifteen lines of it would need of the screen's height.
     const size = Math.min(width / (longest / PROBE + frame), 46);
-    setFit({ page: shown.data.page, size, short: lengths.map((l) => l < longest * 0.9) });
-  }, [shown, width]);
+    // Text set in the IndoPak hand has no glyphs drawn to the line's width, so
+    // a line falls short of the longest by more and is still a full line.
+    const full = print.drawing === "indopak" ? 0.62 : 0.9;
+    setFit({ page: shown.data.page, size, short: lengths.map((l) => l < longest * full) });
+  }, [shown, width, print.drawing]);
 
   const fitted = fit && shown && fit.page === shown.data.page ? fit : null;
   useTajweedPalette(shown?.tajweed ? shown.family : null, focus, sheetRef);
@@ -180,9 +198,10 @@ export function PageView() {
   // ── keeping the place, and what was read ──────────────────────────────────
   useEffect(() => {
     if (!shown) return;
-    const key = pageStart(page);
+    if (!layout) return;
+    const key = pageStart(page, layout);
     setLastRead({ surah: Number(key.split(":")[0]), verseKey: key });
-  }, [shown, page, setLastRead]);
+  }, [shown, page, setLastRead, layout]);
 
   useEffect(() => {
     if (!shown) return;
@@ -195,11 +214,11 @@ export function PageView() {
       spent += 1;
       if (spent >= needed) {
         clearInterval(id);
-        noteRead(ayatOn(page));
+        if (layout) noteRead(ayatOn(page, layout));
       }
     }, 1000);
     return () => clearInterval(id);
-  }, [shown, page]);
+  }, [shown, page, layout]);
 
   // ── turning ───────────────────────────────────────────────────────────────
   const swipe = useSwipe(turn, !indexOpen);
@@ -215,8 +234,9 @@ export function PageView() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const place = placeOf(page);
-  const lit = picked ?? (ayah && pageOf(ayah) === page ? ayah : null);
+  const place = placeOf(page, layout ?? undefined);
+  const lit = picked ?? (ayah && layout && pageOf(ayah, layout) === page ? ayah : null);
+  const indopak = print.drawing === "indopak";
   const surahLine = place.surahs.map((s) => names.name(s)).join(" · ");
   const pickedSurah = picked ? Number(picked.split(":")[0]) : 0;
 
@@ -250,7 +270,7 @@ export function PageView() {
         <div
           ref={sheetRef}
           className={styles.sheet}
-          data-frame={page <= 2 || undefined}
+          data-frame={framed(page) || undefined}
           style={fitted ? { fontSize: `${fitted.size}px` } : undefined}
         >
           {failed === page && !shown ? (
@@ -262,7 +282,7 @@ export function PageView() {
             </div>
           ) : !shown ? (
             <div className={styles.ghost} aria-label={t("common.loadingText")}>
-              {Array.from({ length: page <= 2 ? 8 : LINES }, (_, i) => (
+              {Array.from({ length: framed(page) ? 8 : print.lines }, (_, i) => (
                 <i key={i} />
               ))}
             </div>
@@ -273,7 +293,8 @@ export function PageView() {
               data-turned={turned ?? undefined}
               data-ready={fitted ? "" : undefined}
               style={shown.family ? { fontFamily: `"${shown.family}"`, fontPalette: shown.tajweed ? PALETTE : undefined } : undefined}
-              data-plain={shown.family ? undefined : ""}
+              data-plain={shown.family && !indopak ? undefined : ""}
+              data-hand={indopak ? "indopak" : undefined}
               lang="ar"
               dir="rtl"
             >
@@ -306,8 +327,8 @@ export function PageView() {
                       ))}
                     </p>
                   ) : (
-                    <p key={i} className={styles.basmala}>
-                      {BASMALA}
+                    <p key={i} className={styles.basmala} aria-label={BASMALA}>
+                      {indopak ? BASMALA_INDOPAK : BASMALA}
                     </p>
                   )
                 ) : (
@@ -324,7 +345,7 @@ export function PageView() {
           {/* The page's own colour, as the muṣḥaf view's bar has it: the same
               setting as everywhere, so the reader who reads in colour finds
               the pages in colour too. */}
-          {drawsColour && (
+          {colourable && (
             <button
               type="button"
               className={`btn btn-secondary ${settings.tajweed ? "btn-on" : ""} ${styles.tajweed}`}
@@ -355,7 +376,7 @@ export function PageView() {
         )}
       </div>
 
-      <PageIndex open={indexOpen} page={page} onClose={() => setIndexOpen(false)} onGo={(to) => (setIndexOpen(false), go(to))} />
+      {layout && <PageIndex open={indexOpen} page={page} layout={layout} onClose={() => setIndexOpen(false)} onGo={(to) => (setIndexOpen(false), go(to))} />}
     </div>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PAGES, placeOf, rubPage, surahPage } from "@/lib/quran/pages";
+import { placeOf, rubPage, surahPage } from "@/lib/quran/pages";
+import type { PageLayout } from "@/lib/quran/prints";
 import { SURAH_NAMES } from "@/lib/quran/surahNames";
 import { useClosedByBack } from "@/lib/back";
 import { useLocale } from "@/lib/i18n";
@@ -26,17 +27,20 @@ interface Props {
   open: boolean;
   /** The page on the screen, which each list marks its own place by. */
   page: number;
+  /** The pages of the print being read. */
+  layout: PageLayout;
   onClose: () => void;
   onGo: (page: number) => void;
 }
 
-export function PageIndex({ open, page, onClose, onGo }: Props) {
+export function PageIndex({ open, page, layout, onClose, onGo }: Props) {
+  const PAGES = layout.pages;
   const { t, n } = useLocale();
   const names = useSurahNames();
   const [tab, setTab] = useState<Tab>("surah");
   const [typed, setTyped] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
-  const place = placeOf(page);
+  const place = placeOf(page, layout);
 
   // What was typed is for one opening of the index: left behind, it would be
   // offered again as the page to go to after the reader had gone elsewhere.
@@ -66,7 +70,7 @@ export function PageIndex({ open, page, onClose, onGo }: Props) {
 
   const wanted = typed === null ? page : Number(typed);
   const sound = Number.isInteger(wanted) && wanted >= 1 && wanted <= PAGES;
-  const wantedPlace = sound ? placeOf(wanted) : null;
+  const wantedPlace = sound ? placeOf(wanted, layout) : null;
 
   return (
     <div className={styles.index} data-open={open ? "" : undefined} inert={!open}>
@@ -92,7 +96,7 @@ export function PageIndex({ open, page, onClose, onGo }: Props) {
             <ul className={styles.surahs}>
               {SURAH_NAMES.map((_, i) => {
                 const surah = i + 1;
-                const at = surahPage(surah);
+                const at = surahPage(surah, layout);
                 return (
                   <li key={surah}>
                     <button type="button" className={styles.row} onClick={() => goTo(at)} aria-current={place.surahs[0] === surah ? "true" : undefined}>
@@ -113,9 +117,9 @@ export function PageIndex({ open, page, onClose, onGo }: Props) {
                 const first = i * 8 + 1;
                 return (
                   <li key={juz} className={styles.juz} aria-current={place.juz === juz ? "true" : undefined}>
-                    <button type="button" className={styles.juzHead} onClick={() => goTo(rubPage(first))}>
+                    <button type="button" className={styles.juzHead} onClick={() => goTo(rubPage(first, layout))}>
                       <span>{t("common.juzN", { n: n(juz) })}</span>
-                      <em>{t("pages.pageN", { n: n(rubPage(first)) })}</em>
+                      <em>{t("pages.pageN", { n: n(rubPage(first, layout)) })}</em>
                     </button>
                     <div className={styles.quarters}>
                       {Array.from({ length: 8 }, (_, k) => {
@@ -130,8 +134,8 @@ export function PageIndex({ open, page, onClose, onGo }: Props) {
                             className={styles.quarter}
                             data-head={part === 0 || undefined}
                             data-here={here || undefined}
-                            onClick={() => goTo(rubPage(rub))}
-                            aria-label={`${t("pages.hizbN", { n: n(hizb) })} ${PARTS[part]} · ${t("pages.pageN", { n: n(rubPage(rub)) })}`}
+                            onClick={() => goTo(rubPage(rub, layout))}
+                            aria-label={`${t("pages.hizbN", { n: n(hizb) })} ${PARTS[part]} · ${t("pages.pageN", { n: n(rubPage(rub, layout)) })}`}
                           >
                             {part === 0 ? t("pages.hizbN", { n: n(hizb) }) : PARTS[part]}
                           </button>

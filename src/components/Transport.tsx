@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePlayerControls, usePlayerProgress, usePlayerStatus } from "@/lib/audio/player";
 import { useChapters } from "@/lib/store/chapters";
 import { useSettings, type Repeat } from "@/lib/store/settings";
-import { RECITERS } from "@/lib/quran/resources";
+import { RECITERS, RECITERS_BY_MASJID } from "@/lib/quran/resources";
 import { formatClock } from "@/lib/text";
 import { useLocale, type MessageKey } from "@/lib/i18n";
 import { useSurahNames } from "@/lib/i18n/surah";
@@ -177,7 +177,7 @@ export function Transport() {
           <section className={styles.group}>
             <h2 className={styles.groupTitle}>{t("player.reciter")}</h2>
             <div className={styles.chips}>
-              {RECITERS.map((r) => (
+              {RECITERS_BY_MASJID.map((r) => (
                 <button
                   key={r.id}
                   onClick={() => update({ reciterId: r.id })}

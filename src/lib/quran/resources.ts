@@ -53,8 +53,15 @@ export const DEFAULT_GLOSS_LANGUAGE = "en";
 // that file is where the three are made into one library.
 
 /**
- * Every reciter here carries word-level timings in the corpus, so recitation
- * can follow the text word by word rather than ayah by ayah.
+ * The reciters, all of Ahl al-Sunnah wa al-Jamāʿah.
+ *
+ * The corpus's own carry word-level timings, so recitation can follow the
+ * text word by word rather than ayah by ayah. The rest, the imams of the two
+ * Ḥarams and reciters many love to listen to, are read from EveryAyah's
+ * ayah-by-ayah recordings, the clearest it has of each (128 kbps or better),
+ * and follow the text an ayah at a time. An imam of al-Masjid al-Ḥarām or of
+ * al-Masjid an-Nabawī is marked so, and the imams are offered first, Makkah
+ * then Madinah, wherever a reciter is chosen.
  *
  * Each is named twice: in Latin letters, and as the name is written. A reader
  * of Pashto or Persian is shown the second — the first is a transliteration
@@ -67,12 +74,45 @@ export const RECITERS: Reciter[] = [
   { id: 6, label: "Maḥmūd Khalīl al-Ḥuṣarī", labelArabic: "محمود خليل الحصري", timed: true },
   { id: 12, label: "Maḥmūd Khalīl al-Ḥuṣarī · Muʿallim", labelArabic: "محمود خليل الحصري · معلّم", timed: true },
   { id: 9, label: "Muhammad Ṣiddīq al-Minshāwī", labelArabic: "محمد صديق المنشاوي", timed: true },
-  { id: 3, label: "ʿAbd al-Raḥmān al-Sudays", labelArabic: "عبد الرحمن السديس", timed: true },
+  { id: 3, label: "ʿAbd al-Raḥmān al-Sudays", labelArabic: "عبد الرحمن السديس", timed: true, imam: "haram" },
   { id: 4, label: "Abū Bakr al-Shāṭrī", labelArabic: "أبو بكر الشاطري", timed: true },
   { id: 5, label: "Hānī al-Rifāʿī", labelArabic: "هاني الرفاعي", timed: true },
-  { id: 10, label: "Saʿūd al-Shuraym", labelArabic: "سعود الشريم", timed: true },
+  { id: 10, label: "Saʿūd al-Shuraym", labelArabic: "سعود الشريم", timed: true, imam: "haram" },
   { id: 11, label: "Muḥammad al-Ṭablāwī", labelArabic: "محمد الطبلاوي", timed: true },
+  // Imams of the Ḥaram, from EveryAyah. Their ids are this site's own, past
+  // any the corpus gives a recitation.
+  { id: 1001, label: "Māhir al-Muʿayqlī", labelArabic: "ماهر المعيقلي", timed: false, everyAyah: "MaherAlMuaiqly128kbps", imam: "haram" },
+  { id: 1002, label: "ʿAbdullāh ʿAwwād al-Juhanī", labelArabic: "عبد الله عواد الجهني", timed: false, everyAyah: "Abdullaah_3awwaad_Al-Juhaynee_128kbps", imam: "haram" },
+  { id: 1003, label: "Yāsir al-Dawsarī", labelArabic: "ياسر الدوسري", timed: false, everyAyah: "Yasser_Ad-Dussary_128kbps", imam: "haram" },
+  // Imams of the Prophet's Mosque.
+  { id: 1004, label: "ʿAlī al-Ḥudhayfī", labelArabic: "علي الحذيفي", timed: false, everyAyah: "Hudhaify_128kbps", imam: "nabawi" },
+  { id: 1005, label: "Muḥammad Ayyūb", labelArabic: "محمد أيوب", timed: false, everyAyah: "Muhammad_Ayyoub_128kbps", imam: "nabawi" },
+  { id: 1006, label: "Ṣalāḥ al-Budayr", labelArabic: "صلاح البدير", timed: false, everyAyah: "Salah_Al_Budair_128kbps", imam: "nabawi" },
+  { id: 1007, label: "ʿAbd al-Muḥsin al-Qāsim", labelArabic: "عبد المحسن القاسم", timed: false, everyAyah: "Muhsin_Al_Qasim_192kbps", imam: "nabawi" },
+  // Reciters many love to listen to.
+  { id: 1008, label: "ʿAbdullāh Baṣfar", labelArabic: "عبد الله بصفر", timed: false, everyAyah: "Abdullah_Basfar_192kbps" },
+  { id: 1009, label: "Aḥmad al-ʿAjamī", labelArabic: "أحمد بن علي العجمي", timed: false, everyAyah: "ahmed_ibn_ali_al_ajamy_128kbps" },
+  { id: 1010, label: "Nāṣir al-Qaṭāmī", labelArabic: "ناصر القطامي", timed: false, everyAyah: "Nasser_Alqatami_128kbps" },
+  { id: 1011, label: "Khālid al-Qaḥṭānī", labelArabic: "خالد القحطاني", timed: false, everyAyah: "Khaalid_Abdullaah_al-Qahtaanee_192kbps" },
+  { id: 1012, label: "Muḥammad Jibrīl", labelArabic: "محمد جبريل", timed: false, everyAyah: "Muhammad_Jibreel_128kbps" },
+  { id: 1013, label: "Ṣalāḥ Bū Khāṭir", labelArabic: "صلاح بو خاطر", timed: false, everyAyah: "Salaah_AbdulRahman_Bukhatir_128kbps" },
+  { id: 1014, label: "ʿAbdullāh al-Maṭrūd", labelArabic: "عبد الله المطرود", timed: false, everyAyah: "Abdullah_Matroud_128kbps" },
 ];
+
+/** The reciters as they are offered: the imams of Makkah, then of Madinah, then the rest. */
+export const RECITERS_BY_MASJID: Reciter[] = [
+  ...RECITERS.filter((r) => r.imam === "haram"),
+  ...RECITERS.filter((r) => r.imam === "nabawi"),
+  ...RECITERS.filter((r) => !r.imam),
+];
+
+/** The words that say which mosque a reciter is an imam of. */
+export const IMAM_OF = { haram: "reciter.haram", nabawi: "reciter.nabawi" } as const;
+
+/** EveryAyah's folder for a reciter it holds and the corpus does not. */
+export function everyAyahFolder(reciterId: number): string | undefined {
+  return RECITERS.find((r) => r.id === reciterId)?.everyAyah;
+}
 
 export const DEFAULT_RECITER = 7;
 

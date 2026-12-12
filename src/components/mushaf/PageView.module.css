@@ -561,3 +561,23 @@
   .leaf[data-ready], .ghost i { animation: none; }
   .panel, .scrim, .picked { transition: none; }
 }
+
+/* The IndoPak prints: Nastaʿlīq set as text, one face for every page. Its
+   letters climb higher than the Naskh pages', so its lines are given room,
+   its words their spaces, and each ayah's number its ring. */
+.leaf[data-hand="indopak"] {
+  font-family: "mishkat-indopak", var(--arabic-font);
+}
+.leaf[data-hand="indopak"] .line,
+.leaf[data-hand="indopak"] .name,
+.leaf[data-hand="indopak"] .basmala,
+.leaf[data-hand="indopak"] .empty {
+  height: 2.05em;
+  line-height: 2.05em;
+}
+.leaf[data-hand="indopak"] .basmala {
+  font-family: "mishkat-indopak", var(--font-amiri-quran), serif;
+  font-size: 0.9em;
+  height: calc(2.05em / 0.9);
+  line-height: calc(2.05em / 0.9);
+}

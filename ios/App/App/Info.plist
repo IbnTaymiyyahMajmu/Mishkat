@@ -6,6 +6,8 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>In By heart, Mishkat listens as you recite and marks each word. It is heard on this device only; nothing is recorded or sent.</string>
 	<key>CFBundleDisplayName</key>
         <string>Mishkāt</string>
 	<key>CFBundleExecutable</key>

@@ -2,7 +2,8 @@ import type { AudioSegment, Chapter, SearchResult, Verse, VerseTranslation } fro
 import { htmlToParas, plainText } from "../text";
 import type { Para } from "./types";
 import { keptJson } from "./kept";
-import { DEFAULT_TRANSLATION } from "./resources";
+import { DEFAULT_TRANSLATION, everyAyahFolder } from "./resources";
+import { QDC } from "./prints";
 import { fetchFiledAyah, fetchFiledSurah, filedEdition, type FiledEdition } from "./translationFiles";
 
 /**
@@ -84,11 +85,27 @@ function versePath(surah: number, q: VerseQuery): string {
     per_page: String(q.perPage ?? 50),
     page: String(q.page ?? 1),
     language: q.glossLanguage,
-    audio: String(q.reciterId),
     fields: "text_uthmani",
     word_fields: "text_uthmani,transliteration,location",
   });
+  // A reciter the corpus does not hold is not asked of it (see `recitedBy`).
+  if (!everyAyahFolder(q.reciterId)) params.set("audio", String(q.reciterId));
   return `verses/by_chapter/${surah}?${params}`;
+}
+
+/**
+ * The verses with the recitation of a reciter the corpus does not hold —
+ * EveryAyah's file for each ayah, untimed. Copies, never the kept answer
+ * itself, which every reciter of that kind shares.
+ */
+function recitedBy(verses: Verse[], reciterId: number): Verse[] {
+  const folder = everyAyahFolder(reciterId);
+  if (!folder) return verses;
+  const pad = (n: number) => String(n).padStart(3, "0");
+  return verses.map((v) => {
+    const [s, a] = v.verse_key.split(":").map(Number);
+    return { ...v, audio: { url: `https://everyayah.com/data/${folder}/${pad(s)}${pad(a)}.mp3` } };
+  });
 }
 
 export interface VersePage {
@@ -101,7 +118,7 @@ export async function fetchVersePage(surah: number, q: VerseQuery): Promise<Vers
     verses: Verse[];
     pagination?: { total_pages?: number };
   }>(versePath(surah, q));
-  return { verses: timed(j.verses ?? []), totalPages: j.pagination?.total_pages ?? 1 };
+  return { verses: recitedBy(timed(j.verses ?? []), q.reciterId), totalPages: j.pagination?.total_pages ?? 1 };
 }
 
 /**
@@ -218,12 +235,14 @@ export async function fetchTajweedPage(surah: number, page: number): Promise<{ v
  * no audio. This is what the muṣḥaf view reads, and it is a fraction of the
  * weight of the study payload: al-Baqarah is 100 KB here against 1.6 MB there.
  */
-export async function fetchMushaf(surah: number): Promise<Verse[]> {
+export async function fetchMushaf(surah: number, indopak = false): Promise<Verse[]> {
   const out: Verse[] = [];
   let page = 1;
+  // The IndoPak spelling, for a reader whose muṣḥaf is one of those prints.
+  const fields = indopak ? "text_uthmani,text_indopak" : "text_uthmani";
   for (;;) {
     const j = await get<{ verses: Verse[]; pagination?: { total_pages?: number } }>(
-      `verses/by_chapter/${surah}?per_page=286&page=${page}&fields=text_uthmani`,
+      `verses/by_chapter/${surah}?per_page=286&page=${page}&fields=${fields}`,
     );
     out.push(...(j.verses ?? []));
     const total = j.pagination?.total_pages ?? 1;
@@ -254,11 +273,26 @@ export async function fetchMushafPage(page: number): Promise<Verse[]> {
 }
 
 /**
+ * One page of another print (see `prints.ts`): its ayat, each word with its
+ * line, in the fields that print is drawn from. Asked of Quran.com's own page
+ * service, which sets every print it has, and kept a week like the rest.
+ */
+export async function fetchPrintPage(page: number, mushaf: number, drawing: "v2" | "v1" | "indopak"): Promise<Verse[]> {
+  const fields = drawing === "indopak" ? "text_indopak,line_number" : `code_${drawing},line_number,text_uthmani`;
+  const j = await keptJson<{ verses: Verse[] }>(
+    `${QDC}verses/by_page/${page}?mushaf=${mushaf}&words=true&word_fields=${fields}&fields=text_uthmani&per_page=all`,
+    `page ${page} of print ${mushaf}`,
+  );
+  return j.verses ?? [];
+}
+
+/**
  * Where the muṣḥaf's page fonts are kept: one file to a page, in two
  * drawings — the page as printed, and the page as the Complex's tajweed
  * muṣḥaf prints it, its letters in the colours of their rules.
  */
-export function pageFontUrl(page: number, tajweed = false): string {
+export function pageFontUrl(page: number, tajweed = false, v1 = false): string {
+  if (v1) return `${AUDIO_CDN}fonts/quran/hafs/v1/woff2/p${page}.woff2`;
   return tajweed
     ? `${AUDIO_CDN}fonts/quran/hafs/v4/colrv1/woff2/p${page}.woff2`
     : `${AUDIO_CDN}fonts/quran/hafs/v2/woff2/p${page}.woff2`;
@@ -274,9 +308,9 @@ export async function fetchRecitation(surah: number, reciterId: number): Promise
   let page = 1;
   for (;;) {
     const j = await get<{ verses: Verse[]; pagination?: { total_pages?: number } }>(
-      `verses/by_chapter/${surah}?per_page=286&page=${page}&audio=${reciterId}&fields=text_uthmani`,
+      `verses/by_chapter/${surah}?per_page=286&page=${page}${everyAyahFolder(reciterId) ? "" : `&audio=${reciterId}`}&fields=text_uthmani`,
     );
-    out.push(...timed(j.verses ?? []));
+    out.push(...recitedBy(timed(j.verses ?? []), reciterId));
     const total = j.pagination?.total_pages ?? 1;
     if (page >= total) break;
     page += 1;
@@ -299,6 +333,24 @@ export interface RawEdition {
 export async function fetchEditions(): Promise<RawEdition[]> {
   const j = await get<{ translations?: RawEdition[] }>("resources/translations");
   return j.translations ?? [];
+}
+
+/**
+ * What the translations into one language are called in that language, where
+ * the corpus has their names in it: "فتح محمد جالندھری" rather than "Fatah
+ * Muhammad Jalandhari". Only names given in the language asked for are kept;
+ * for the rest the corpus answers in English, which is no answer here.
+ */
+export async function fetchEditionNames(iso: string, language: string): Promise<Map<number, string>> {
+  const j = await get<{ translations?: (RawEdition & { translated_name?: { name?: string; language_name?: string } })[] }>(
+    `resources/translations?language=${encodeURIComponent(iso)}`,
+  );
+  const names = new Map<number, string>();
+  for (const t of j.translations ?? []) {
+    const name = t.translated_name?.name?.trim();
+    if (name && t.translated_name?.language_name === language) names.set(t.id, name);
+  }
+  return names;
 }
 
 export interface RawLanguage {

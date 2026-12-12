@@ -1,6 +1,7 @@
 import structure from "@/content/structure.json";
 import { ayahIndex, ayahKey } from "../store/reading";
-import { fetchMushafPage, pageFontUrl } from "./api";
+import { fetchMushafPage, fetchPrintPage, pageFontUrl } from "./api";
+import { MADINAH_LAYOUT, loadIndoPakFont, printOf, type PageLayout, type PrintId } from "./prints";
 import { SURAH_NAMES } from "./surahNames";
 import type { Verse } from "./types";
 
@@ -40,15 +41,20 @@ function partAt(starts: number[], index: number): number {
   return lo + 1;
 }
 
+/*
+ * Every question below about pages is asked of a print's own pages, the
+ * Madinah print's when no other is named. See `prints.ts`.
+ */
+
 /** The page an ayah is on: "2:255" → 42. */
-export function pageOf(key: string): number {
+export function pageOf(key: string, layout: PageLayout = MADINAH_LAYOUT): number {
   const index = ayahIndex(key);
-  return index ? partAt(structure.page, index) : 1;
+  return index ? partAt(layout.starts, index) : 1;
 }
 
 /** The first ayah of a page, as a key. */
-export function pageStart(page: number): string {
-  return ayahKey(structure.page[Math.min(PAGES, Math.max(1, page)) - 1]);
+export function pageStart(page: number, layout: PageLayout = MADINAH_LAYOUT): string {
+  return ayahKey(layout.starts[Math.min(layout.pages, Math.max(1, page)) - 1]);
 }
 
 export interface Place {
@@ -62,9 +68,9 @@ export interface Place {
 }
 
 /** Where a page stands in the muṣḥaf's own divisions. */
-export function placeOf(page: number): Place {
-  const from = structure.page[page - 1];
-  const to = (structure.page[page] ?? 6237) - 1;
+export function placeOf(page: number, layout: PageLayout = MADINAH_LAYOUT): Place {
+  const from = layout.starts[page - 1] ?? 1;
+  const to = (layout.starts[page] ?? 6237) - 1;
   const rub = partAt(structure.rub, from);
   const first = partAt(structure.surah, from);
   const last = partAt(structure.surah, to);
@@ -77,13 +83,13 @@ export function placeOf(page: number): Place {
 }
 
 /** The page each surah opens on. */
-export function surahPage(surah: number): number {
-  return partAt(structure.page, structure.surah[surah - 1]);
+export function surahPage(surah: number, layout: PageLayout = MADINAH_LAYOUT): number {
+  return partAt(layout.starts, structure.surah[surah - 1]);
 }
 
 /** The page a quarter of a ḥizb opens on, the quarters counted 1 to 240. */
-export function rubPage(rub: number): number {
-  return partAt(structure.page, structure.rub[rub - 1]);
+export function rubPage(rub: number, layout: PageLayout = MADINAH_LAYOUT): number {
+  return partAt(layout.starts, structure.rub[rub - 1]);
 }
 
 /** The ayah a quarter opens at, as a key. */
@@ -92,9 +98,9 @@ export function rubStart(rub: number): string {
 }
 
 /** Every ayah on a page, by its place among the 6,236. */
-export function ayatOn(page: number): number[] {
-  const from = structure.page[page - 1];
-  const to = (structure.page[page] ?? 6237) - 1;
+export function ayatOn(page: number, layout: PageLayout = MADINAH_LAYOUT): number[] {
+  const from = layout.starts[page - 1] ?? 1;
+  const to = (layout.starts[page] ?? 6237) - 1;
   return Array.from({ length: to - from + 1 }, (_, i) => from + i);
 }
 
@@ -129,9 +135,11 @@ export type PageLine =
  * is). And a page can end on a name whose surah begins overleaf: the name on
  * its last line, the basmala on the first line of the next.
  */
-export function pageLines(verses: Verse[], page: number): PageLine[] {
-  // The first two pages are set in a frame of their own, with fewer lines.
-  const count = page <= 2 ? 8 : LINES;
+export function pageLines(verses: Verse[], page: number, printId: PrintId = "madinah"): PageLine[] {
+  const print = printOf(printId);
+  // The first two pages of the Madinah print are set in a frame of their own,
+  // with fewer lines; the others number those pages' lines as they number any.
+  const count = print.drawing === "v2" && page <= 2 ? 8 : print.lines;
   const lines: PageLine[] = Array.from({ length: count }, () => ({ kind: "empty" }));
   /** For each surah that opens here, the line its first word is on. */
   const opens = new Map<number, number>();
@@ -143,11 +151,14 @@ export function pageLines(verses: Verse[], page: number): PageLine[] {
       if (at < 1 || at > count) continue;
       const line = lines[at - 1];
       const row = line.kind === "words" ? line : (lines[at - 1] = { kind: "words", words: [] });
+      const end = word.char_type_name === "end";
       row.words.push({
         key: verse.verse_key,
-        glyph: word.code_v2 ?? "",
-        text: word.text_uthmani ?? word.text ?? "",
-        end: word.char_type_name === "end",
+        // The IndoPak hand is text, and its ayah's end is drawn as a number in
+        // a ring, as on the printed page, rather than as the font's digit.
+        glyph: print.drawing === "v2" ? (word.code_v2 ?? "") : print.drawing === "v1" ? (word.code_v1 ?? "") : end ? "" : (word.text_indopak ?? ""),
+        text: (print.drawing === "indopak" ? word.text_indopak : word.text_uthmani) ?? word.text ?? "",
+        end,
       });
       if (verse.verse_number === 1 && !opens.has(surah)) opens.set(surah, at);
     }
@@ -176,6 +187,12 @@ export function pageLines(verses: Verse[], page: number): PageLine[] {
       if (foot + 1 < count && basmala(next)) lines[foot + 1] = { kind: "basmala" };
     }
   }
+  // The opening pages of the other prints stand their few lines low on the
+  // page, under ornament this view does not draw: they are brought up.
+  if (print.drawing !== "v2" && page <= 2) {
+    const first = lines.findIndex((l) => l.kind !== "empty");
+    if (first > 0) return lines.slice(first);
+  }
   return lines;
 }
 
@@ -188,9 +205,10 @@ export interface MushafPage {
   words: number;
 }
 
-export async function loadPage(page: number): Promise<MushafPage> {
-  const verses = await fetchMushafPage(page);
-  const lines = pageLines(verses, page);
+export async function loadPage(page: number, printId: PrintId = "madinah"): Promise<MushafPage> {
+  const print = printOf(printId);
+  const verses = print.id === "madinah" ? await fetchMushafPage(page) : await fetchPrintPage(page, print.mushaf, print.drawing);
+  const lines = pageLines(verses, page, printId);
   let words = 0;
   for (const line of lines) if (line.kind === "words") words += line.words.filter((w) => !w.end).length;
   return { page, lines, words };
@@ -219,14 +237,18 @@ export function colourPagesDrawn(): boolean {
  * are the same glyphs at the same places, so the lines are laid out from
  * the same data; only the drawing differs.
  */
-export function loadPageFont(page: number, tajweed = false): Promise<string> {
-  const family = tajweed ? `mushaf-tj-p${page}` : `mushaf-p${page}`;
+export function loadPageFont(page: number, tajweed = false, printId: PrintId = "madinah"): Promise<string> {
+  const drawing = printOf(printId).drawing;
+  // The IndoPak prints are one face for every page.
+  if (drawing === "indopak") return loadIndoPakFont();
+  const v1 = drawing === "v1";
+  const family = v1 ? `mushaf-v1-p${page}` : tajweed ? `mushaf-tj-p${page}` : `mushaf-p${page}`;
   const asked = fonts.get(family);
   if (asked) return asked;
   const asking =
     typeof FontFace === "undefined"
       ? Promise.reject<string>(new Error("no font loading here"))
-      : new FontFace(family, `url(${pageFontUrl(page, tajweed)}) format("woff2")`, { display: "block" }).load().then((face) => {
+      : new FontFace(family, `url(${pageFontUrl(page, !v1 && tajweed, v1)}) format("woff2")`, { display: "block" }).load().then((face) => {
           document.fonts.add(face);
           return family;
         });

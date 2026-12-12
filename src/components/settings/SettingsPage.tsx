@@ -4,7 +4,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { chooseLight, useLight, useSettings, type Theme } from "@/lib/store/settings";
 import { useLibrary } from "@/lib/store/library";
 import { useToast } from "@/components/Toast";
-import { ARABIC_FONTS, GLOSS_LANGUAGES, MAX_TRANSLATIONS, RECITERS } from "@/lib/quran/resources";
+import { ARABIC_FONTS, GLOSS_LANGUAGES, MAX_TRANSLATIONS, RECITERS_BY_MASJID, IMAM_OF } from "@/lib/quran/resources";
 import { translationName } from "@/lib/quran/translations";
 import { FILED_EDITIONS, TRANSLATION_FILES } from "@/lib/quran/translationFiles";
 import { TranslationLibrary } from "@/components/translations/TranslationLibrary";
@@ -19,6 +19,8 @@ import { LOCALES, useLocale, useT, type MessageKey } from "@/lib/i18n";
 import { showWelcomeAgain } from "@/lib/store/welcome";
 import { canPinLamp, pinLamp } from "@/lib/app";
 import { TajweedSwatches } from "@/components/tajweed/TajweedSwatches";
+import { PrintSample } from "@/components/mushaf/PrintSample";
+import { PRINTS, PRINT_WORDS, isIndoPak } from "@/lib/quran/prints";
 import { QARIS } from "@/lib/audio/qari";
 import Link from "next/link";
 import styles from "./SettingsPage.module.css";
@@ -201,6 +203,33 @@ export function SettingsPage() {
               </div>
             </div>
 
+            {/* The printed muṣḥaf: the page view's lines, and the muṣḥaf view's hand. */}
+            <div className="field" style={{ gridColumn: "1 / -1" }}>
+              <label id="print-label">{t("print.title")}</label>
+              <p className={styles.fieldNote}>{t("print.note")}</p>
+              <div className={styles.prints} role="radiogroup" aria-labelledby="print-label">
+                {PRINTS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.print === p.id}
+                    className={styles.print}
+                    data-on={settings.print === p.id ? "" : undefined}
+                    onClick={() => update({ print: p.id })}
+                  >
+                    <span className={styles.printName}>{t(PRINT_WORDS[p.id].name)}</span>
+                    <span className={styles.printDetail}>{t(PRINT_WORDS[p.id].detail)}</span>
+                    <PrintSample print={p.id} className={styles.printSample} />
+                  </button>
+                ))}
+              </div>
+              <p className={styles.fieldNote}>
+                {isIndoPak(settings.print) || settings.print === "madinah-1405" ? `${t("print.colourMadinah")} ` : ""}
+                {t("print.later")}
+              </p>
+            </div>
+
             <div className="field" style={{ gridColumn: "1 / -1" }}>
               <label htmlFor="reader-width">{t("settings.width", { px: settings.readerWidth })}</label>
               <input
@@ -306,10 +335,23 @@ export function SettingsPage() {
           </Link>
         </Section>
 
+        {/* How the ear hears a recitation in By heart. */}
+        <Section title={t("settings.ear")} note={t("settings.earNote")}>
+          <div className={styles.chips} role="radiogroup" aria-label={t("settings.ear")}>
+            <Chip on={settings.reciteStrict} onClick={() => update({ reciteStrict: true })}>
+              {t("settings.earStrict")}
+            </Chip>
+            <Chip on={!settings.reciteStrict} onClick={() => update({ reciteStrict: false })}>
+              {t("settings.earGentle")}
+            </Chip>
+          </div>
+          <p className={styles.fieldNote}>{settings.reciteStrict ? t("settings.earStrictNote") : t("settings.earGentleNote")}</p>
+        </Section>
+
         <Section title={t("settings.reciter")} note={t("settings.reciterNote")}>
           <div className={styles.chips}>
-            {RECITERS.map((r) => (
-              <Chip key={r.id} on={settings.reciterId === r.id} onClick={() => update({ reciterId: r.id })}>
+            {RECITERS_BY_MASJID.map((r) => (
+              <Chip key={r.id} on={settings.reciterId === r.id} onClick={() => update({ reciterId: r.id })} title={r.imam ? t(IMAM_OF[r.imam]) : undefined}>
                 {arabicScript ? r.labelArabic : r.label}
               </Chip>
             ))}

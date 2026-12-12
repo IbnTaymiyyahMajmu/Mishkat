@@ -378,6 +378,13 @@
   text-transform: uppercase;
   opacity: 0.6;
 }
+/* An Arabic-script name is joined: no letter-spacing, no capitals, its own face. */
+.choiceName[data-script="arabic"] {
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
 .choiceHint {
   grid-column: 2 / span 2;
   font-size: 11.5px;
@@ -722,4 +729,176 @@
     transition-delay: 0s;
     transition-duration: 0.2s;
   }
+}
+
+/* ── 3–5. the choices that are lists: muṣḥaf, reciter, translation ───── */
+
+/* The lamp is kept, smaller, over a list that scrolls under it. */
+.slide[data-listed] {
+  grid-template-rows: auto minmax(64px, 1fr) minmax(0, max-content);
+}
+.list {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -6px;
+  padding: 4px 6px 14px;
+  scrollbar-width: none;
+  /* The last of the list fades into the step's foot rather than being cut. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+}
+.list::-webkit-scrollbar { display: none; }
+.group {
+  display: grid;
+  gap: 8px;
+}
+
+.printChoice {
+  grid-template-rows: auto auto;
+  row-gap: 4px;
+  padding-block: 10px 8px;
+}
+.printText {
+  display: grid;
+  gap: 1px;
+}
+.printName {
+  font-size: 17px;
+  line-height: 1.3;
+}
+.printDetail {
+  font-size: 12px;
+  opacity: 0.62;
+}
+.printSample {
+  grid-column: 2 / span 2;
+  justify-self: center;
+  font-family: var(--font-amiri-quran), serif;
+  font-size: 23px;
+  line-height: 1.8;
+  white-space: nowrap;
+  color: var(--mk-gold-pale);
+  opacity: 0.55;
+  transition: opacity 0.4s ease;
+}
+.printSample:not([data-drawn]) { opacity: 0.3; }
+.choice[data-on] .printSample { opacity: 1; }
+
+.choiceSub {
+  grid-column: 2 / span 2;
+  font-size: 12px;
+  opacity: 0.62;
+  margin-top: -2px;
+}
+
+/* Three bars that rise and fall while a reciter is heard. */
+.hear {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+  opacity: 0.35;
+  transition: opacity 0.3s ease;
+}
+.hear i {
+  display: block;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(0.3);
+  transform-origin: bottom;
+}
+.choice[data-on] .hear { opacity: 0.8; color: var(--mk-gold); }
+.hear[data-playing] { opacity: 1; color: var(--mk-gold); }
+.hear[data-playing] i { animation: heard 0.9s ease-in-out infinite alternate; }
+.hear[data-playing] i:nth-child(2) { animation-delay: -0.3s; }
+.hear[data-playing] i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes heard {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hear[data-playing] i { animation: none; transform: scaleY(0.8); }
+}
+
+.waiting {
+  height: 54px;
+  margin: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--mk-paper) 40%, transparent);
+  opacity: 0.6;
+}
+.listNote {
+  margin: 4px 0;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0.8;
+}
+.textButton {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--mk-gold);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.more {
+  margin-top: 4px;
+}
+.more > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 10px 4px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--mk-gold-pale);
+}
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after {
+  content: " ⌄";
+}
+.more[open] > summary::after {
+  content: " ⌃";
+}
+.shelf {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.shelfName {
+  margin: 6px 4px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+
+.meanings {
+  margin-top: 12px;
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pill {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--mk-ink) 16%, transparent);
+  background: color-mix(in srgb, var(--mk-paper) 62%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pill[data-on] {
+  border-color: color-mix(in srgb, var(--mk-gold) 85%, transparent);
+  background: color-mix(in srgb, color-mix(in srgb, var(--mk-gold) 18%, var(--mk-paper)) 82%, transparent);
 }

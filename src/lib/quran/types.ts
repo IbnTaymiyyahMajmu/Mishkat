@@ -31,6 +31,10 @@ export interface Word {
   text?: string;
   /** The word as one glyph of its page's font, and the line of the page it is on. */
   code_v2?: string;
+  /** The first King Fahd printing's glyph for the word (the 1405 print). */
+  code_v1?: string;
+  /** The word in the spelling of the IndoPak muṣḥafs. */
+  text_indopak?: string;
   line_number?: number;
   location?: string;
   audio_url?: string | null;
@@ -68,6 +72,8 @@ export interface Verse {
   /** Set — to the ordinal of the prostration — only on the ayah carrying ۩. */
   sajdah_number: number | null;
   text_uthmani: string;
+  /** The ayah in the spelling of the IndoPak muṣḥafs, where it was asked for. */
+  text_indopak?: string;
   words: Word[];
   translations?: VerseTranslation[];
   audio?: VerseAudio;
@@ -88,6 +94,16 @@ export interface Reciter {
   labelArabic: string;
   /** Whether the corpus carries word timings for this reciter. */
   timed: boolean;
+  /**
+   * Where his recitation is held, where it is not the corpus's: EveryAyah's
+   * folder of ayah-by-ayah recordings. Such a reciter has no word timings.
+   */
+  everyAyah?: string;
+  /**
+   * The mosque he has led the prayer in as one of its imams: al-Masjid
+   * al-Ḥarām in Makkah, or al-Masjid an-Nabawī in Madinah.
+   */
+  imam?: "haram" | "nabawi";
 }
 
 export interface Para {
