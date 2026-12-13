@@ -31,6 +31,8 @@
     "gen:fiqh": "node scripts/build-fiqh.mjs",
     "gen:voices": "node scripts/build-voices.mjs",
     "gen:lamp": "node scripts/build-lamp-ayat.mjs",
+    "gen:colours": "node scripts/build-colours.mjs",
+    "check:colours": "node scripts/build-colours.mjs --check",
     "ios": "node scripts/build-ios.mjs"
   },
   "dependencies": {

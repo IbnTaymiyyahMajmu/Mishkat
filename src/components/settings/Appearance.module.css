@@ -1,0 +1,403 @@
+/* The appearance parts of the settings page (Appearance.tsx): the choices, and
+   beside them a preview of what they make.
+
+   Every card and the preview are drawn in their own colours: each carries
+   data-mk-scope with a light and a family, and restates the colour tokens
+   for itself (globals.css, colours.css). So nothing here names a colour; it
+   names a token, and the token is whichever family and light the element is
+   in. */
+
+.look {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "preview"
+    "choices";
+}
+.preview { grid-area: preview; }
+.choices { grid-area: choices; min-width: 0; }
+
+/* Where the page is wide enough, the preview stands beside the choices and
+   stays in view while they are scrolled — the page's column is widened for
+   these three parts only, the rest of the page keeping its measure. The
+   container is the page's scroller (SettingsPage.module.css, .shell). */
+@container (min-width: 1160px) {
+  .look {
+    --wide: min(1180px, 100cqi - 64px);
+    width: var(--wide);
+    margin-inline: calc((100% - var(--wide)) / 2);
+    grid-template-columns: minmax(0, 1fr) 380px;
+    grid-template-areas: "choices preview";
+    column-gap: 44px;
+  }
+  .preview {
+    position: sticky;
+    top: 18px;
+    align-self: start;
+    max-height: calc(100dvh - var(--header-h) - 36px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ── the preview ────────────────────────────────────────────────────────── */
+
+.preview {
+  display: grid;
+  gap: 10px;
+  padding: 28px 0 6px;
+}
+
+.previewHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+}
+
+.previewSaid {
+  font-size: 12.5px;
+  color: var(--muted-62);
+}
+
+.previewNote {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted-55);
+}
+
+.stage {
+  display: grid;
+  background: var(--mk-paper);
+  color: var(--color-text);
+  border: 1px solid var(--color-divider);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.view {
+  margin: 0;
+  padding: 12px 16px 16px;
+  min-width: 0;
+}
+.view + .view { border-top: 1px solid var(--color-divider); }
+
+/* Side by side where the preview has the width and is not itself beside the choices. */
+@container (min-width: 700px) and (max-width: 1159.98px) {
+  .stage { grid-template-columns: 1fr 1fr; }
+  .view + .view {
+    border-top: 0;
+    border-inline-start: 1px solid var(--color-divider);
+  }
+}
+
+.caption {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-55);
+  margin-bottom: 4px;
+}
+
+/* The ayah as the reader shows it: each word over its transliteration and its
+   meaning, one of them lit as the recitation lights it (lib/highlight.ts). */
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2px 2px;
+}
+
+.word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 6px 4px;
+  border-radius: var(--radius-md);
+  border-bottom: 2px solid transparent;
+  color: var(--mk-quran);
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.arabic {
+  font-family: var(--arabic-font);
+  word-spacing: var(--arabic-word-space);
+  font-size: clamp(26px, calc(var(--arabic-size, 36px) * 0.8), 34px);
+  line-height: 2.1;
+}
+
+.translit,
+.gloss {
+  color: inherit;
+  word-spacing: normal;
+  max-width: 14ch;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+.translit {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 11.5px;
+  opacity: 0.52;
+}
+.gloss {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 12px;
+  opacity: 0.66;
+}
+.gloss:lang(ur),
+.gloss:lang(fa) {
+  font-family: var(--font-noto-naskh), var(--font-amiri), serif;
+  font-weight: 400;
+  font-size: 13.5px;
+  line-height: 1.7;
+  opacity: 0.78;
+}
+
+.words[data-hl="both"] .word[data-lit] {
+  background: var(--tint);
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent-800);
+}
+.words[data-hl="tint"] .word[data-lit] {
+  background: var(--tint);
+  color: var(--color-accent-800);
+}
+.words[data-hl="underline"] .word[data-lit] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent-800);
+}
+
+.end {
+  display: inline-grid;
+  place-items: center;
+  align-self: center;
+  width: 30px;
+  height: 30px;
+  margin-inline: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  border-radius: 50%;
+  font-family: var(--font-amiri), serif;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--color-accent);
+}
+
+.translation {
+  margin: 8px 0 0;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--color-divider);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+
+/* A few lines as the muṣḥaf view sets them, the second ayah chosen. */
+.mushaf {
+  margin: 0;
+  font-family: var(--arabic-font);
+  word-spacing: calc(0.06em + var(--arabic-word-space));
+  font-size: 24px;
+  line-height: 2.35;
+  text-align: justify;
+  text-align-last: center;
+  color: var(--mk-quran);
+}
+
+.chosen {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  border-radius: var(--radius-md);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.marker {
+  display: inline-grid;
+  place-items: center;
+  width: 1.05em;
+  height: 1.05em;
+  margin: 0 0.18em;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  border-radius: 50%;
+  font-family: var(--font-amiri), serif;
+  font-size: 0.42em;
+  line-height: 1;
+  color: var(--color-accent);
+  vertical-align: middle;
+}
+
+/* ── the cards ──────────────────────────────────────────────────────────── */
+
+.families,
+.visions,
+.hands {
+  display: grid;
+  gap: 10px;
+}
+.families { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.visions { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.hands { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+.family,
+.vision,
+.hand {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--color-divider);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.family:hover,
+.vision:hover,
+.hand:hover { border-color: var(--color-accent); }
+.family[data-on],
+.vision[data-on],
+.hand[data-on] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+.vision[data-on],
+.hand[data-on] { background: color-mix(in srgb, var(--color-accent) 7%, transparent); }
+.family:focus-visible,
+.vision:focus-visible,
+.hand:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* A family's card is in the family itself, in the light the page is in. */
+.family { background: var(--mk-paper); }
+
+.familyHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.familyName,
+.visionName,
+.handName {
+  font-weight: 600;
+  font-size: 14px;
+}
+.family[data-on] .familyName,
+.vision[data-on] .visionName,
+.hand[data-on] .handName { color: var(--color-accent); }
+
+.familyQuran {
+  font-family: var(--arabic-font);
+  word-spacing: var(--arabic-word-space);
+  font-size: 19px;
+  line-height: 1.7;
+  color: var(--mk-quran);
+  white-space: nowrap;
+}
+
+.familyNote,
+.visionNote,
+.handNote {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted-62);
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 24px;
+  margin-top: 4px;
+  border: 1px solid var(--color-divider);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.stripLight {
+  display: grid;
+  place-items: center;
+  background: var(--mk-paper);
+}
+/* The Qur'an's colour and the gold, as each light has them. */
+.stripLight i {
+  display: block;
+  width: 52%;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--mk-quran) 0 58%, transparent 58% 68%, var(--mk-gold) 68%);
+}
+.stripLight[data-now] { box-shadow: inset 0 -3px 0 var(--color-accent); }
+
+.seenRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.seenLabel {
+  flex: none;
+  min-width: 6.5em;
+  font-size: 11.5px;
+  color: var(--muted-55);
+}
+
+.swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-divider);
+  border-radius: 8px;
+  background: var(--mk-paper);
+  justify-self: start;
+}
+.dot,
+.square {
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: var(--c);
+}
+.dot { border-radius: 50%; }
+.square { border-radius: 3px; }
+.gap { display: block; width: 6px; }
+
+.handSample {
+  display: block;
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--color-divider);
+  font-size: 26px;
+  line-height: 2.1;
+  text-align: center;
+  color: var(--mk-quran);
+}
+
+.size { margin-top: 22px; }
+
+/* The simulations the colour-vision cards are seen through. Kept in the
+   page, unseen, rather than display: none, which some browsers take to mean
+   the filters are not there either. */
+.filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .word,
+  .family,
+  .vision,
+  .hand { transition: none; }
+}

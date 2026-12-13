@@ -50,6 +50,8 @@ interface Props {
   flash: boolean;
   /** The words' tajweed, by position, when the reader reads in colour. */
   tajweed?: string[];
+  /** The words in the IndoPak spelling, by position, for a reader of that hand. */
+  indopak?: string[];
   handlers: VerseHandlers;
 }
 
@@ -68,6 +70,7 @@ function VerseImpl({
   xrefCount,
   flash,
   tajweed,
+  indopak,
   handlers,
 }: Props) {
   const key = verse.verse_key;
@@ -185,6 +188,7 @@ function VerseImpl({
         dir="rtl"
         translate="no"
         className={`${styles.words} ${layout === "stacked" ? styles.wordsSpaced : styles.wordsFlowing}`}
+        data-hand={indopak ? "indopak" : undefined}
       >
         {words.map((w) => (
           <button
@@ -195,7 +199,11 @@ function VerseImpl({
             aria-label={wordAria(w)}
           >
             <span className={styles.arabic}>
-              {tajweed?.[w.position] ? <TajweedWord markup={tajweed[w.position]} /> : w.text_uthmani || w.text}
+              {tajweed?.[w.position] ? (
+                <TajweedWord markup={tajweed[w.position]} />
+              ) : (
+                indopak?.[w.position] || w.text_uthmani || w.text
+              )}
             </span>
             {showTranslit && (
               <span dir="ltr" className={styles.translit}>

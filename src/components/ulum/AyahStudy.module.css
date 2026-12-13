@@ -409,8 +409,9 @@
   border-radius: var(--radius-md);
   padding: 2px 7px 5px;
   cursor: pointer;
-  color: var(--color-text);
+  color: var(--mk-quran);
   font-family: var(--arabic-font);
+  word-spacing: var(--arabic-word-space);
   font-size: clamp(26px, 3.4vw, 36px);
   transition: box-shadow 160ms ease, color 160ms ease, border-color 160ms ease;
 }
@@ -431,6 +432,7 @@
   padding-top: 0.3em;
 }
 .wordTr {
+  word-spacing: normal;
   font-family: var(--font-body);
   font-style: italic;
   font-size: 12.5px;
@@ -441,6 +443,7 @@
   margin-top: -0.35em;
 }
 .wordEn {
+  word-spacing: normal;
   font-family: var(--font-heading);
   font-weight: var(--font-heading-weight);
   font-size: 13px;
@@ -1430,6 +1433,7 @@
 }
 .segForm {
   font-family: var(--arabic-font);
+  word-spacing: var(--arabic-word-space);
   font-size: clamp(64px, 8vw, 104px);
   line-height: 1.85;
   padding: 0 10px;

@@ -13,6 +13,8 @@
 .big {
   margin: 0;
   font-family: var(--arabic-font);
+  color: var(--mk-quran);
+  word-spacing: var(--arabic-word-space);
   font-size: clamp(44px, 9vw, 60px);
   line-height: 1.9;
   padding-top: var(--quran-ascender-pad);
@@ -69,6 +71,8 @@
 
 .otherWord {
   font-family: var(--arabic-font);
+  color: var(--mk-quran);
+  word-spacing: var(--arabic-word-space);
   font-size: 24px;
   line-height: 1.9;
 }

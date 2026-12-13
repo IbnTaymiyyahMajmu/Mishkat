@@ -117,8 +117,9 @@
   line-height: 2.4;
   text-align: justify;
   text-align-last: center;
-  color: var(--color-text);
-  word-spacing: 0.06em;
+  color: var(--mk-quran);
+  /* The hand's own space, for a face drawn for justified lines (Madinah). */
+  word-spacing: calc(0.06em + var(--arabic-word-space));
 }
 
 .ayah {

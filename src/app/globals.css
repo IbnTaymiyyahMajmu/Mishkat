@@ -30,8 +30,22 @@
 
    The `--mk-hero-*` set is the landing page, which is lit rather than printed:
    in evening and night it is a dark niche with pale ink, in day it is bright.
-   `--mk-scene-*` is which of the four skies is on; see LampSky.module.css. */
-:root {
+   `--mk-scene-*` is which of the four skies is on; see LampSky.module.css.
+
+   Every block of colour below is stated for the document and for any
+   element marked `data-mk-scope` — a small window onto another light, family
+   or colour vision than the page's own, as the settings page draws its
+   previews in. A custom property that names another (`--color-bg:
+   var(--mk-paper)`) is worked out on the element it is declared on, so a
+   window restates the whole set, not only the colours it changes. What is
+   not colour — the faces, the reader's sizes — is the document's alone, in
+   the block after this one, so a window inherits the reader's own.
+
+   On top of the light comes the reader's colour family (`data-palette`) and
+   their colour vision (`data-cvd`): both in colours.css, which is generated
+   by scripts/build-colours.mjs and checked there for contrast. */
+:root,
+[data-mk-scope] {
   /* Evening is the niche by lamplight, and the page is read in it: a warm dark,
      the brown-black of the landing page's niche a little below the lamp, with
      the words in a cream the lamp would throw, and the gold lit rather than
@@ -58,6 +72,22 @@
   --who-9: #b9c96a;
   --who-10: #a5b4f0;
   --mk-weak: #ff9a8a;
+  /* Right and "nearly": the verdicts the ear gives in By heart, beside the
+     weak above. A colour-vision mode redraws all three (colours.css). */
+  --mk-right: #8fd19e;
+  --mk-caution: #e8b15a;
+  /* The niche's tiles as they are lit, by the reader's own hand (the home
+     page's niche, By heart): a tile lit, lit fully, lit again, and the dark
+     behind the lamp that hangs in it. The families restate them in their own
+     gold (colours.css). */
+  --mk-lit: #d9a94f;
+  --mk-lit-full: #ffe6a8;
+  --mk-lit-again: #ffe6a8;
+  --mk-hung-back: #1b140c;
+  /* The letters of the Qur'an itself, wherever it is read: the reader's
+     words, the muṣḥaf, the page. In the site's own family it is the ink;
+     a family may light it differently — Royal Manuscript writes it in gold. */
+  --mk-quran: var(--mk-ink);
   --mk-gold-deep: #dfb46f;
   --mk-gold-deeper: #e9c487;
   --mk-gold-pale: #ecc98c;
@@ -139,14 +169,6 @@
   --color-accent-2-800: #573d14;
   --color-accent-2-900: #382810;
 
-  /* The Naskh stands behind both Latin faces. Neither has an Arabic letter in
-     it, and Arabic turns up inside Latin text — a surah named in Arabic on a
-     Spanish page, a language named in its own script in the language menu —
-     where it would otherwise be drawn in whatever the device had to hand. */
-  --font-heading: var(--font-cormorant), var(--font-noto-naskh), system-ui, sans-serif;
-  --font-heading-weight: 600;
-  --font-body: var(--font-lora), var(--font-noto-naskh), system-ui, sans-serif;
-
   --space-1: 4.6px;
   --space-2: 9.2px;
   --space-3: 13.8px;
@@ -176,8 +198,6 @@
   --muted-72: color-mix(in srgb, var(--color-text) 72%, transparent);
   --muted-88: color-mix(in srgb, var(--color-text) 88%, transparent);
 
-  /* Reader preferences, written onto the document element by the settings
-     store so type size changes never re-render the verse tree. */
   /* Amiri Quran draws its marks far outside the line box. Measured over a
      surah and the twelve landing-page ayat, the ink reaches 1.83em above the
      baseline — a standalone waqf mark — and 0.95em below it, where the deep
@@ -191,11 +211,6 @@
      In em, so both track the reader's type-size slider. */
   --quran-descender-pad: 0.6em;
   --quran-ascender-pad: 0.3em;
-
-  --arabic-font: var(--font-amiri-quran), serif;
-  --arabic-size: 40px;
-  --trans-size: 15px;
-  --reader-max: 780px;
 
   /* Tajweed: the colours the printed tajweed muṣḥafs use, so a reader moving
      between them is not taught twice — warm for the lengthenings, deepening
@@ -219,12 +234,36 @@
   --tj-silent: color-mix(in srgb, var(--color-text) 34%, transparent);
 }
 
+/* What belongs to the document and not to a window onto another light: the
+   faces and the reader's sizes. The settings store writes the four reader
+   preferences onto the document element (lib/store/settings.tsx), so a change
+   of type size never re-renders the verse tree; and the faces are swapped for
+   an Arabic-script interface below. A preview window inherits all of it. */
+:root {
+  /* The Naskh stands behind both Latin faces. Neither has an Arabic letter in
+     it, and Arabic turns up inside Latin text — a surah named in Arabic on a
+     Spanish page, a language named in its own script in the language menu —
+     where it would otherwise be drawn in whatever the device had to hand. */
+  --font-heading: var(--font-cormorant), var(--font-noto-naskh), system-ui, sans-serif;
+  --font-heading-weight: 600;
+  --font-body: var(--font-lora), var(--font-noto-naskh), system-ui, sans-serif;
+
+  --arabic-font: var(--font-amiri-quran), serif;
+  --arabic-size: 40px;
+  --trans-size: 15px;
+  --reader-max: 780px;
+  /* The space a hand wants between words in running text, beyond the face's
+     own: a face drawn for justified lines sets them close (resources.ts). */
+  --arabic-word-space: 0em;
+}
+
 /* Day. Nearly white paper and a sun overhead: the one light in which the
    landing page is bright rather than lit, so its hero ink is dark and its
    pale gold is not pale at all. The landing page is the open sky at midday:
    bleached white round the sun at the top, and the pale, hazed blue of a hot
    country's sky away from it, deepest in the upper corners. */
-:root[data-theme="day"] {
+:root[data-theme="day"],
+[data-mk-scope][data-theme="day"] {
   /* What the base (evening) states for a dark ground, put back for paper. */
   color-scheme: light;
   --who-1: #8a5a00;
@@ -238,6 +277,12 @@
   --who-9: #5f6f10;
   --who-10: #3b50b8;
   --mk-weak: #b3261e;
+  --mk-right: #1f7a3d;
+  --mk-caution: #8a5a00;
+  --mk-lit: #c08a2c;
+  --mk-lit-full: #b87a12;
+  --mk-lit-again: #e9b64c;
+  --mk-hung-back: #f1e7d3;
   --mk-mark-ink: #4a3110;
   --color-divider: color-mix(in srgb, var(--color-text) 17%, transparent);
   --shadow-sm: 0 1px 2px color-mix(in srgb, #2d2b2b 14%, transparent);
@@ -304,7 +349,8 @@
    night's blue, paling to pearl down the sky, and warm along the horizon,
    where the white thread of the dawn is drawn across the foot of the screen
    (al-Baqarah 2:187). Its ink is dark, as day's is. */
-:root[data-theme="dawn"] {
+:root[data-theme="dawn"],
+[data-mk-scope][data-theme="dawn"] {
   --who-1: #8a5a00;
   --who-2: #0b6a9a;
   --who-3: #b03333;
@@ -316,6 +362,12 @@
   --who-9: #5f6f10;
   --who-10: #3b50b8;
   --mk-weak: #b3261e;
+  --mk-right: #1f7a3d;
+  --mk-caution: #8a5a00;
+  --mk-lit: #c08a2c;
+  --mk-lit-full: #b87a12;
+  --mk-lit-again: #e9b64c;
+  --mk-hung-back: #f1e7d3;
   /* What the base (evening) states for a dark ground, put back for paper. */
   color-scheme: light;
   --mk-mark-ink: #4a3110;
@@ -371,7 +423,8 @@
 
 /* Night. A dark ground under a cold, still light, with the gold turned up to
    carry it: on paper the mid gold is a stroke, here it has to be visible ink. */
-:root[data-theme="night"] {
+:root[data-theme="night"],
+[data-mk-scope][data-theme="night"] {
   --tj-madd2: #efd127;
   --tj-madd246: #ff9c2e;
   --tj-madd45: #fa6b52;
@@ -811,6 +864,8 @@ textarea.input { min-height: 90px; resize: vertical; font-family: var(--font-bod
 /* Arabic. `.quran` is every rendering of the revealed text itself. */
 .quran {
   font-family: var(--arabic-font);
+  color: var(--mk-quran);
+  word-spacing: var(--arabic-word-space);
   direction: rtl;
   text-align: right;
 }
@@ -849,4 +904,21 @@ textarea.input { min-height: 90px; resize: vertical; font-family: var(--font-bod
     opacity: 0;
     transform: translateY(16px);
   }
+}
+
+/* A change of light or of colour family is not a turn: the page stays where
+   it is and only its colours change, the old dissolving into the new.
+   `data-changing` is on the root for as long as one is under way
+   (lib/store/settings.tsx, setLook), and only then. */
+:root[data-changing]::view-transition-old(root) {
+  animation: 500ms ease both light-out;
+}
+:root[data-changing]::view-transition-new(root) {
+  animation: 500ms ease both light-in;
+}
+@keyframes light-out {
+  to { opacity: 0; }
+}
+@keyframes light-in {
+  from { opacity: 0; }
 }

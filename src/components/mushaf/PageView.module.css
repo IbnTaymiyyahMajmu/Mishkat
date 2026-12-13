@@ -110,7 +110,7 @@
      the wrong size and then again at the right one. */
   opacity: 0;
   font-family: var(--arabic-font);
-  color: var(--color-text);
+  color: var(--mk-quran);
   padding: 0.55em 0;
   border-block: 1px solid var(--rule);
 }

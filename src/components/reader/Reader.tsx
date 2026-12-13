@@ -32,6 +32,8 @@ import { PlanPill } from "@/components/plan/PlanStrip";
 import { TajweedLegend, spotlight } from "@/components/tajweed/TajweedLegend";
 import tjStyles from "@/components/tajweed/Tajweed.module.css";
 import { isRule, useSurahTajweed, type Family } from "@/lib/quran/tajweed";
+import { useIndoPakFace, useSurahIndoPak } from "@/lib/quran/hand";
+import { isIndoPakHand } from "@/lib/quran/resources";
 import { fetchSurahXrefCounts } from "@/lib/quran/xref";
 import { useReadingTracker } from "@/lib/useReadingTracker";
 import { useTranslationShelf } from "@/components/translations/useTranslationShelf";
@@ -91,6 +93,12 @@ export function Reader({ surah, teaser }: { surah: number; teaser: IntroTeaser |
   // the colours off; the text itself is coloured only when they are on.
   const tajweed = useSurahTajweed(surah, settings.tajweed || panel?.mode === "tajweed");
   const colours = settings.tajweed ? tajweed : null;
+  // The IndoPak hand, laid over the words as the colours are. Tajweed is
+  // marked on the Uthmānī text, so with the colours on it is that text.
+  const indopakHand = isIndoPakHand(settings.arabicFont) && !settings.tajweed;
+  const indopakFace = useIndoPakFace(indopakHand);
+  const indopakWords = useSurahIndoPak(surah, indopakHand);
+  const handWords = indopakFace ? indopakWords : null;
   const [tjFocus, setTjFocus] = useState<Family[]>([]);
   const tajweedOn = useRef(settings.tajweed);
   useEffect(() => {
@@ -706,6 +714,7 @@ export function Reader({ surah, teaser }: { surah: number; teaser: IntroTeaser |
               xrefCount={xrefs?.get(verse.verse_number) ?? 0}
               flash={flashKey === verse.verse_key}
               tajweed={colours?.get(verse.verse_key)}
+              indopak={handWords?.get(verse.verse_key)}
               handlers={handlers}
             />
           ))}

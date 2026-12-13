@@ -22,6 +22,31 @@
 }
 .section:last-child { border-bottom: 0; }
 
+/* The page's scroller, measured by the appearance parts, which widen to put
+   their preview beside them where it fits (Appearance.module.css). */
+.shell { container-type: inline-size; }
+
+/* One of the four parts the reader comes to the page for — appearance, colour
+   vision, the Qur'anic script, reading — and the settings inside it. */
+.part {
+  padding: 34px 0 14px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.partTitle {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 26px;
+  margin: 0 0 6px;
+}
+.sub { padding: 18px 0 16px; }
+.sub + .sub { border-top: 1px solid color-mix(in srgb, var(--color-divider) 60%, transparent); }
+.subTitle {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+
 .sectionTitle {
   font-family: var(--font-heading);
   font-weight: var(--font-heading-weight);
@@ -65,6 +90,8 @@
 
 .arabicSample {
   font-family: var(--arabic-font);
+  color: var(--mk-quran);
+  word-spacing: var(--arabic-word-space);
   font-size: var(--arabic-size);
   line-height: 2;
   margin-top: 10px;
@@ -150,6 +177,7 @@
 @media (max-width: 640px) {
   .body { padding: 32px 20px 110px; }
   .title { font-size: 32px; }
+  .partTitle { font-size: 22px; }
   .grid { grid-template-columns: 1fr; }
   .layer { white-space: normal; }
 }
@@ -226,4 +254,6 @@
   overflow: hidden;
   text-align: center;
   font-family: var(--arabic-font);
+  color: var(--mk-quran);
+  word-spacing: var(--arabic-word-space);
 }

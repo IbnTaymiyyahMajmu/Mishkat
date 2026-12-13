@@ -111,8 +111,9 @@
   padding: 2px 6px 4px;
   cursor: pointer;
   font-family: var(--arabic-font);
+  word-spacing: var(--arabic-word-space);
   font-size: var(--arabic-size);
-  color: var(--color-text);
+  color: var(--mk-quran);
   transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 .wordsSpaced .word { padding: 3px 9px 5px; }
@@ -132,6 +133,8 @@
 .translit,
 .gloss {
   color: inherit;
+  /* The hand's own space between words is for the Arabic above, not for these. */
+  word-spacing: normal;
   max-width: 15ch;
   line-height: 1.45;
   text-wrap: balance;
@@ -268,4 +271,23 @@
   font-family: var(--font-amiri-quran), serif;
   font-size: 13px;
   line-height: 1;
+}
+
+/* The IndoPak hand: the same words in the spelling of the muṣḥafs of the
+   subcontinent and South Africa, in their Nastaʿlīq (lib/quran/hand.ts). Its
+   letters climb higher than the Naskh faces', so its line is given room. */
+.words[data-hand="indopak"] .word {
+  font-family: "mishkat-indopak", var(--arabic-font);
+}
+/* The IndoPak face draws its letters a size smaller than the Naskh faces at
+   the same size — their ink is two-thirds as tall — and sits them high in a
+   tall line. It is set a little larger and in a closer line, so that a word
+   in it stands as tall as the others and as near its meaning; and its marks
+   reach so little past the line that the pads measured for the Naskh faces
+   (above) would only push the meaning away. */
+.words[data-hand="indopak"] .arabic {
+  font-size: 1.12em;
+  line-height: 1.8;
+  padding-top: 0.1em;
+  padding-bottom: 0.15em;
 }

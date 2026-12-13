@@ -13,7 +13,8 @@ import { useToast } from "@/components/Toast";
 import { arabicNumber, plainText } from "@/lib/text";
 import { translationName } from "@/lib/quran/translations";
 import { surahPage } from "@/lib/quran/pages";
-import { INDOPAK_FAMILY, isIndoPak, loadIndoPakFont } from "@/lib/quran/prints";
+import { INDOPAK_FAMILY, loadIndoPakFont } from "@/lib/quran/prints";
+import { isIndoPakHand } from "@/lib/quran/resources";
 import { useLocale } from "@/lib/i18n";
 import { useSurahNames } from "@/lib/i18n/surah";
 import { useReadingTracker } from "@/lib/useReadingTracker";
@@ -58,10 +59,11 @@ export function MushafReader({ surah }: { surah: number }) {
 
   // One state object stamped with the request it answers, so the previous
   // surah's text is never on screen under this surah's heading.
-  // The hand the surah is written in follows the reader's muṣḥaf: the IndoPak
-  // prints' spelling in their Nastaʿlīq. The colours of tajweed are drawn
-  // only on the Madinah hand, so with them on it is that one.
-  const indopak = isIndoPak(settings.print) && !settings.tajweed;
+  // The hand the surah is written in is the reader's (Settings, Qur'anic
+  // script): for IndoPak, that spelling in its Nastaʿlīq. The colours of
+  // tajweed are marked on the Uthmānī text, so with them on it is that one.
+  // The page view is the print's own, whatever the hand.
+  const indopak = isIndoPakHand(settings.arabicFont) && !settings.tajweed;
   const [indopakFace, setIndopakFace] = useState(false);
   useEffect(() => {
     if (!indopak) return;

@@ -21,7 +21,16 @@ import {
   type ArabicFontId,
 } from "../quran/resources";
 import { DEFAULT_TAFSIR_SHELF, reviveTafsirShelf, tafsirWork } from "../quran/tafsir";
-import { DEFAULT_PRINT, isPrint, type PrintId } from "../quran/prints";
+import { DEFAULT_PRINT, isIndoPak, isPrint, type PrintId } from "../quran/prints";
+import { arabicWordSpace } from "../quran/resources";
+import {
+  DEFAULT_PALETTE,
+  DEFAULT_VISION,
+  isPalette,
+  isVision,
+  type PaletteId,
+  type VisionId,
+} from "../theme/appearance";
 import { DEFAULT_LOCALE, isLocale, type LocaleId } from "../i18n/locales";
 import { createPersistedStore } from "./persisted";
 import { isValidVerseKey } from "../text";
@@ -82,6 +91,17 @@ export interface Settings {
   qari: QariId;
   layout: Layout;
   theme: Theme;
+  /**
+   * The colour family the four lights are seen in (lib/theme/appearance.ts).
+   * The light says how bright, and what hour; the family says in what colours.
+   */
+  palette: PaletteId;
+  /**
+   * The reader's colour vision. Anything but `typical` redraws the colours that
+   * carry meaning — tajweed, the scholars', right and wrong — to stay apart
+   * for an eye that cannot tell red from green, or blue from yellow.
+   */
+  vision: VisionId;
   reciterId: number;
   wordHighlight: WordHighlight;
   readerWidth: number;
@@ -137,6 +157,8 @@ export const DEFAULT_SETTINGS: Settings = {
   // Evening is the light the site was drawn in, and the one the landing page's
   // niche belongs to; dawn, day and night are departures from it.
   theme: "evening",
+  palette: DEFAULT_PALETTE,
+  vision: DEFAULT_VISION,
   reciterId: DEFAULT_RECITER,
   wordHighlight: "both",
   readerWidth: 780,
@@ -182,7 +204,7 @@ function sanitise(stored: unknown, fallback: Settings): Settings {
     translationId: translationIds[0],
     glossLanguage: GLOSS_LANGUAGES.some((g) => g.id === s.glossLanguage) ? s.glossLanguage : fallback.glossLanguage,
     reciterId: RECITERS.some((r) => r.id === s.reciterId) ? s.reciterId : fallback.reciterId,
-    arabicFont: ARABIC_FONTS.some((f) => f.id === s.arabicFont) ? s.arabicFont : fallback.arabicFont,
+    arabicFont: handOf(stored, s, fallback),
     arabicSize: clamp(s.arabicSize, 26, 72),
     transSize: clamp(s.transSize, 12, 26),
     readerWidth: clamp(s.readerWidth, 640, 1100),
@@ -193,6 +215,8 @@ function sanitise(stored: unknown, fallback: Settings): Settings {
     tafsirNotes: !!s.tafsirNotes,
     layout: s.layout === "stacked" ? "stacked" : "rows",
     theme: THEMES.includes(s.theme) ? s.theme : fallback.theme,
+    palette: isPalette(s.palette) ? s.palette : fallback.palette,
+    vision: isVision(s.vision) ? s.vision : fallback.vision,
     repeat: s.repeat === "ayah" || s.repeat === "surah" ? s.repeat : "off",
     loopEach: Math.round(clamp(s.loopEach, 1, 20)),
     loopTimes: Math.round(clamp(s.loopTimes, 0, 20)),
@@ -202,6 +226,21 @@ function sanitise(stored: unknown, fallback: Settings): Settings {
     print: isPrint(s.print) ? s.print : fallback.print,
     qari: isQari(s.qari) ? s.qari : fallback.qari,
   };
+}
+
+/**
+ * The hand the Qur'an is written in. Before the hand was a setting of its own,
+ * a reader of an IndoPak print read the muṣḥaf view in the IndoPak hand
+ * because of the print; settings from before then (they have no `vision`)
+ * keep it so, by choosing the hand they were already reading in.
+ */
+function handOf(stored: unknown, s: Settings, fallback: Settings): Settings["arabicFont"] {
+  if (ARABIC_FONTS.some((f) => f.id === s.arabicFont)) {
+    const before = !!stored && typeof stored === "object" && !("vision" in stored);
+    if (before && isPrint(s.print) && isIndoPak(s.print) && s.arabicFont === "amiri-quran") return "indopak";
+    return s.arabicFont;
+  }
+  return fallback.arabicFont;
 }
 
 /**
@@ -263,15 +302,30 @@ function reviveLastRead(stored: unknown): LastRead | null {
  * change asked for earlier must never arrive after one asked for since, and
  * leave the page in a light the buttons say it is not in.
  */
-let wantedTheme: Theme | null = null;
+interface Look {
+  theme: Theme;
+  palette: PaletteId;
+}
+
+let wanted: Look | null = null;
+
+/** The look on the page now, read off the document. */
+function lookOn(root: HTMLElement): Look {
+  const theme = root.dataset.theme as Theme | undefined;
+  return {
+    theme: theme && THEMES.includes(theme) ? theme : "evening",
+    palette: isPalette(root.dataset.palette) ? root.dataset.palette : DEFAULT_PALETTE,
+  };
+}
 
 /** How many dissolves are under way; while any is, nothing transitions (see below). */
 let dissolving = 0;
 
 /**
- * Applies a light to the document, dissolving into it when it is a change.
- * Returns once the light is on the page — at the end of the dissolve, if
- * there is one.
+ * Applies a light and a colour family to the document, dissolving into them
+ * when they are a change. Returns once they are on the page — at the end of
+ * the dissolve, if there is one. A family is changed exactly as a light is:
+ * every colour on the page moves at once, and nothing else does.
  *
  * While a dissolve runs, the document carries `data-changing`, and nothing on
  * the page runs a transition of its own (globals.css). The bar, the buttons
@@ -279,21 +333,26 @@ let dissolving = 0;
  * already carries the page from one light to the other, those would only
  * repaint the page on every frame of it, which a phone shows as a stutter.
  */
-function setTheme(root: HTMLElement, theme: Theme): Promise<void> {
-  const previous = wantedTheme ?? root.dataset.theme;
-  wantedTheme = theme;
+function setLook(root: HTMLElement, look: Look): Promise<void> {
+  const previous = wanted ?? lookOn(root);
+  wanted = look;
+  const put = () => {
+    const w = wanted ?? look;
+    root.dataset.theme = w.theme;
+    root.dataset.palette = w.palette;
+  };
 
   // Nothing to fade. Either this is the first application — the inline script
   // has already put the reader's light on the element, and it should not
-  // dissolve on arrival — or the reader has asked for the light they are in.
-  const changing = !!previous && previous !== theme;
+  // dissolve on arrival — or the reader has asked for the look they are in.
+  const changing = previous.theme !== look.theme || previous.palette !== look.palette;
   const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   if (changing && !still && typeof document.startViewTransition === "function") {
     dissolving++;
     const transition = document.startViewTransition(() => {
       root.dataset.changing = "";
-      root.dataset.theme = wantedTheme ?? theme;
+      put();
     });
     // The browser skips the dissolve when it cannot show one — a hidden tab,
     // or another change of light before this one has finished — and says so
@@ -305,7 +364,7 @@ function setTheme(root: HTMLElement, theme: Theme): Promise<void> {
         if (--dissolving === 0) delete root.dataset.changing;
       });
   }
-  root.dataset.theme = theme;
+  put();
   return Promise.resolve();
 }
 
@@ -322,16 +381,27 @@ function setTheme(root: HTMLElement, theme: Theme): Promise<void> {
  * ended is not kept; the one chosen last is.
  */
 export function chooseLight(theme: Theme) {
+  const root = document.documentElement;
   const keep = () => {
-    if (wantedTheme !== theme || settingsStore.getSnapshot().theme === theme) return;
+    if (wanted?.theme !== theme || settingsStore.getSnapshot().theme === theme) return;
     settingsStore.set(sanitise({ ...settingsStore.getSnapshot(), theme }, DEFAULT_SETTINGS));
   };
-  void setTheme(document.documentElement, theme).then(keep);
+  void setLook(root, { ...(wanted ?? lookOn(root)), theme }).then(keep);
+}
+
+/** The reader choosing a colour family: as `chooseLight`, the dissolve first and the setting after. */
+export function choosePalette(palette: PaletteId) {
+  const root = document.documentElement;
+  const keep = () => {
+    if (wanted?.palette !== palette || settingsStore.getSnapshot().palette === palette) return;
+    settingsStore.set(sanitise({ ...settingsStore.getSnapshot(), palette }, DEFAULT_SETTINGS));
+  };
+  void setLook(root, { ...(wanted ?? lookOn(root)), palette }).then(keep);
 }
 
 function subscribeLight(onChange: () => void) {
   const watch = new MutationObserver(onChange);
-  watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-palette"] });
   return () => watch.disconnect();
 }
 
@@ -347,6 +417,16 @@ function lightOnPage(): Theme {
  */
 export function useLight(): Theme {
   return useSyncExternalStore(subscribeLight, lightOnPage, () => DEFAULT_SETTINGS.theme);
+}
+
+function paletteOnPage(): PaletteId {
+  const p = document.documentElement.dataset.palette;
+  return isPalette(p) ? p : DEFAULT_PALETTE;
+}
+
+/** The colour family the page is in, read from the page, as `useLight` reads the light. */
+export function usePalette(): PaletteId {
+  return useSyncExternalStore(subscribeLight, paletteOnPage, () => DEFAULT_SETTINGS.palette);
 }
 
 const settingsStore = createPersistedStore<Settings>("mishkat.settings.v1", DEFAULT_SETTINGS, sanitise);
@@ -381,6 +461,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty("--arabic-font", arabicFontStack(settings.arabicFont));
+    root.style.setProperty("--arabic-word-space", arabicWordSpace(settings.arabicFont));
     root.style.setProperty("--arabic-size", `${settings.arabicSize}px`);
     root.style.setProperty("--trans-size", `${settings.transSize}px`);
     root.style.setProperty("--reader-max", `${settings.readerWidth}px`);
@@ -389,13 +470,20 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     // and its effects run before React draws again with the reader's own. Its
     // light is evening for everyone, and applying it would start a reader of
     // day or night dissolving into evening on arrival.
-    void setTheme(root, settingsStore.getSnapshot().theme);
+    const now = settingsStore.getSnapshot();
+    void setLook(root, { theme: now.theme, palette: now.palette });
+    // The colour vision changes no colour of the family's own, only those that
+    // carry meaning, and it changes them at once: nothing to dissolve.
+    if (now.vision === "typical") delete root.dataset.cvd;
+    else root.dataset.cvd = now.vision;
   }, [
     settings.arabicFont,
     settings.arabicSize,
     settings.transSize,
     settings.readerWidth,
     settings.theme,
+    settings.palette,
+    settings.vision,
   ]);
 
   const update = useCallback(
