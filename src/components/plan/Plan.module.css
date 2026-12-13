@@ -720,10 +720,11 @@
   margin: 12px 0 0;
   min-height: 1.9em;
   font-family: var(--arabic-font);
+  word-spacing: var(--arabic-word-space);
   font-size: 26px;
   line-height: 1.9;
   padding-bottom: var(--quran-descender-pad);
-  color: var(--color-text);
+  color: var(--mk-quran);
   text-align: right;
 }
 /* On a page read left to right, the opening words stand at the left with

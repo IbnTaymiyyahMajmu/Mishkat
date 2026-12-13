@@ -92,6 +92,8 @@
 .arabic {
   margin: 10px 0 2px;
   font-family: var(--arabic-font);
+  color: var(--mk-quran);
+  word-spacing: var(--arabic-word-space);
   font-size: 22px;
   line-height: 2.05;
   text-align: right;

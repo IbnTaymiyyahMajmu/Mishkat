@@ -218,23 +218,47 @@
 /* ── 1. the language ─────────────────────────────────────────────────── */
 
 .ask {
-  padding-top: 6px;
+  position: relative;
+  padding-top: 4px;
   text-align: center;
+  transition: transform 1.1s cubic-bezier(0.22, 0.8, 0.2, 1);
+  will-change: transform;
+}
+/* First the word stands alone, larger, in the middle of the light. */
+.ask[data-opening] {
+  transform: translateY(var(--drop, 32vh)) scale(1.28);
 }
 
-.turning {
+.saying {
+  position: relative;
   display: grid;
   justify-items: center;
 }
 
-/* A drum: each word on its face, turning up and away as the next comes up
-   from under it. */
-.drum {
+/* A glow behind each word as it comes, from the lamp's own gold. It is
+   remade for each word (keyed), so it breathes once with each. */
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(118vw, 560px);
+  height: 230px;
+  margin: -115px 0 0 calc(min(118vw, 560px) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--mk-gold) 30%, transparent), color-mix(in srgb, var(--mk-gold) 9%, transparent) 55%, transparent);
+  pointer-events: none;
+  animation: breathe 2.6s ease-out both;
+}
+@keyframes breathe {
+  0% { opacity: 0; transform: scale(0.72); }
+  38% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.55; transform: scale(1.06); }
+}
+
+.words {
   position: relative;
   width: 100%;
-  height: clamp(64px, 18vw, 86px);
-  perspective: 520px;
-  perspective-origin: 50% 50%;
+  height: clamp(88px, 25vw, 112px);
 }
 .word {
   position: absolute;
@@ -243,140 +267,359 @@
   place-items: center;
   font-family: var(--font-cormorant), serif;
   font-weight: 600;
-  font-size: clamp(46px, 14vw, 66px);
-  line-height: 1;
-  letter-spacing: 0.01em;
-  color: var(--mk-gold-pale);
-  text-shadow: 0 0 28px color-mix(in srgb, var(--mk-gold) 45%, transparent);
-  transform-origin: 50% 50% -36px;
-  backface-visibility: hidden;
+  font-size: clamp(54px, 16vw, 76px);
+  line-height: 1.1;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
   transition:
-    transform 0.95s cubic-bezier(0.22, 0.75, 0.2, 1),
-    opacity 0.6s ease;
+    opacity 1s ease 0.28s,
+    transform 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.28s;
   will-change: transform, opacity;
 }
 .word[data-script="arabic"] {
   font-family: var(--font-amiri), var(--font-noto-naskh), serif;
   font-weight: 700;
-  font-size: clamp(44px, 13vw, 62px);
-  line-height: 1.5;
+  font-size: clamp(50px, 14.5vw, 70px);
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.word[data-lang="ur"] {
+  font-family: var(--font-nastaliq), var(--font-amiri), serif;
+  font-weight: 700;
+  font-size: clamp(40px, 11.5vw, 56px);
+  line-height: 2.1;
 }
 .word[data-place="here"] {
-  transform: rotateX(0deg);
   opacity: 1;
+  transform: none;
 }
 .word[data-place="gone"] {
-  transform: rotateX(80deg) translateY(-12%);
   opacity: 0;
+  transform: translateY(-14px) scale(1.03);
+  transition:
+    opacity 0.75s ease,
+    transform 1s cubic-bezier(0.4, 0, 0.6, 1);
 }
-.word[data-place="coming"] {
-  transform: rotateX(-80deg) translateY(12%);
+.word[data-place="rest"] {
   opacity: 0;
+  transform: translateY(16px) scale(0.95);
   transition: none;
+}
+
+.word > * {
+  grid-area: 1 / 1;
+}
+.wordInk {
+  color: var(--mk-gold-pale);
+  text-shadow:
+    0 0 22px color-mix(in srgb, var(--mk-gold) 50%, transparent),
+    0 0 2px color-mix(in srgb, var(--mk-gold) 35%, transparent);
+}
+.sheen {
+  position: relative;
+  color: transparent;
+}
+.band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 34%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%, #000 58%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 42%, #000 58%, transparent);
+  transform: translateX(-100%);
+  will-change: transform;
+}
+.bandInk {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 294.12%;
+  color: #fff7e4;
+  text-shadow: 0 0 18px rgba(255, 236, 196, 0.85);
+  transform: translateX(34%);
+  will-change: transform;
+}
+.word[data-dir="rtl"] .bandInk {
+  text-align: right;
+}
+/* By day the light that crosses the word is a warmer, deeper gold: white
+   would only wash it out against the paper. */
+:global(:root[data-theme="day"]) .bandInk,
+:global(:root[data-theme="dawn"]) .bandInk {
+  color: #c27a12;
+  text-shadow: 0 0 14px rgba(236, 170, 64, 0.55);
+}
+:global(:root[data-theme="day"]) .wordInk,
+:global(:root[data-theme="dawn"]) .wordInk {
+  text-shadow: 0 1px 0 color-mix(in srgb, #fff 60%, transparent), 0 0 18px color-mix(in srgb, var(--mk-gold) 22%, transparent);
+}
+/* The light crosses each word once it has come, the way it is read. */
+.word[data-place="here"] .band {
+  animation: band 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.95s both;
+}
+.word[data-place="here"] .bandInk {
+  animation: bandInk 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.95s both;
+}
+.word[data-dir="rtl"][data-place="here"] .band,
+.word[data-dir="rtl"][data-place="here"] .bandInk {
+  animation-direction: reverse;
+}
+/* Chosen: the word swells once and the light crosses it again, at once.
+   (Keyframes of other names, so that the change restarts them.) */
+.saying[data-settled] .word[data-place="here"] .wordInk {
+  animation: settle 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.saying[data-settled] .word[data-place="here"] .band {
+  animation: bandAgain 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.12s both;
+}
+.saying[data-settled] .word[data-place="here"] .bandInk {
+  animation: bandInkAgain 1.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.12s both;
+}
+.saying[data-settled] .word[data-dir="rtl"][data-place="here"] .band,
+.saying[data-settled] .word[data-dir="rtl"][data-place="here"] .bandInk {
+  animation-direction: reverse;
+}
+@keyframes settle {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+@keyframes bandAgain {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(294.12%); }
+}
+@keyframes bandInkAgain {
+  from { transform: translateX(34%); }
+  to { transform: translateX(-100%); }
+}
+@keyframes band {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(294.12%); }
+}
+@keyframes bandInk {
+  from { transform: translateX(34%); }
+  to { transform: translateX(-100%); }
 }
 
 .lines {
   position: relative;
   width: 100%;
-  height: 30px;
-  margin-top: 4px;
+  height: 34px;
+  margin-top: 2px;
 }
 .line {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 15px;
-  letter-spacing: 0.02em;
+  font-family: var(--font-lora), serif;
+  font-size: 15.5px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--mk-ink);
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateY(8px);
   transition:
     opacity 0.6s ease,
-    transform 0.6s ease;
+    transform 0.8s ease;
 }
 .line[data-script="arabic"] {
   font-family: var(--font-noto-naskh), serif;
-  font-size: 17px;
+  font-size: 17.5px;
+  letter-spacing: 0;
+}
+.line[data-lang="ur"] {
+  font-family: var(--font-nastaliq), var(--font-noto-naskh), serif;
+  font-size: 15px;
+  line-height: 2.2;
 }
 .line[data-here] {
-  opacity: 0.85;
+  opacity: 0.86;
   transform: none;
-  transition-delay: 0.15s;
+  transition:
+    opacity 0.9s ease 0.55s,
+    transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s;
 }
+
+/* A small ornament under the question: an eight-pointed star between two
+   hairlines that fade out to either side. Still. */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+  color: var(--mk-gold);
+  opacity: 0.75;
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  width: 54px;
+  height: 1px;
+  background: linear-gradient(to var(--to, left), transparent, currentColor);
+}
+.ornament::after {
+  --to: right;
+}
+.ornament svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+/* ── the languages ── */
 
 .choices {
   display: grid;
-  gap: 8px;
+  gap: 9px;
   width: 100%;
 }
+/* While the word stands alone, the languages wait below; then they come up
+   one after another. */
+.choices > .choice {
+  transition:
+    opacity 0.7s ease calc(0.25s + var(--i, 0) * 0.07s),
+    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.25s + var(--i, 0) * 0.07s);
+}
+.choices[data-opening] > .choice {
+  opacity: 0;
+  transform: translateY(28px);
+  pointer-events: none;
+  transition: none;
+}
+
 .choice {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 14px 1fr auto;
   grid-template-rows: auto auto;
   align-items: center;
   column-gap: 14px;
-  min-height: 54px;
+  min-height: 58px;
   padding: 8px 18px;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--mk-ink) 16%, transparent);
-  background: color-mix(in srgb, var(--mk-paper) 62%, transparent);
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--mk-ink) 13%, transparent);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--mk-ink) 5%, transparent), transparent 70%),
+    color-mix(in srgb, var(--mk-paper) 58%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent);
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition:
-    border-color 0.3s ease,
-    background-color 0.3s ease,
-    transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .choice:active {
   transform: scale(0.985);
+  transition: transform 0.15s ease;
 }
-.choice[data-on] {
-  border-color: color-mix(in srgb, var(--mk-gold) 85%, transparent);
-  background: color-mix(in srgb, color-mix(in srgb, var(--mk-gold) 18%, var(--mk-paper)) 82%, transparent);
+.choice:focus-visible {
+  outline: 2px solid var(--mk-gold);
+  outline-offset: 3px;
 }
+/* Two lights of their own, shown and hidden by opacity alone: a warm wash
+   when the word above is being said in this card's language, and a gold ring
+   when the card is chosen. */
+.choice::before,
+.choice::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.choice::before {
+  border: 1px solid color-mix(in srgb, var(--mk-gold) 38%, transparent);
+  background: radial-gradient(120% 140% at var(--glow-x, 8%) 50%, color-mix(in srgb, var(--mk-gold) 16%, transparent), transparent 62%);
+}
+:global(:root[dir="rtl"]) .choice::before {
+  --glow-x: 92%;
+}
+.choice::after {
+  border: 1.5px solid color-mix(in srgb, var(--mk-gold) 90%, transparent);
+  background:
+    radial-gradient(130% 160% at var(--glow-x, 8%) 50%, color-mix(in srgb, var(--mk-gold) 26%, transparent), transparent 66%),
+    color-mix(in srgb, var(--mk-gold) 7%, transparent);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--mk-gold) 12%, transparent),
+    0 10px 30px -12px color-mix(in srgb, var(--mk-gold) 55%, transparent);
+  transition: opacity 0.45s ease;
+}
+:global(:root[dir="rtl"]) .choice::after {
+  --glow-x: 92%;
+}
+/* lit as its word arrives above, not before */
+.choice[data-speaking]::before {
+  opacity: 1;
+  transition-delay: 0.3s;
+}
+.choice[data-on]::after {
+  opacity: 1;
+}
+
 .choiceLamp {
   grid-row: 1 / span 2;
   position: relative;
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--mk-ink) 25%, transparent);
+  background: color-mix(in srgb, var(--mk-ink) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-ink) 12%, transparent);
 }
 .choiceLamp::after {
   content: "";
   position: absolute;
-  inset: -4px;
+  inset: -5px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fff3d6 0 28%, var(--mk-gold) 42%, transparent 70%);
+  background: radial-gradient(circle, #fff6dc 0 26%, var(--mk-gold) 42%, transparent 70%);
   opacity: 0;
   transform: scale(0.4);
   transition:
-    opacity 0.4s ease,
-    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+}
+.choice[data-speaking] .choiceLamp::after {
+  opacity: 0.6;
+  transform: scale(0.85);
+  transition-delay: 0.3s;
 }
 .choice[data-on] .choiceLamp::after {
   opacity: 1;
-  transform: scale(1.3);
+  transform: scale(1.35);
 }
+
 .choiceLabel {
   justify-self: start;
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.3;
   font-family: var(--font-lora), serif;
 }
 .choiceLabel[data-script="arabic"] {
   font-family: var(--font-noto-naskh), var(--font-amiri), serif;
-  font-size: 21px;
+  font-size: 22px;
   line-height: 1.4;
+}
+.choiceLabel[data-lang="ur"] {
+  font-family: var(--font-nastaliq), var(--font-noto-naskh), serif;
+  font-size: 19px;
+  line-height: 1.75;
+}
+.choice[data-on] .choiceLabel {
+  color: var(--mk-gold-pale);
 }
 .choiceName {
   font-family: var(--font-lora), serif;
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  opacity: 0.6;
+  opacity: 0.56;
 }
 /* An Arabic-script name is joined: no letter-spacing, no capitals, its own face. */
 .choiceName[data-script="arabic"] {
@@ -722,8 +965,18 @@
   }
   .word,
   .word[data-place="gone"],
-  .word[data-place="coming"] {
+  .word[data-place="rest"],
+  .ask,
+  .ask[data-opening],
+  .choices[data-opening] > .choice {
     transform: none;
+  }
+  .band,
+  .glow {
+    display: none;
+  }
+  .saying[data-settled] .word[data-place="here"] .wordInk {
+    animation: none;
   }
   .welcome {
     transition-delay: 0s;

@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, type LocaleId } from "@/lib/i18n";
-import { useSettings } from "@/lib/store/settings";
-import { PRINTS, PRINT_WORDS } from "@/lib/quran/prints";
+import { DEFAULT_SETTINGS, useSettings } from "@/lib/store/settings";
+import { PRINTS, PRINT_WORDS, isIndoPak, type PrintId } from "@/lib/quran/prints";
 import { PrintSample } from "@/components/mushaf/PrintSample";
-import { GLOSS_LANGUAGES, RECITERS_BY_MASJID, IMAM_OF } from "@/lib/quran/resources";
+import { GLOSS_LANGUAGES, RECITERS_BY_MASJID, IMAM_OF, isIndoPakHand, type ArabicFontId } from "@/lib/quran/resources";
 import { audioUrl, fetchEditionNames, fetchRecitation } from "@/lib/quran/api";
 import { useCatalogue, useTranslationShelf } from "@/components/translations/useTranslationShelf";
 import type { Edition, Shelf } from "@/lib/quran/translations";
@@ -36,6 +36,17 @@ export function languageName(id: string, inLocale: LocaleId, fallback: string): 
 
 // ── the muṣḥaf ──────────────────────────────────────────────────────────────
 
+/**
+ * The hand that comes with a print, for a reader choosing at the start the
+ * muṣḥaf they know: an IndoPak print brings the IndoPak hand to the reader and
+ * the muṣḥaf view, and a Madinah print takes it away again. Any other hand the
+ * reader has chosen on the settings page is theirs, and stays.
+ */
+function handFor(print: PrintId, hand: ArabicFontId): ArabicFontId {
+  if (isIndoPak(print)) return "indopak";
+  return isIndoPakHand(hand) ? DEFAULT_SETTINGS.arabicFont : hand;
+}
+
 export function PrintChoice() {
   const { t } = useLocale();
   const { settings, update } = useSettings();
@@ -49,7 +60,7 @@ export function PrintChoice() {
           aria-checked={settings.print === p.id}
           className={`${styles.choice} ${styles.printChoice}`}
           data-on={settings.print === p.id ? "" : undefined}
-          onClick={() => update({ print: p.id })}
+          onClick={() => update({ print: p.id, arabicFont: handFor(p.id, settings.arabicFont) })}
         >
           <span className={styles.choiceLamp} aria-hidden="true" />
           <span className={styles.printText}>

@@ -9,10 +9,10 @@
 .shell {
   overflow-x: hidden;
   --h-line: color-mix(in srgb, var(--mk-gold) 26%, transparent);
-  --h1: color-mix(in srgb, #d9a94f 38%, transparent);
-  --h2: color-mix(in srgb, #d9a94f 60%, transparent);
-  --h3: color-mix(in srgb, #d9a94f 84%, transparent);
-  --h4: #ffe6a8;
+  --h1: color-mix(in srgb, var(--mk-lit) 38%, transparent);
+  --h2: color-mix(in srgb, var(--mk-lit) 60%, transparent);
+  --h3: color-mix(in srgb, var(--mk-lit) 84%, transparent);
+  --h4: var(--mk-lit-full);
   --glass: linear-gradient(
     168deg,
     color-mix(in srgb, var(--mk-gold-pale) 30%, transparent),
@@ -24,10 +24,9 @@
 }
 :global(html[data-theme="day"]) .shell,
 :global(html[data-theme="dawn"]) .shell {
-  --h1: color-mix(in srgb, #c08a2c 30%, transparent);
-  --h2: color-mix(in srgb, #c08a2c 52%, transparent);
-  --h3: color-mix(in srgb, #c08a2c 78%, transparent);
-  --h4: #b87a12;
+  --h1: color-mix(in srgb, var(--mk-lit) 30%, transparent);
+  --h2: color-mix(in srgb, var(--mk-lit) 52%, transparent);
+  --h3: color-mix(in srgb, var(--mk-lit) 78%, transparent);
   --glass: linear-gradient(
     168deg,
     color-mix(in srgb, var(--mk-gold) 26%, transparent),
@@ -35,7 +34,6 @@
     color-mix(in srgb, var(--mk-gold) 20%, transparent)
   );
   --glass-edge: color-mix(in srgb, var(--mk-gold) 50%, transparent);
-  --slip: #b3261e;
 }
 
 /* ── the head of the page ───────────────────────────────────────────────── */
@@ -702,9 +700,9 @@
 
 /* How a word was said, once the ear has heard it: its ink in the colour of
    the verdict, and its pane gone. */
-.shell { --ear-right: #8fd19e; --ear-khafi: #e8b15a; }
-:global(html[data-theme="day"]) .shell,
-:global(html[data-theme="dawn"]) .shell { --ear-right: #1f7a3d; --ear-khafi: #8a5a00; }
+/* The colours of right and of a slip are the site's (globals.css), so that a
+   reader's colour-vision mode reaches them (colours.css). */
+.shell { --ear-right: var(--mk-right); --ear-khafi: var(--mk-caution); }
 .word[data-heard] .ink { transition: color 300ms ease, opacity 420ms ease 60ms, transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .word[data-heard="right"] .ink { color: var(--ear-right); }
 .word[data-heard="khafi"] .ink {

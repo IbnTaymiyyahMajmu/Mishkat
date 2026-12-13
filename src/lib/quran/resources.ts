@@ -117,11 +117,33 @@ export function everyAyahFolder(reciterId: number): string | undefined {
 export const DEFAULT_RECITER = 7;
 
 /**
- * Arabic typefaces the reader can choose between. All three are self-hosted by
- * next/font, so switching one costs no network request.
+ * The hands the Qur'an can be written in: the reader's choice of script, on
+ * every page that shows it.
+ *
+ * A hand is a face and the text it is drawn from. Four of these draw the
+ * corpus's own Uthmānī text, which every page has, so they reach everywhere.
+ * The IndoPak hand draws the IndoPak text — the spelling of the muṣḥafs of the
+ * subcontinent and of South Africa — which a page has to ask for: the reader
+ * and the muṣḥaf view do (`hand`), and a page that quotes an ayah without
+ * asking sets the Uthmānī text in `varName` instead, which for IndoPak is
+ * Amiri Qur'an. Every face was checked against every code point the text it
+ * draws uses, and none is missing one.
+ *
+ *   - **Madinah**: DigitalKhatt's New Madina, Amine Anane's drawing of the
+ *     King Fahd Complex's muṣḥaf (OFL, self-hosted). Drawn for justified
+ *     lines, it sets words close; `wordSpace` opens them for running text.
+ *   - **Amiri Qur'an**: Khaled Hosny's classical Naskh (OFL), the site's own.
+ *   - **IndoPak**: the Nastaʿlīq face Quran.com sets the IndoPak prints in,
+ *     read from there when first wanted (`loadIndoPakFont` in prints.ts).
+ *   - **Scheherazade New**: SIL's Naskh, drawn to stay clear at screen sizes.
+ *   - **Noto Naskh**: a plain modern Naskh.
+ *
+ * All but IndoPak are self-hosted by next/font, so switching costs nothing.
  */
 export const ARABIC_FONTS = [
+  { id: "madinah", label: "Madinah", varName: "--font-dk-madina", wordSpace: "0.26em" },
   { id: "amiri-quran", label: "Amiri Qur’an", varName: "--font-amiri-quran" },
+  { id: "indopak", label: "IndoPak", varName: "--font-amiri-quran", hand: "indopak" },
   { id: "scheherazade", label: "Scheherazade New", varName: "--font-scheherazade" },
   { id: "noto-naskh", label: "Noto Naskh", varName: "--font-noto-naskh" },
 ] as const;
@@ -129,6 +151,17 @@ export const ARABIC_FONTS = [
 export type ArabicFontId = (typeof ARABIC_FONTS)[number]["id"];
 
 export function arabicFontStack(id: string): string {
-  const f = ARABIC_FONTS.find((x) => x.id === id) ?? ARABIC_FONTS[0];
-  return `var(${f.varName}), serif`;
+  const f = ARABIC_FONTS.find((x) => x.id === id) ?? ARABIC_FONTS[1];
+  return `var(${f.varName}), var(--font-amiri-quran), serif`;
+}
+
+/** The space between words in running Qur'anic text, for a face that sets them close. */
+export function arabicWordSpace(id: string): string {
+  const f = ARABIC_FONTS.find((x) => x.id === id);
+  return f && "wordSpace" in f ? f.wordSpace : "0em";
+}
+
+/** Whether the hand is drawn from the IndoPak text, which a page has to ask for. */
+export function isIndoPakHand(id: string): boolean {
+  return id === "indopak";
 }

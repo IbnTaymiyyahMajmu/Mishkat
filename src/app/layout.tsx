@@ -5,10 +5,13 @@ import {
   Cormorant_Garamond,
   Lora,
   Noto_Naskh_Arabic,
+  Noto_Nastaliq_Urdu,
   Noto_Sans_Arabic,
   Scheherazade_New,
 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
+import "./colours.css";
 import { AppShell } from "@/components/AppShell";
 import { InlineScript } from "@/components/InlineScript";
 import { Providers } from "@/components/Providers";
@@ -67,6 +70,31 @@ const notoSansArabic = Noto_Sans_Arabic({
   preload: false,
 });
 
+/* Urdu as it is written: in Nastaʿlīq, which an Urdu reader knows on sight —
+   the welcome sets the word "language" and the language's own name in it.
+   Not preloaded, so it is fetched only where Urdu is drawn. */
+const nastaliq = Noto_Nastaliq_Urdu({
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  variable: "--font-nastaliq",
+  display: "swap",
+  preload: false,
+});
+
+/* The Madinah muṣḥaf's hand, as DigitalKhatt has drawn it: Amine Anane's
+   font of the King Fahd Complex's muṣḥaf, sponsored by Tarteel and given under
+   the SIL Open Font License (its notice is beside the file). It reads the
+   corpus's own Uthmānī text, so every page that shows the Qur'an can be
+   written in it, and it carries a weight axis from 400 to 700. Not preloaded:
+   it is fetched only by a reader who chooses it. See lib/quran/resources.ts. */
+const dkMadina = localFont({
+  src: "./fonts/DigitalKhattNewMadina-VF.woff2",
+  weight: "400 700",
+  variable: "--font-dk-madina",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: {
     default: "Mishkāt · Read the Qur'an",
@@ -99,13 +127,14 @@ export const viewport: Viewport = {
 
 /* Runs in <head>, synchronously, while the browser is still parsing the
    document — so the reader's light is on the element before anything is
-   painted, rather than a frame after React hydrates. The settings store reads
+   painted, rather than a frame after React hydrates. The reader's colour
+   family and colour vision go on with it (colours.css), for the same reason. The settings store reads
    the same key through useSyncExternalStore, so the two always agree.
 
    The language is set here too, and for the same reason: see LOCALE_BOOTSTRAP.
    It is tried separately, so that storage which cannot be read still leaves a
    reader with their device's language rather than with none. */
-const BOOTSTRAP = `(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('mishkat.settings.v1')||'{}')||{};if(s.theme==='dawn'||s.theme==='day'||s.theme==='night')d.dataset.theme=s.theme;if(s.arabicSize)d.style.setProperty('--arabic-size',s.arabicSize+'px');}catch(e){s={}}try{${LOCALE_BOOTSTRAP}}catch(e){}try{var w=JSON.parse(localStorage.getItem('mishkat.welcome.v1')||'{}')||{};if((${process.env.NEXT_PUBLIC_APP ? "true" : "false"}&&!w.done)||w.again||/[?&]welcome/.test(location.search))d.dataset.welcome=''}catch(e){}})()`;
+const BOOTSTRAP = `(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('mishkat.settings.v1')||'{}')||{};if(s.theme==='dawn'||s.theme==='day'||s.theme==='night')d.dataset.theme=s.theme;if(/^(royal|garden|oasis|rosewood|silver)$/.test(s.palette))d.dataset.palette=s.palette;if(/^(deutan|protan|tritan)$/.test(s.vision))d.dataset.cvd=s.vision;if(s.arabicSize)d.style.setProperty('--arabic-size',s.arabicSize+'px');}catch(e){s={}}try{${LOCALE_BOOTSTRAP}}catch(e){}try{var w=JSON.parse(localStorage.getItem('mishkat.welcome.v1')||'{}')||{};if((${process.env.NEXT_PUBLIC_APP ? "true" : "false"}&&!w.done)||w.again||/[?&]welcome/.test(location.search))d.dataset.welcome=''}catch(e){}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const fontVars = [
@@ -116,10 +145,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     scheherazade.variable,
     notoNaskh.variable,
     notoSansArabic.variable,
+    nastaliq.variable,
+    dkMadina.variable,
   ].join(" ");
 
   return (
-    <html lang="en" className={fontVars} data-theme="evening" suppressHydrationWarning>
+    <html lang="en" className={fontVars} data-theme="evening" data-palette="lamplight" suppressHydrationWarning>
       <head>
         <InlineScript>{BOOTSTRAP}</InlineScript>
       </head>

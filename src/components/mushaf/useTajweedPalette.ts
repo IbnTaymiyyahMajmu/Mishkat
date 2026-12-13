@@ -55,7 +55,9 @@ const FAMILY: Partial<Record<Part, Family>> = {
 };
 
 const SOURCE: Record<Part, string> = {
-  ink: "var(--color-text)",
+  // The Qur'an's own colour, which a family may make other than the ink of
+  // the page's words — the Royal Manuscript writes it in gold.
+  ink: "var(--mk-quran)",
   silent: "var(--tj-silent)",
   merge: "var(--tj-merge)",
   madd6: "var(--tj-madd6)",
@@ -70,13 +72,22 @@ const SOURCE: Record<Part, string> = {
 
 export const PALETTE = "--mk-tajweed";
 
-/** The light the page is in, kept up to date: it decides every colour. */
+/**
+ * The light the page is in, with its colour family and the reader's colour
+ * vision, kept up to date: together they decide every colour.
+ */
 function watchLight(onChange: () => void) {
   const watching = new MutationObserver(onChange);
-  watching.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  watching.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme", "data-palette", "data-cvd"],
+  });
   return () => watching.disconnect();
 }
-const lightNow = () => document.documentElement.dataset.theme ?? "evening";
+const lightNow = () => {
+  const d = document.documentElement.dataset;
+  return `${d.theme ?? "evening"} ${d.palette ?? ""} ${d.cvd ?? ""}`;
+};
 const noLight = () => "";
 
 /**
@@ -108,7 +119,7 @@ export function useTajweedPalette(family: string | null, focus: Family[], within
     });
     probe.remove();
 
-    const paper = light === "day" || light === "dawn";
+    const paper = light.startsWith("day") || light.startsWith("dawn");
     const style = document.createElement("style");
     style.setAttribute("data-mishkat-tajweed-palette", "");
     style.textContent = `@font-palette-values ${PALETTE} { font-family: "${family}"; base-palette: ${paper ? 0 : 1}; override-colors: ${overrides.join(", ")}; }`;

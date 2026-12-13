@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import { chooseLight, useLight, useSettings, type Theme } from "@/lib/store/settings";
+import { useSettings } from "@/lib/store/settings";
 import { useLibrary } from "@/lib/store/library";
 import { useToast } from "@/components/Toast";
-import { ARABIC_FONTS, GLOSS_LANGUAGES, MAX_TRANSLATIONS, RECITERS_BY_MASJID, IMAM_OF } from "@/lib/quran/resources";
+import { GLOSS_LANGUAGES, MAX_TRANSLATIONS, RECITERS_BY_MASJID, IMAM_OF } from "@/lib/quran/resources";
 import { translationName } from "@/lib/quran/translations";
 import { FILED_EDITIONS, TRANSLATION_FILES } from "@/lib/quran/translationFiles";
 import { TranslationLibrary } from "@/components/translations/TranslationLibrary";
@@ -15,14 +15,14 @@ import { TAFSIR_CDN } from "@/lib/quran/tafsirCdn";
 import { TafsirLibrary } from "@/components/tafsir/TafsirShelf";
 import { useTafsirShelf } from "@/components/tafsir/useTafsirShelf";
 import written from "@/content/intros-written.json";
-import { LOCALES, useLocale, useT, type MessageKey } from "@/lib/i18n";
+import { LOCALES, useLocale, useT } from "@/lib/i18n";
 import { showWelcomeAgain } from "@/lib/store/welcome";
 import { canPinLamp, pinLamp } from "@/lib/app";
 import { TajweedSwatches } from "@/components/tajweed/TajweedSwatches";
-import { PrintSample } from "@/components/mushaf/PrintSample";
-import { PRINTS, PRINT_WORDS, isIndoPak } from "@/lib/quran/prints";
 import { QARIS } from "@/lib/audio/qari";
 import Link from "next/link";
+import { AppearanceSettings } from "./Appearance";
+import { Chip, Part, Section, Toggle } from "./parts";
 import styles from "./SettingsPage.module.css";
 import ulumWorks from "@/lib/quran/ulumWorks.json";
 
@@ -34,13 +34,6 @@ const ULUM_WORKS = ulumWorks as unknown[];
  * enough to take in eight of, and translators put it eight ways.
  */
 const SAMPLE_AYAH = "2:152";
-
-const LIGHTS: { id: Theme; label: MessageKey }[] = [
-  { id: "dawn", label: "light.dawn" },
-  { id: "day", label: "light.day" },
-  { id: "evening", label: "light.evening" },
-  { id: "night", label: "light.night" },
-];
 
 const HIGHLIGHTS = [
   { id: "both", label: "settings.highlightBoth" },
@@ -60,7 +53,6 @@ const out = (href: string) =>
 
 export function SettingsPage() {
   const { settings, update, reset } = useSettings();
-  const lit = useLight();
   const { notes, bookmarks, exportJson, importJson, clearAll } = useLibrary();
   const toast = useToast();
   const { t, rich, chosen, setLocale, arabicScript } = useLocale();
@@ -103,7 +95,7 @@ export function SettingsPage() {
     .join(" · ");
 
   return (
-    <div className="page-shell">
+    <div className={`page-shell ${styles.shell}`}>
       <div className={styles.body}>
         <header className={styles.head}>
           <div className="kicker">{t("settings.kicker")}</div>
@@ -136,45 +128,19 @@ export function SettingsPage() {
           </div>
         </Section>
 
-        <Section title={t("settings.translation")} note={t("settings.translationNote", { max: MAX_TRANSLATIONS })}>
+        {/* How the Qur'an looks — the light, the colour family, the colour
+            vision, the hand and the print — with a preview beside them. */}
+        <AppearanceSettings />
+
+        <Part title={t("settings.reading")}>
+        <Section sub title={t("settings.translation")} note={t("settings.translationNote", { max: MAX_TRANSLATIONS })}>
           <div className={styles.tafsirLibrary}>
             <TranslationLibrary verseKey={SAMPLE_AYAH} showAyah />
           </div>
         </Section>
 
-        <Section title={t("settings.light")} note={t("settings.lightNote")}>
-          <div className={styles.chips}>
-            {LIGHTS.map((light) => (
-              <Chip
-                key={light.id}
-                on={lit === light.id}
-                onClick={() => chooseLight(light.id)}
-              >
-                {t(light.label)}
-              </Chip>
-            ))}
-          </div>
-        </Section>
-
-        <Section title={t("settings.typography")}>
+        <Section sub title={t("settings.typography")}>
           <div className={styles.grid}>
-            <div className="field">
-              <label htmlFor="arabic-size">{t("settings.arabicSize", { px: settings.arabicSize })}</label>
-              <input
-                id="arabic-size"
-                type="range"
-                min={26}
-                max={72}
-                step={2}
-                value={settings.arabicSize}
-                onChange={(e) => update({ arabicSize: +e.target.value })}
-                className={styles.range}
-              />
-              <div dir="rtl" className={styles.arabicSample}>
-                ٱلْحَمْدُ لِلَّهِ
-              </div>
-            </div>
-
             <div className="field">
               <label htmlFor="trans-size">{t("settings.transSize", { px: settings.transSize })}</label>
               <input
@@ -192,45 +158,7 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="field" style={{ gridColumn: "1 / -1" }}>
-              <label>{t("settings.typeface")}</label>
-              <div className={styles.chips}>
-                {ARABIC_FONTS.map((f) => (
-                  <Chip key={f.id} on={settings.arabicFont === f.id} onClick={() => update({ arabicFont: f.id })}>
-                    {f.label}
-                  </Chip>
-                ))}
-              </div>
-            </div>
-
-            {/* The printed muṣḥaf: the page view's lines, and the muṣḥaf view's hand. */}
-            <div className="field" style={{ gridColumn: "1 / -1" }}>
-              <label id="print-label">{t("print.title")}</label>
-              <p className={styles.fieldNote}>{t("print.note")}</p>
-              <div className={styles.prints} role="radiogroup" aria-labelledby="print-label">
-                {PRINTS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={settings.print === p.id}
-                    className={styles.print}
-                    data-on={settings.print === p.id ? "" : undefined}
-                    onClick={() => update({ print: p.id })}
-                  >
-                    <span className={styles.printName}>{t(PRINT_WORDS[p.id].name)}</span>
-                    <span className={styles.printDetail}>{t(PRINT_WORDS[p.id].detail)}</span>
-                    <PrintSample print={p.id} className={styles.printSample} />
-                  </button>
-                ))}
-              </div>
-              <p className={styles.fieldNote}>
-                {isIndoPak(settings.print) || settings.print === "madinah-1405" ? `${t("print.colourMadinah")} ` : ""}
-                {t("print.later")}
-              </p>
-            </div>
-
-            <div className="field" style={{ gridColumn: "1 / -1" }}>
+            <div className="field">
               <label htmlFor="reader-width">{t("settings.width", { px: settings.readerWidth })}</label>
               <input
                 id="reader-width"
@@ -246,7 +174,7 @@ export function SettingsPage() {
           </div>
         </Section>
 
-        <Section title={t("settings.wbw")}>
+        <Section sub title={t("settings.wbw")}>
           <div className={styles.toggles}>
             <Toggle on={settings.showTranslit} onClick={() => update({ showTranslit: !settings.showTranslit })}>
               {t("settings.translit")}
@@ -309,7 +237,7 @@ export function SettingsPage() {
 
         {/* The rules of recitation in colour, read in both the reader and the
             muṣḥaf. */}
-        <Section title={t("settings.tajweed")} note={t("settings.tajweedNote")}>
+        <Section sub title={t("settings.tajweed")} note={t("settings.tajweedNote")}>
           <div className={styles.toggles}>
             <Toggle on={settings.tajweed} onClick={() => update({ tajweed: !settings.tajweed })}>
               {t("settings.tajweedOn")}
@@ -336,7 +264,7 @@ export function SettingsPage() {
         </Section>
 
         {/* How the ear hears a recitation in By heart. */}
-        <Section title={t("settings.ear")} note={t("settings.earNote")}>
+        <Section sub title={t("settings.ear")} note={t("settings.earNote")}>
           <div className={styles.chips} role="radiogroup" aria-label={t("settings.ear")}>
             <Chip on={settings.reciteStrict} onClick={() => update({ reciteStrict: true })}>
               {t("settings.earStrict")}
@@ -348,7 +276,7 @@ export function SettingsPage() {
           <p className={styles.fieldNote}>{settings.reciteStrict ? t("settings.earStrictNote") : t("settings.earGentleNote")}</p>
         </Section>
 
-        <Section title={t("settings.reciter")} note={t("settings.reciterNote")}>
+        <Section sub title={t("settings.reciter")} note={t("settings.reciterNote")}>
           <div className={styles.chips}>
             {RECITERS_BY_MASJID.map((r) => (
               <Chip key={r.id} on={settings.reciterId === r.id} onClick={() => update({ reciterId: r.id })} title={r.imam ? t(IMAM_OF[r.imam]) : undefined}>
@@ -358,7 +286,7 @@ export function SettingsPage() {
           </div>
         </Section>
 
-        <Section title={t("settings.tafsir")} note={t("settings.tafsirNote")}>
+        <Section sub title={t("settings.tafsir")} note={t("settings.tafsirNote")}>
           <div className={styles.tafsirLibrary}>
             <TafsirLibrary shelf={tafsir.shelf} onToggle={tafsir.toggle} />
           </div>
@@ -371,6 +299,7 @@ export function SettingsPage() {
             })}
           </p>
         </Section>
+        </Part>
 
         <Section title={t("settings.library")} note={t("settings.libraryNote")}>
           <p className={styles.stat}>
@@ -437,6 +366,10 @@ export function SettingsPage() {
                 <td className={styles.source}>
                   {rich("settings.src.pagesValue", { link: out("https://quran.foundation") })}
                 </td>
+              </tr>
+              <tr>
+                <td className={styles.layer}>{t("settings.src.hands")}</td>
+                <td className={styles.source}>{t("settings.src.handsValue")}</td>
               </tr>
               <tr>
                 <td className={styles.layer}>{t("settings.src.translation")}</td>
@@ -525,53 +458,6 @@ export function SettingsPage() {
         </Section>
       </div>
     </div>
-  );
-}
-
-function Section({
-  title,
-  note,
-  children,
-}: {
-  title: string;
-  note?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>{title}</h2>
-      {note && <p className={styles.sectionNote}>{note}</p>}
-      {children}
-    </section>
-  );
-}
-
-function Chip({
-  on,
-  onClick,
-  title,
-  children,
-}: {
-  on: boolean;
-  onClick: () => void;
-  title?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <button className={`btn ${styles.chip} ${on ? styles.chipOn : ""}`} onClick={onClick} aria-pressed={on} title={title}>
-      {children}
-    </button>
-  );
-}
-
-function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button className={styles.toggle} onClick={onClick} aria-pressed={on}>
-      <span className={`${styles.track} ${on ? styles.trackOn : ""}`}>
-        <span className={styles.knob} />
-      </span>
-      {children}
-    </button>
   );
 }
 

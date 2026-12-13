@@ -94,6 +94,7 @@
 .openerArabic {
   margin: 14px 0 10px;
   font-family: var(--arabic-font);
+  word-spacing: var(--arabic-word-space);
   font-size: clamp(26px, 3.2vw, 36px);
   line-height: 2.1;
   padding-bottom: var(--quran-descender-pad);
@@ -460,6 +461,7 @@
 .arabic {
   margin: 12px 0 4px;
   font-family: var(--arabic-font);
+  word-spacing: var(--arabic-word-space);
   font-size: clamp(22px, 2.5vw, 27px);
   line-height: 2.1;
   text-align: right;

@@ -136,6 +136,61 @@ function Flow({ initialStep, onDone }: { initialStep: number; onDone: () => void
   const [leaving, setLeaving] = useState(false);
   const [frame, setFrame] = useState({ focus: 0.36, span: 0.3 });
   const device = useSyncExternalStore(noSubscription, deviceLocale, () => null);
+
+  // The word "Language" says itself in each language in turn, starting with
+  // the phone's own. It first stands alone in the middle of the lamp's light;
+  // then it rises, and the languages come up under it.
+  const [speaking, setSpeaking] = useState(() => {
+    const own = typeof navigator === "undefined" ? null : deviceLocale();
+    return Math.max(0, ASKED.findIndex((a) => a.id === own));
+  });
+  const [opening, setOpening] = useState(() => !picked && step === 0 && !stillMotion());
+  // It keeps turning for as long as the step is on screen, chosen or not:
+  // whoever picks the phone up next is asked in their own language too. A
+  // choice says its own word at once, and the turning goes on from there.
+  const [chose, setChose] = useState(0);
+  const [settling, setSettling] = useState(false);
+  useEffect(() => {
+    if (step !== 0 || leaving) return;
+    const id = window.setInterval(() => setSpeaking((i) => (i + 1) % ASKED.length), SAYING);
+    return () => clearInterval(id);
+  }, [step, leaving, chose]);
+  const settleTimer = useRef(0);
+  useEffect(() => () => clearTimeout(settleTimer.current), []);
+  const settle = () => {
+    // off, then on in the next frame, so a second choice swells again
+    setSettling(false);
+    requestAnimationFrame(() => setSettling(true));
+    clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(() => setSettling(false), 1300);
+  };
+  // Where "alone in the middle" is: from the word's own place to the middle
+  // of the step, measured without the opening's transform.
+  const askRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const ask = askRef.current;
+    const slide = ask?.parentElement;
+    if (!ask || !slide) return;
+    const place = () => {
+      const drop = slide.clientHeight * 0.4 - (ask.offsetTop + ask.offsetHeight / 2);
+      ask.style.setProperty("--drop", `${Math.max(0, Math.round(drop))}px`);
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, []);
+  useEffect(() => {
+    if (!opening) return;
+    const done = () => setOpening(false);
+    const id = window.setTimeout(done, OPENING);
+    window.addEventListener("pointerdown", done, { once: true });
+    window.addEventListener("keydown", done, { once: true });
+    return () => {
+      clearTimeout(id);
+      window.removeEventListener("pointerdown", done);
+      window.removeEventListener("keydown", done);
+    };
+  }, [opening]);
   const slides = useRef<(HTMLElement | null)[]>([]);
   const register = useCallback((index: number, el: HTMLElement | null) => {
     slides.current[index] = el;
@@ -265,26 +320,41 @@ function Flow({ initialStep, onDone }: { initialStep: number; onDone: () => void
       <div className={styles.track}>
         {/* ── 1. Language ─────────────────────────────────────────────── */}
         <Slide index={0} step={step} register={register} rtl={rtl}>
-          <header className={styles.ask}>
+          <header ref={askRef} className={styles.ask} data-opening={opening ? "" : undefined}>
             <h2 tabIndex={-1} className={styles.srOnly}>
               {ASKED.find((a) => a.id === locale)?.line ?? ASKED[0].line}
             </h2>
-            <Turning settled={picked ? locale : null} />
+            <Saying at={speaking} settling={settling} />
           </header>
           <div className={styles.space} data-space />
-          <div className={styles.choices} role="radiogroup" aria-label={t("welcome.label")}>
-            {OFFERED.map((l) => (
+          <div
+            className={styles.choices}
+            role="radiogroup"
+            aria-label={t("welcome.label")}
+            data-opening={opening ? "" : undefined}
+          >
+            {OFFERED.map((l, i) => (
               <button
                 key={l.id}
                 type="button"
                 role="radio"
                 aria-checked={picked && locale === l.id}
                 className={styles.choice}
+                style={{ ["--i" as string]: i }}
                 data-on={picked && locale === l.id ? "" : undefined}
-                onClick={() => choose(l.id)}
+                data-speaking={ASKED[speaking]?.id === l.id ? "" : undefined}
+                data-lang={l.id}
+                onClick={() => {
+                  setOpening(false);
+                  choose(l.id);
+                  const said = ASKED.findIndex((a) => a.id === l.id);
+                  if (said >= 0) setSpeaking(said);
+                  setChose((c) => c + 1);
+                  settle();
+                }}
               >
                 <span className={styles.choiceLamp} aria-hidden="true" />
-                <span className={styles.choiceLabel} data-script={l.script} lang={l.id} dir={l.dir}>
+                <span className={styles.choiceLabel} data-script={l.script} data-lang={l.id} lang={l.id} dir={l.dir}>
                   {l.label}
                 </span>
                 {l.id !== locale && (
@@ -449,38 +519,56 @@ function Slide({
   );
 }
 
+/** How long each language holds the word, and how long the word stands alone at first. */
+const SAYING = 2600;
+const OPENING = 2900;
+
+function stillMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 /**
- * The word "Language", turning through each language like a drum, with the
- * same question under it in a line of that language. Once a language is
- * chosen it settles on that one.
+ * The word "Language", said in each language in turn. Each comes up out of
+ * the lamp's glow, a band of its light passes over the letters the way the
+ * language is read, and it drifts away as the next arrives; the question
+ * under it is asked in the same language. A choice swells its own word once.
  */
-function Turning({ settled }: { settled: LocaleId | null }) {
-  const [at, setAt] = useState(0);
-
+function Saying({ at, settling }: { at: number; settling: boolean }) {
+  const shown = at;
+  const [before, setBefore] = useState<number | null>(null);
+  const last = useRef(shown);
   useEffect(() => {
-    if (settled) return;
-    const id = window.setInterval(() => setAt((i) => (i + 1) % ASKED.length), 2200);
-    return () => clearInterval(id);
-  }, [settled]);
-
-  const shown = settled ? Math.max(0, ASKED.findIndex((a) => a.id === settled)) : at;
+    if (last.current !== shown) setBefore(last.current);
+    last.current = shown;
+  }, [shown]);
 
   return (
-    <div className={styles.turning} aria-hidden="true">
-      <div className={styles.drum}>
+    <div className={styles.saying} aria-hidden="true" data-settled={settling ? "" : undefined}>
+      <span key={`glow-${shown}`} className={styles.glow} />
+      <div className={styles.words}>
         {ASKED.map((a, i) => {
-          const d = (i - shown + ASKED.length) % ASKED.length;
-          const place = d === 0 ? "here" : d === ASKED.length - 1 ? "gone" : "coming";
+          const rtl = RTL.has(a.id);
           return (
             <span
               key={a.id}
               className={styles.word}
-              data-place={place}
-              data-script={RTL.has(a.id) ? "arabic" : "latin"}
+              data-place={i === shown ? "here" : i === before ? "gone" : "rest"}
+              data-script={rtl ? "arabic" : "latin"}
+              data-lang={a.id}
+              data-dir={rtl ? "rtl" : "ltr"}
               lang={a.id}
-              dir={RTL.has(a.id) ? "rtl" : "ltr"}
+              dir={rtl ? "rtl" : "ltr"}
             >
-              {a.word}
+              <span className={styles.wordInk}>{a.word}</span>
+              {/* the same word again, brighter, seen only through a band of
+                  light that crosses it: the band moves one way and the word in
+                  it the other, so the letters stand still and the light passes */}
+              <span className={styles.sheen}>
+                {a.word}
+                <span className={styles.band}>
+                  <span className={styles.bandInk}>{a.word}</span>
+                </span>
+              </span>
             </span>
           );
         })}
@@ -492,6 +580,7 @@ function Turning({ settled }: { settled: LocaleId | null }) {
             className={styles.line}
             data-here={i === shown ? "" : undefined}
             data-script={RTL.has(a.id) ? "arabic" : "latin"}
+            data-lang={a.id}
             lang={a.id}
             dir={RTL.has(a.id) ? "rtl" : "ltr"}
           >
@@ -499,6 +588,12 @@ function Turning({ settled }: { settled: LocaleId | null }) {
           </span>
         ))}
       </div>
+      <span className={styles.ornament}>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 1.5l2.47 4.53L19.43 4.57 17.97 9.53 22.5 12l-4.53 2.47 1.46 4.96-4.96-1.46L12 22.5l-2.47-4.53-4.96 1.46 1.46-4.96L1.5 12l4.53-2.47L4.57 4.57l4.96 1.46z" />
+          <circle cx="12" cy="12" r="3.2" fill="var(--mk-hero-ground)" />
+        </svg>
+      </span>
     </div>
   );
 }

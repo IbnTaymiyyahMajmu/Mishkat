@@ -252,10 +252,11 @@
   margin: 12px auto 0;
   max-width: 880px;
   font-family: var(--arabic-font);
+  word-spacing: var(--arabic-word-space);
   font-size: clamp(26px, 3.4vw, 38px);
   line-height: 2.05;
   padding-bottom: var(--quran-descender-pad);
-  color: var(--color-text);
+  color: var(--mk-quran);
 }
 
 .ayahEnglish {

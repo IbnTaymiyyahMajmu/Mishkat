@@ -188,10 +188,13 @@ export async function fetchVerse(key: string, translationId: number): Promise<Ve
 export async function fetchVerseWithWords(
   key: string,
   translationId: number,
+  /** The language of the meaning under each word, where it is not English. */
+  glossLanguage?: string,
 ): Promise<Verse | null> {
   const filed = filedEdition(translationId);
   const params = new URLSearchParams({
     words: "true",
+    ...(glossLanguage ? { language: glossLanguage } : {}),
     ...(filed ? {} : { translations: String(translationId), translation_fields: "resource_name" }),
     fields: "text_uthmani",
     word_fields: "text_uthmani,transliteration,location",
@@ -202,6 +205,30 @@ export async function fetchVerseWithWords(
   } catch {
     return null;
   }
+}
+
+/**
+ * A page of the surah's words in one spelling and nothing else — the IndoPak,
+ * for a reader of that hand (`lib/quran/hand.ts`). Laid over the words the
+ * reader already holds, as the tajweed is.
+ */
+export async function fetchHandPage(
+  surah: number,
+  page: number,
+  field: "text_indopak",
+): Promise<{ verses: { verse_key: string; words: { position: number; char_type_name: string; text?: string }[] }[]; totalPages: number }> {
+  const params = new URLSearchParams({ words: "true", per_page: "50", page: String(page), word_fields: field });
+  const j = await get<{
+    verses: { verse_key: string; words: { position: number; char_type_name: string; [k: string]: unknown }[] }[];
+    pagination?: { total_pages?: number };
+  }>(`verses/by_chapter/${surah}?${params}`);
+  return {
+    verses: (j.verses ?? []).map((v) => ({
+      verse_key: v.verse_key,
+      words: v.words.map((w) => ({ position: w.position, char_type_name: w.char_type_name, text: typeof w[field] === "string" ? (w[field] as string) : undefined })),
+    })),
+    totalPages: j.pagination?.total_pages ?? 1,
+  };
 }
 
 export interface TajweedVerse {
