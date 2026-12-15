@@ -1,0 +1,624 @@
+/* ── one hadith ─────────────────────────────────────────────────────────── */
+
+.card {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  animation: cardIn 520ms var(--ease) both;
+}
+.card[data-near="same"] {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-divider));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 18%, transparent), 0 10px 34px -18px color-mix(in srgb, var(--mk-lit) 70%, transparent);
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.where {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.collection {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 18px;
+  line-height: 1.2;
+}
+.number {
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+.out {
+  flex: none;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+  text-decoration: none;
+  padding: 3px 9px;
+  border: 1px solid var(--color-divider);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.out:hover {
+  border-color: var(--color-accent);
+}
+.chapter {
+  margin: -4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-62);
+}
+
+/* How near the hadith is to what the reader brought: lamps lit, one to three. */
+.near {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-heading);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.flame,
+.flameOn {
+  width: 7px;
+  height: 10px;
+  border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.flameOn {
+  border-color: transparent;
+  background: radial-gradient(circle at 50% 70%, var(--mk-lit-full), var(--mk-lit) 70%);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--mk-lit-full) 70%, transparent);
+}
+.nearWords {
+  margin-inline-start: 4px;
+}
+
+.hows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.how {
+  font-family: var(--font-heading);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: var(--radius-sm);
+  color: var(--color-accent-800);
+  background: var(--color-accent-100);
+  text-decoration: none;
+}
+
+/* Each grading under its grader's name, coloured by what it says. */
+.grades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.grade {
+  --g: var(--color-accent);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  max-width: 100%;
+  padding: 3px 11px;
+  border: 1px solid color-mix(in srgb, var(--g) 70%, transparent);
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--g);
+}
+.grade[data-cls="w"] {
+  --g: var(--mk-weak);
+}
+.grade[data-cls="m"] {
+  --g: var(--mk-caution);
+}
+.grade[data-cls="none"] {
+  --g: var(--muted-62);
+  border-style: dashed;
+}
+.grade[data-corpus] .gradeWhat {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.gradeBy {
+  font-family: var(--font-heading);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.gradeWhat {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.doubt {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  line-height: 1;
+  cursor: help;
+}
+
+/* The text. */
+.ar {
+  margin: 0 0 10px;
+  font-family: var(--font-amiri), serif;
+  font-size: clamp(19px, 1.7vw, 21px);
+  line-height: 2;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.en {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: start;
+}
+.q {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-family: var(--font-amiri-quran), var(--font-amiri), serif;
+}
+a.q:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+/* The reader's own words, lit where they stand in the hadith. */
+.lit {
+  background: none;
+  color: var(--mk-lit-full);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--mk-lit-full) 55%, transparent);
+}
+:root[data-theme="day"] .lit,
+:root[data-theme="dawn"] .lit {
+  color: var(--mk-lit-full);
+  text-shadow: none;
+  background: color-mix(in srgb, var(--mk-lit-again) 32%, transparent);
+  border-radius: 2px;
+}
+
+/* ── looking ────────────────────────────────────────────────────────────── */
+
+.looking {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 2px;
+  color: var(--muted-72);
+  font-size: 14px;
+}
+/* A lamp's glow, breathing while the books are searched: opacity and scale on
+   one box, nothing else. */
+.lamp {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 30px;
+}
+.lamp svg {
+  position: relative;
+  display: block;
+  color: var(--color-accent);
+}
+.glow {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--mk-lit-full) 70%, transparent), transparent 62%);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.summary {
+  margin: 4px 0 14px;
+  font-family: var(--font-heading);
+  font-size: 19px;
+}
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.none {
+  padding: 18px 20px;
+  border: 1px dashed var(--color-divider);
+  border-radius: var(--radius-md);
+}
+.none h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: var(--font-heading-weight);
+}
+.none p,
+.note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted-72);
+}
+.note {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted-62);
+}
+
+/* ── the way to check, beside a selection ───────────────────────────────── */
+
+.chip {
+  position: fixed;
+  z-index: 140;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 11px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-accent);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  transform: translate(-50%, 0);
+  animation: chipIn 260ms var(--ease, ease) both;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip:hover {
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-bg));
+}
+@keyframes chipIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+
+/* ── the sheet ──────────────────────────────────────────────────────────── */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgb(0 0 0 / 42%);
+  animation: fade 200ms ease both;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.sheet {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: fixed;
+  z-index: 151;
+  inset-inline: 0;
+  bottom: 0;
+  max-height: min(88vh, 900px);
+  display: flex;
+  flex-direction: column;
+  margin-inline: auto;
+  width: min(720px, 100%);
+  border: 1px solid var(--color-divider);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--color-bg);
+  box-shadow: var(--shadow-lg);
+  animation: rise 360ms var(--ease) both;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@keyframes rise {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.sheetTitle {
+  margin: 2px 0 0;
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 22px;
+}
+.sheetBody {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 20px 24px;
+}
+.asked {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-inline-start: 2px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted-72);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.asked:lang(ar) {
+  font-family: var(--font-amiri), serif;
+  font-size: 17px;
+}
+.sheetFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--muted-62);
+}
+.sheetFoot a {
+  color: var(--color-accent);
+}
+
+/* ── the page ───────────────────────────────────────────────────────────── */
+
+.page {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.title {
+  margin: 8px 0 10px;
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: clamp(34px, 5vw, 50px);
+  line-height: 1.05;
+}
+.lede {
+  max-width: 66ch;
+  margin: 0 0 26px;
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: var(--muted-72);
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.tab {
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--muted-62);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  cursor: pointer;
+}
+.tabOn {
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.textarea {
+  width: 100%;
+  min-height: 132px;
+  resize: vertical;
+  padding: 14px 16px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+.textarea:dir(rtl) {
+  font-family: var(--font-amiri), serif;
+  font-size: 19px;
+}
+.formRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.hint {
+  font-size: 13px;
+  color: var(--muted-62);
+}
+.ayahPick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.ayahInput {
+  width: 120px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px;
+  text-align: center;
+}
+.ayahInput:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+.ayahText {
+  margin: 0 0 18px;
+  font-family: var(--font-amiri-quran), serif;
+  font-size: clamp(22px, 2.4vw, 28px);
+  line-height: 2.1;
+  text-align: right;
+  color: var(--mk-quran);
+}
+.group {
+  margin: 26px 0 0;
+}
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.groupTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 21px;
+}
+.groupWhy {
+  margin: -4px 0 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted-62);
+}
+.held {
+  margin-top: 54px;
+  padding-top: 22px;
+  border-top: 1px solid var(--color-divider);
+}
+.heldTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.heldTable th,
+.heldTable td {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-divider) 60%, transparent);
+  text-align: start;
+  vertical-align: top;
+}
+.heldTable th {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.heldTable td:nth-child(2) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The ayah study: what the collectors set on the ayah, under Ibn Kathīr's reports. */
+.studyBooks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 26px;
+}
+.studyBooksTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 11.5px;
+  font-weight: var(--font-heading-weight);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.studyBooksWhy {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted-55);
+}
+/* A grading the page has only from the open corpus: underlined in dots, with its "?". */
+.doubted {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.doubted + .doubt {
+  margin-inline-start: 6px;
+}
+
+/* The ayah study's way to every hadith on the ayah. */
+.toAll {
+  display: inline-block;
+  margin-top: 12px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  color: var(--color-accent);
+}
+
+@media (max-width: 620px) {
+  .card {
+    padding: 15px 14px 13px;
+  }
+  .collection {
+    font-size: 16.5px;
+  }
+  .sheetHead {
+    padding: 14px 16px 10px;
+  }
+  .sheetBody {
+    padding: 14px 14px 22px;
+  }
+  .heldTable td:nth-child(3),
+  .heldTable th:nth-child(3) {
+    display: none;
+  }
+}

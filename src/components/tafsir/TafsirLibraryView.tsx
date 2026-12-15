@@ -11,6 +11,7 @@ import { useSurahNames } from "@/lib/i18n/surah";
 import { ordinal } from "@/lib/text";
 import { TafsirText } from "./TafsirText";
 import { useTafsirSay } from "./useTafsirSay";
+import { WorkHadith, useWorkHadith } from "@/components/sunnah/WorkHadith";
 import styles from "./TafsirLibraryView.module.css";
 
 /** Every ayah there is, which is what a work's coverage is out of. */
@@ -424,6 +425,8 @@ function WorkCard({
   const copied = work.id.startsWith("app:") ? work.id.slice(4) : null;
   const ayat = copied ? tafsirAppCoverage(copied) : undefined;
   const place = (key: string) => `${surahName(Number(key.split(":")[0]))} ${key}`;
+  // The hadith it brings, as the site traced them in its copy of sunnah.com.
+  const hadith = useWorkHadith(open ? work.id : "");
 
   // Which of the ayat on offer this work speaks on, asked once it is opened.
   const [covers, setCovers] = useState<{ id: string; keys: Set<string> } | null>(null);
@@ -510,6 +513,14 @@ function WorkCard({
                   {ayat >= AYAT
                     ? t("library.coversAll")
                     : t("library.coversSome", { count: ayat, countText: n(ayat), total: n(AYAT) })}
+                </dd>
+              </div>
+            )}
+            {hadith && (
+              <div className={styles.factWide}>
+                <dt>{t("takhrij.profile.title")}</dt>
+                <dd>
+                  <WorkHadith stats={hadith} />
                 </dd>
               </div>
             )}

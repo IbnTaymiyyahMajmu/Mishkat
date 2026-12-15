@@ -25,6 +25,16 @@
   margin: 0;
   color: var(--mk-hero-ink);
 }
+/* Where the way down from the top of the page (SurahsDoor.tsx) puts the
+   focus. Ringed only for a keyboard. */
+.title:focus {
+  outline: none;
+}
+.title:focus-visible {
+  outline: 2px solid var(--mk-gold-pale);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
 
 .tabs {
   display: flex;

@@ -50,9 +50,11 @@ run(process.execPath, [join(ROOT, "node_modules/next/dist/bin/next"), "build"], 
 });
 // The books of grammar, readings and fiqh the ayah study reads are left out of
 // the app — they would take it past what the store accepts — and read from the
-// site instead (NEXT_PUBLIC_ULUM_ORIGIN, src/lib/ulum/books.ts).
+// site instead (NEXT_PUBLIC_ULUM_ORIGIN, src/lib/ulum/books.ts). So is the copy
+// of sunnah.com (src/lib/sunnah/data.ts).
 rmSync(join(ROOT, "out", "ulum"), { recursive: true, force: true });
 rmSync(join(ROOT, "out", "fiqh"), { recursive: true, force: true });
+rmSync(join(ROOT, "out", "sunnah"), { recursive: true, force: true });
 run(process.execPath, [join(ROOT, "node_modules/@capacitor/cli/bin/capacitor"), "sync", "android"]);
 
 if (!apk && !release) process.exit(0);

@@ -44,6 +44,7 @@ run(process.execPath, [join(ROOT, "node_modules/next/dist/bin/next"), "build"], 
 // As in the Android app, the books the ayah study reads are read from the site.
 rmSync(join(ROOT, "out", "ulum"), { recursive: true, force: true });
 rmSync(join(ROOT, "out", "fiqh"), { recursive: true, force: true });
+rmSync(join(ROOT, "out", "sunnah"), { recursive: true, force: true });
 run(process.execPath, [join(ROOT, "node_modules/@capacitor/cli/bin/capacitor"), "sync", "ios"]);
 
 if (!ipa) process.exit(0);

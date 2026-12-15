@@ -69,7 +69,7 @@ export function TafsirPanel({ verse, verseKey, ayahCount, onMove }: Props) {
   const total = Math.max(ayahCount, ayah);
 
   return (
-    <div style={{ "--tafsir-scale": scale } as React.CSSProperties}>
+    <div style={{ "--tafsir-scale": scale } as React.CSSProperties} data-hadith-check>
       {verse && (
         <div dir="rtl" lang="ar" className={styles.tafsirVerse}>
           {verse.text_uthmani}

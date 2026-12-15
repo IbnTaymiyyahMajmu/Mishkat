@@ -97,7 +97,7 @@ export function HomeSurahList() {
   return (
     <section id="surahs" className={styles.section} aria-labelledby="home-surah-list">
       <div className={styles.head}>
-        <h2 id="home-surah-list" className={styles.title}>
+        <h2 id="home-surah-list" className={styles.title} tabIndex={-1}>
           {title ? t(title) : ""}
         </h2>
         <div className={styles.tabs} role="group" aria-label={t("homeList.group")}>

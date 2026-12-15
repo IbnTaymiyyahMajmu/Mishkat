@@ -430,7 +430,7 @@ export function AyahStudy() {
   const nextKey = ayah < total ? `${surah}:${ayah + 1}` : surah < 114 ? `${surah + 1}:1` : "";
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-hadith-check>
       <div className={styles.lampThread} aria-hidden />
       <div className={styles.scroller} ref={scroller} data-scroller>
         {/* ── where this is ─────────────────────────────────────────────── */}

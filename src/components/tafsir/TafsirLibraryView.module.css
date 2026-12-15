@@ -365,6 +365,8 @@
   margin: 0 0 16px;
 }
 .facts > div { min-width: 0; }
+/* What a work brings of the Sunnah takes the card's whole width: it is a count of six parts, not one fact. */
+.factWide { grid-column: 1 / -1; }
 .facts dt {
   margin-bottom: 2px;
   font-family: var(--font-heading);

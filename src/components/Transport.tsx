@@ -156,7 +156,7 @@ export function Transport() {
         : `${reciter ? reciterName(reciter) : t("player.reciter")} · ${clock}`;
 
   return (
-    <div className={styles.bar} ref={barRef}>
+    <div className={styles.bar} ref={barRef} data-transport>
       <label className={styles.scrubWrap}>
         <span className="sr-only">{t("player.seek")}</span>
         <input

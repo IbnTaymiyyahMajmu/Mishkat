@@ -268,7 +268,7 @@ export function TafsirPage() {
     translation?.resource_name ?? translationName(settings.translationId);
 
   return (
-    <div className="page-shell" ref={shellRef} style={{ "--tafsir-scale": scale } as React.CSSProperties}>
+    <div className="page-shell" ref={shellRef} style={{ "--tafsir-scale": scale } as React.CSSProperties} data-hadith-check>
       {/* ── where this is, and the way to anywhere else ────────────────── */}
       <div className={styles.bar}>
         <Link href={`/read/${surah}/#${verseKey}`} className={styles.back}>

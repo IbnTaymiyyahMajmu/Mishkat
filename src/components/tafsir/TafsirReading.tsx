@@ -8,6 +8,7 @@ import { useSettings } from "@/lib/store/settings";
 import { useT } from "@/lib/i18n";
 import { useSurahNames } from "@/lib/i18n/surah";
 import { useCopy } from "@/components/Toast";
+import { useTakhrij } from "@/components/sunnah/Takhrij";
 import { TafsirText, countEditorNotes } from "./TafsirText";
 import { useTafsirPassage } from "./useTafsirPassage";
 import { useTafsirSay } from "./useTafsirSay";
@@ -79,10 +80,13 @@ export function TafsirReading({ work, verseKey, opening, onRange, alternatives, 
   const said = about && about.id === work.aboutId ? about.paras : undefined;
   const ayah = Number(verseKey.split(":")[1]);
   const noteCount = countEditorNotes(paras);
+  // Each hadith he brings, marked with where it stands in the six books and
+  // the rest the site holds of sunnah.com.
+  const takhrij = useTakhrij({ workId: work.id, verseKey, from, paras, shown: settings.takhrij });
 
   // The same work in the other language, where the library holds both.
   const other = onPick ? say.counterpart(work) : undefined;
-  const hasTools = !!other || !!work.aboutId || noteCount > 0 || !!tools;
+  const hasTools = !!other || !!work.aboutId || noteCount > 0 || takhrij.count > 0 || !!tools;
   const arabic = say.arabic(work);
   const title = say.title(work);
 
@@ -168,6 +172,16 @@ export function TafsirReading({ work, verseKey, opening, onRange, alternatives, 
                 {settings.tafsirNotes ? t("tafsir.foldNotes") : t("tafsir.showNotes", { count: noteCount })}
               </button>
             )}
+            {takhrij.count > 0 && (
+              <button
+                className={styles.tool}
+                onClick={() => update({ takhrij: !settings.takhrij })}
+                aria-pressed={settings.takhrij}
+                title={t("takhrij.toolTitle")}
+              >
+                {settings.takhrij ? t("takhrij.hide") : t("takhrij.show", { count: takhrij.count })}
+              </button>
+            )}
             {tools && <span className={styles.toolsEnd}>{tools}</span>}
           </div>
         )}
@@ -223,7 +237,8 @@ export function TafsirReading({ work, verseKey, opening, onRange, alternatives, 
           <p className={styles.rangeNote}>{t("tafsir.together", { from: passage.from, to: passage.to })}</p>
         )}
 
-        <TafsirText key={slot} paras={shown} foldNotes={!settings.tafsirNotes} />
+        <TafsirText key={slot} paras={shown} foldNotes={!settings.tafsirNotes} takhrij={takhrij.marks} />
+        {takhrij.sheet}
 
         {folded && (
           <button className={`btn btn-secondary btn-block ${styles.more}`} onClick={() => setUnfolded(slot)}>
@@ -236,6 +251,8 @@ export function TafsirReading({ work, verseKey, opening, onRange, alternatives, 
         <footer className={styles.workFoot}>
           <span className={styles.footNote}>
             {noteCount > 0 && t(settings.tafsirNotes ? "tafsir.legendShown" : "tafsir.legendFolded")}
+            {noteCount > 0 && takhrij.marks && " "}
+            {takhrij.marks && t("takhrij.legend")}
           </span>
           <span className={styles.footGap} />
           <button className={styles.cite} onClick={cite} title={t("tafsir.citeTitle")}>

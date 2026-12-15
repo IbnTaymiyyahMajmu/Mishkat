@@ -118,6 +118,21 @@ const NAV: { href: string; label: MessageKey; match: (p: string) => boolean; ico
     ),
   },
   {
+    href: "/hadith/",
+    label: "nav.hadith",
+    match: (p) => p.startsWith("/hadith"),
+    // The lamp held over a written line, to see it by.
+    icon: (
+      <>
+        <path d="M12 2.8v2.4M9.4 5.2h5.2" />
+        <path d="M8 8.4h8l-1.3 4.6a2.8 2.8 0 0 1-5.4 0z" />
+        <path d="M12 15.8v1.1" opacity="0.6" />
+        <path d="M4.6 19.4h14.8" />
+        <path d="M7.4 21.6h9.2" opacity="0.5" />
+      </>
+    ),
+  },
+  {
     href: "/notes/",
     label: "nav.notes",
     match: (p) => p.startsWith("/notes"),
