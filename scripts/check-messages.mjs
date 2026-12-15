@@ -29,7 +29,9 @@ function read(lang) {
   // tafsir, which is keyed by work and is not held to the English.
   const text = readFileSync(new URL(`${lang}.ts`, DIR), "utf8").split("export const tafsirWords")[0];
   const out = {};
-  const lines = text.split("\n");
+  // A Windows checkout ends its lines in \r\n. Split on \n alone, each line
+  // would keep its \r, match nothing below, and go unread.
+  const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const entry = /^  "([^"]+)":\s*(.*)$/.exec(lines[i]);
     if (!entry) continue;

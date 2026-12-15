@@ -1,10 +1,11 @@
 "use client";
 
 import { Marked } from "@/components/ulum/Weak";
-import { Fragment, useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import type { Para } from "@/lib/quran/types";
 import { EDITOR_NOTE, SECTION_BREAK } from "@/lib/quran/tafsirApp";
 import { useT, type Translate } from "@/lib/i18n";
+import type { Mark } from "@/lib/sunnah/takhrij";
 import styles from "./Tafsir.module.css";
 
 /**
@@ -28,6 +29,10 @@ import styles from "./Tafsir.module.css";
  *     divided by an asterisk in the editions. It is centred as verse.
  *   - **The author's own headings** and the rules the edition sets between
  *     sections are kept as headings and rules.
+ *   - **A hadith he brings** is followed, where it ends, by a mark of where it
+ *     stands in the site's copy of sunnah.com — the takhrīj
+ *     (src/lib/sunnah/takhrij.ts). The paragraph is cut there and nowhere
+ *     else, so the footnotes keep their numbers through it.
  */
 
 /** Qurʾanic text as the editions mark it. Split on this and the odd pieces are it. */
@@ -111,7 +116,44 @@ function Prose({ text, first, notes }: { text: string; first: number; notes: Not
   );
 }
 
-export function TafsirText({ paras, foldNotes = false }: { paras: Para[]; foldNotes?: boolean }) {
+/** Each hadith's place in the passage, and what to set there. */
+export interface TakhrijMarks {
+  marks: Mark[];
+  render: (mark: Mark, index: number) => ReactNode;
+}
+
+/**
+ * Where a mark is set: after the quotation's closing mark, and after the
+ * editor's footnote on it where one follows at once — the letters close the
+ * report as a takhrīj closes a hadith, after everything that belongs to it.
+ */
+function settle(text: string, end: number): number {
+  let at = end;
+  const closing = /^\s*["»”’)]+/.exec(text.slice(at));
+  if (closing) at += closing[0].length;
+  const note = /^\s*\[\[[\s\S]*?\]\]/.exec(text.slice(at));
+  if (note) at += note[0].length;
+  return at;
+}
+
+/** A paragraph cut where each of its hadith ends, with the mark set there. */
+function WithMarks({ text, first, notes, marks, takhrij }: { text: string; first: number; notes: Notes; marks: [Mark, number][]; takhrij: TakhrijMarks }) {
+  const out: ReactNode[] = [];
+  let from = 0;
+  let n = first;
+  for (const [mark, k] of marks) {
+    const end = Math.min(Math.max(settle(text, mark[2]), from), text.length);
+    const piece = text.slice(from, end);
+    out.push(<Prose key={`p${k}`} text={piece} first={n} notes={notes} />);
+    out.push(<Fragment key={`m${k}`}>{takhrij.render(mark, k)}</Fragment>);
+    n += countNotes(piece);
+    from = end;
+  }
+  if (from < text.length) out.push(<Prose key="rest" text={text.slice(from)} first={n} notes={notes} />);
+  return <>{out}</>;
+}
+
+export function TafsirText({ paras, foldNotes = false, takhrij }: { paras: Para[]; foldNotes?: boolean; takhrij?: TakhrijMarks }) {
   const t = useT();
   const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set());
   const notes: Notes = {
@@ -125,6 +167,14 @@ export function TafsirText({ paras, foldNotes = false }: { paras: Para[]; foldNo
         return next;
       }),
   };
+
+  // Each paragraph's hadith, in the order they end.
+  const marksOf = new Map<number, [Mark, number][]>();
+  takhrij?.marks.forEach((m, k) => {
+    if (!marksOf.has(m[0])) marksOf.set(m[0], []);
+    marksOf.get(m[0])!.push([m, k]);
+  });
+  for (const list of marksOf.values()) list.sort((a, b) => a[0][2] - b[0][2]);
 
   // The notes are numbered through the passage, not afresh in each paragraph.
   const firsts: number[] = [];
@@ -157,7 +207,11 @@ export function TafsirText({ paras, foldNotes = false }: { paras: Para[]; foldNo
             lang={p.rtl ? "ar" : undefined}
             className={[styles.para, p.rtl ? styles.arabic : styles.latin, kind].filter(Boolean).join(" ")}
           >
-            <Prose text={p.text} first={firsts[i]} notes={notes} />
+            {takhrij && marksOf.has(i) ? (
+              <WithMarks text={p.text} first={firsts[i]} notes={notes} marks={marksOf.get(i)!} takhrij={takhrij} />
+            ) : (
+              <Prose text={p.text} first={firsts[i]} notes={notes} />
+            )}
           </p>
         );
       })}

@@ -11,6 +11,7 @@ import { useT } from "@/lib/i18n";
 import { closeFront } from "@/lib/back";
 import { Welcome } from "./welcome/Welcome";
 import { LampFeed } from "./welcome/LampFeed";
+import { HadithCheck } from "./sunnah/HadithCheck";
 import styles from "./AppShell.module.css";
 
 /**
@@ -59,6 +60,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
       {!watching && <Transport />}
       <SearchOverlay />
+      {/* A hadith selected wherever a page marks its text as holding them. */}
+      <HadithCheck />
       {/* The plan speaks last, so that when both have something to say at
           once — a portion and a juzʾ finished together — the plan is heard. */}
       <NicheKeeper />

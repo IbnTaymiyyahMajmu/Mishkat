@@ -119,6 +119,11 @@ export interface Settings {
    * passage they annotate, or folded to a mark that opens them.
    */
   tafsirNotes: boolean;
+  /**
+   * Whether each hadith a tafsir brings is marked with where it stands in the
+   * site's copy of sunnah.com (src/lib/sunnah/takhrij.ts).
+   */
+  takhrij: boolean;
   follow: boolean;
   speed: number;
   repeat: Repeat;
@@ -166,6 +171,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tafsirActive: DEFAULT_TAFSIR_SHELF[0],
   tafsirScale: 1,
   tafsirNotes: false,
+  takhrij: true,
   follow: true,
   speed: 1,
   repeat: "off",
@@ -213,6 +219,7 @@ function sanitise(stored: unknown, fallback: Settings): Settings {
     tafsirActive: tafsirShelf.includes(s.tafsirActive) && tafsirWork(s.tafsirActive) ? s.tafsirActive : tafsirShelf[0],
     tafsirScale: Math.round(clamp(s.tafsirScale, 0.85, 1.6) * 100) / 100,
     tafsirNotes: !!s.tafsirNotes,
+    takhrij: s.takhrij !== false,
     layout: s.layout === "stacked" ? "stacked" : "rows",
     theme: THEMES.includes(s.theme) ? s.theme : fallback.theme,
     palette: isPalette(s.palette) ? s.palette : fallback.palette,

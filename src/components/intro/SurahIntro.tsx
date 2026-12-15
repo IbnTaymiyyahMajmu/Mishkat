@@ -352,7 +352,7 @@ export function SurahIntro({ surah, intro: english, aimArabic, ayahWords, rhyme 
           </div>
         </nav>
 
-        <article className={styles.body}>
+        <article className={styles.body} data-hadith-check>
           {/* ── where and when ─────────────────────────────────────────── */}
           <section id="revelation" className={styles.section} data-reveal="head">
             <div className="kicker">{t("intro.revelation.kicker")}</div>

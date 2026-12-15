@@ -14,6 +14,11 @@ import { BookText, Chapter, Cite, Deck, Leaves, Line, Silent } from "./Chapter";
 import { ar, local, useBook, useNear, type Read, type StudyCtx } from "./study";
 import { WeakNote } from "./Weak";
 import styles from "./AyahStudy.module.css";
+import { HadithCard } from "@/components/sunnah/HadithCard";
+import sunnahStyles from "@/components/sunnah/Sunnah.module.css";
+import { CITES, FILED, hasNumber, sunnahUrl, type Hadith } from "@/lib/sunnah/data";
+import { SAHIHAYN } from "@/lib/sunnah/names";
+import { useAyahHadith } from "@/lib/sunnah/useAyahHadith";
 
 /**
  * 07 · Bil-maʾthūr — what the Qurʾān, the Prophet ﷺ, the Companions and the
@@ -22,11 +27,16 @@ import styles from "./AyahStudy.module.css";
  *   The Qurʾān     the ayat the commentators on the shelf brought in to
  *                  explain this one, each under the names of those who did
  *                  (the cross-references the tafsir page reads);
- *   The Sunnah     only reports Ibn Kathīr quotes on this ayah that his
- *                  editor finds in Ṣaḥīḥ al-Bukhārī or Ṣaḥīḥ Muslim, by
- *                  number. Every other report attributed to the Prophet ﷺ is
- *                  left in the books it stands in; this tier carries nothing
- *                  that would need a grading the page cannot give;
+ *   The Sunnah     the reports Ibn Kathīr quotes on this ayah that his
+ *                  editor finds in the two Ṣaḥīḥs or the Sunan, by number,
+ *                  each checked against the site's copy of sunnah.com
+ *                  (src/lib/sunnah); then what the collectors themselves
+ *                  filed under the ayah, or that quotes it — from the two
+ *                  Ṣaḥīḥs, and from the Sunan where al-Albānī graded it,
+ *                  with his grading alone. Every other report attributed to
+ *                  the Prophet ﷺ is left in the books it stands in, a link
+ *                  away on /hadith/; this tier carries nothing that would
+ *                  need a grading the page cannot give;
  *   Companions     Ibn Abī Ḥātim's reports, with their chains, ending at a
  *   Followers      Companion or at a Follower, under the phrase of the ayah
  *                  he gives them under. Tafsir.app's copy of him has only
@@ -40,6 +50,11 @@ import styles from "./AyahStudy.module.css";
 
 const GENERATIONS = new Set(["sahabah", "tabiun", "atba"]);
 
+/** The corpus's letters for the collections, as sunnah.com names them. */
+const SUNNAH_KEY: Record<Collection, string> = { b: "bukhari", m: "muslim", d: "abudawud", t: "tirmidhi", n: "nasai", j: "ibnmajah" };
+/** The Sunan whose al-Albānī gradings sunnah.com does not carry: the page has them from the open corpus only. */
+const CORPUS_GRADED = new Set<Collection>(["t", "n", "j"]);
+
 /** Al-Albānī's grading as the corpus words it, for the label and whether it is a weak one. */
 function gradeOf(raw: string): { key: "sahih" | "hasan" | "daif" | "veryDaif" | "mawdu" | "munkar" | "shadh"; weak: boolean } {
   if (/^mawdu/i.test(raw)) return { key: "mawdu", weak: true };
@@ -52,7 +67,7 @@ function gradeOf(raw: string): { key: "sahih" | "hasan" | "daif" | "veryDaif" | 
 }
 
 export function Mathur({ ctx }: { ctx: StudyCtx }) {
-  const { t, n: num } = useLocale();
+  const { t, n: num, arrows, locale } = useLocale();
   const ref = useRef<HTMLElement>(null);
   const near = useNear(ref);
   const { sentence } = ctx;
@@ -118,6 +133,18 @@ export function Mathur({ ctx }: { ctx: StudyCtx }) {
     };
   }, [near, ctx.surah]);
   const sahih = (hadith?.surah === ctx.surah ? hadith.items : []).filter(([from, to]) => from <= ctx.ayah && ctx.ayah <= to);
+
+  // The site's copy of sunnah.com: each of Ibn Kathīr's reports found in it by
+  // number, and what the collectors themselves set on this ayah.
+  const held = useAyahHadith(ctx.surah, ctx.ayah, near);
+  const traced: (Hadith | undefined)[] = sahih.map(
+    ([, , b, no]) => held?.entries.find((e) => e.hadith.collection === SUNNAH_KEY[b] && hasNumber(e.hadith, parseInt(no, 10)))?.hadith,
+  );
+  const shown = new Set(traced.flatMap((h) => (h ? [h.id] : [])));
+  const books = (held?.entries ?? []).filter(
+    ({ hadith: h, how }) => how & (FILED | CITES) && !shown.has(h.id) && (SAHIHAYN.has(h.collection) || h.grades.some((g) => g[0] === "albani")),
+  );
+  const collectionOf = (key: string) => held?.index?.collections.find((c) => c.key === key);
 
   /** Reports in this ayah, on the sentence being studied unless the whole ayah is asked for. */
   const scoped = (r: Report, from: Read = read) => {
@@ -186,8 +213,14 @@ export function Mathur({ ctx }: { ctx: StudyCtx }) {
   };
 
   const sunnah = [
-    ...sahih.map(([from, to, b, num2, arabic, english, grade]) => {
-      const g = grade ? gradeOf(grade) : null;
+    ...sahih.map(([from, to, b, num2, arabic, english, grade], i) => {
+      const found = traced[i];
+      // sunnah.com's own record of al-Albānī's grading where it carries one (Abū
+      // Dāwūd); for the other Sunan the open corpus's, marked as such.
+      const own = found?.grades.find((x) => x[0] === "albani" && x[4] !== "c" && x[1]);
+      const g = own ? gradeOf(own[1]) : grade ? gradeOf(grade) : null;
+      const doubt = !own && !!grade && CORPUS_GRADED.has(b);
+      const label = g && t("ulum.grade.albani", { grade: t(`ulum.grade.${g.key}`) });
       return (
         <div key={`${b}${num2}`} className={styles.tierItem}>
           <div className={styles.tierItemHead}>
@@ -195,12 +228,33 @@ export function Mathur({ ctx }: { ctx: StudyCtx }) {
             <span className={styles.tierScope}>{from === to ? t("ulum.scope.ayah") : `${ctx.surah}:${from}–${to}`}</span>
           </div>
           {ctx.scholar && <Leaves lines={[arabic]} />}
-          {english && <Leaves lines={[english]} lineClass={styles.tierEn} />}
+          {english && (
+            <Leaves
+              lines={[english]}
+              render={(line, k) => (
+                <p key={k} className={styles.tierEn} dir="ltr" lang="en">
+                  {line}
+                </p>
+              )}
+            />
+          )}
           <div className={styles.tierFoot}>
             {g ? (
-              <span className={g.weak ? styles.gradeWeak : styles.tagAccent}>{t("ulum.grade.albani", { grade: t(`ulum.grade.${g.key}`) })}</span>
+              <span className={g.weak ? styles.gradeWeak : styles.tagAccent}>
+                {doubt ? <span className={sunnahStyles.doubted}>{label}</span> : label}
+                {doubt && (
+                  <span className={sunnahStyles.doubt} tabIndex={0} aria-label={t("hadith.grade.corpus")} title={t("hadith.grade.corpus")}>
+                    ?
+                  </span>
+                )}
+              </span>
             ) : (
               <span className={styles.tagAccent}>{t("ulum.sahih")}</span>
+            )}
+            {found && (
+              <a href={sunnahUrl(found)} target="_blank" rel="noopener noreferrer" className={sunnahStyles.out}>
+                {t("ulum.sunnah.checked")} <span aria-hidden>↗</span>
+              </a>
             )}
             {english && (b === "b" || b === "m") && <span className={styles.tierBy}>{t("ulum.trBy", { name: b === "b" ? "Muḥsin Khān" : "ʿAbd al-Ḥamīd Ṣiddīqī" })}</span>}
           </div>
@@ -263,14 +317,35 @@ export function Mathur({ ctx }: { ctx: StudyCtx }) {
       en: t("ulum.tier.sunnah"),
       ar: "السنة",
       era: t("ulum.tier.sunnahEra"),
-      body: sunnah.length ? (
+      body: (
         <>
-          <Deck key={ctx.key} items={sunnah} />
-          <p className={styles.fromBook}>{t("ulum.sunnah.student")}</p>
-          {kathir.p && <Cite id="ibn-katheer" ctx={ctx} range={kathir.p} />}
+          {sunnah.length ? (
+            <>
+              <Deck key={ctx.key} items={sunnah} />
+              <p className={styles.fromBook}>{t("ulum.sunnah.student")}</p>
+              {kathir.p && <Cite id="ibn-katheer" ctx={ctx} range={kathir.p} />}
+            </>
+          ) : (
+            !books.length && <div className={styles.tierEmpty}>{hadith ? t("ulum.tier.noneSunnah") : t("ulum.loading")}</div>
+          )}
+          {books.length > 0 && (
+            <div className={sunnahStyles.studyBooks}>
+              <h4 className={sunnahStyles.studyBooksTitle}>{t("ulum.sunnah.books")}</h4>
+              <p className={sunnahStyles.studyBooksWhy}>{t("ulum.sunnah.booksWhy")}</p>
+              <Deck
+                key={`${ctx.key}-books`}
+                items={books.slice(0, 8).map(({ hadith: h, how }) => (
+                  <HadithCard key={h.id} hadith={h} how={how} collection={collectionOf(h.collection)} arabic={ctx.scholar || locale === "ar"} albaniOnly brought />
+                ))}
+              />
+            </div>
+          )}
+          {held && held.entries.length > 0 && (
+            <Link href={`/hadith/?v=${ctx.key}`} className={sunnahStyles.toAll}>
+              {t("ulum.sunnah.all", { count: held.entries.length })} {arrows.next}
+            </Link>
+          )}
         </>
-      ) : (
-        <div className={styles.tierEmpty}>{hadith ? t("ulum.tier.noneSunnah") : t("ulum.loading")}</div>
       ),
     },
     {
