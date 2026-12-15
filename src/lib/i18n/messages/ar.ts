@@ -193,6 +193,7 @@ export const ar: Messages = {
   "home.kicker": "آية اليوم",
   "home.turning": "جارٍ تقليب الصفحة…",
   "home.cta": "اقرأها في سياقها",
+  "home.door.name": "{title}، في أسفل هذه الصفحة",
   "home.unreached": "تعذّر الوصول إلى هذه الآية الآن.",
   "home.editorial.title": "الآية ليست كتلة من النص، بل هي مدخل.",
   "home.wbw.kicker": "كلمة كلمة",

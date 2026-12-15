@@ -192,6 +192,7 @@ export const ur: Messages = {
   "home.kicker": "آج کی آیت",
   "home.turning": "صفحہ پلٹ رہا ہے…",
   "home.cta": "اسے سیاق و سباق میں پڑھیں",
+  "home.door.name": "{title}، اسی صفحے پر نیچے",
   "home.unreached": "یہ آیت ابھی حاصل نہیں ہو سکی۔",
   "home.editorial.title": "آیت متن کا کوئی ٹکڑا نہیں۔ یہ اندر جانے کا دروازہ ہے۔",
   "home.wbw.kicker": "لفظ بہ لفظ",

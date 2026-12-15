@@ -197,6 +197,7 @@ export const ps: Messages = {
   "home.kicker": "د نن ورځې آیت",
   "home.turning": "پاڼه اړول کېږي…",
   "home.cta": "په خپل ځای کې یې ولولئ",
+  "home.door.name": "{title}، په همدې پاڼه کې لاندې",
   "home.unreached": "دا آیت اوس ترلاسه نه شو.",
   "home.editorial.title": "آیت د متن یوه ټوټه نه ده؛ د ننوتلو یوه دروازه ده.",
   "home.wbw.kicker": "کلمه په کلمه",

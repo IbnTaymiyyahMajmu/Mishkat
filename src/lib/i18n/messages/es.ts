@@ -192,6 +192,7 @@ export const es: Messages = {
   "home.kicker": "Aleya del día",
   "home.turning": "Pasando la página…",
   "home.cta": "Leerla en su contexto",
+  "home.door.name": "{title}, más abajo en esta página",
   "home.unreached": "No se ha podido obtener esta aleya en este momento.",
   "home.editorial.title": "La aleya no es un bloque de texto. Es una puerta de entrada.",
   "home.wbw.kicker": "Palabra por palabra",

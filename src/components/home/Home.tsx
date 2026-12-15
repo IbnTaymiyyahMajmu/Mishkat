@@ -10,6 +10,7 @@ import { PlanInvite, PlanLine } from "../plan/PlanStrip";
 import { NicheCard } from "../niche/NicheCard";
 import { HomeSurahList } from "./HomeSurahList";
 import { LampSky } from "./LampSky";
+import { SurahsDoor } from "./SurahsDoor";
 import { useDailyAyah, useDailyIndex } from "./useDailyAyah";
 import styles from "./Home.module.css";
 
@@ -118,6 +119,15 @@ export function Home() {
           <NicheCard />
           <PlanInvite />
         </div>
+      </div>
+
+      {/* On a phone the pause above reads as the end of the page, so the way
+          down waits at the foot of the screen until the list arrives. It is a
+          child of the page's scroller, not of the half below it, or it could
+          not stand any higher than the list's own top. */}
+      <SurahsDoor />
+
+      <div className={`${styles.lower} ${styles.lowerEnd}`}>
         <HomeSurahList />
 
         <section className={styles.editorial}>

@@ -203,6 +203,7 @@ export const en = {
   "home.kicker": "Ayah of the day",
   "home.turning": "Turning the page…",
   "home.cta": "Read it in context",
+  "home.door.name": "{title}, further down this page",
   "home.unreached": "This ayah could not be reached just now.",
   "home.editorial.title": "The ayah is not a block of text. It is an entry point.",
   "home.wbw.kicker": "Word by word",

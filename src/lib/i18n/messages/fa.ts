@@ -193,6 +193,7 @@ export const fa: Messages = {
   "home.kicker": "آیهٔ امروز",
   "home.turning": "در حال ورق‌زدن…",
   "home.cta": "خواندن آن در جای خودش",
+  "home.door.name": "{title}، پایین‌تر در همین صفحه",
   "home.unreached": "اکنون دسترسی به این آیه ممکن نشد.",
   "home.editorial.title": "آیه یک تکه متن نیست؛ درگاهی برای ورود است.",
   "home.wbw.kicker": "واژه به واژه",
