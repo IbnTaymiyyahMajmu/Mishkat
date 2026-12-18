@@ -122,6 +122,11 @@
   --mk-scene-day: 0;
   --mk-scene-eve: 1;
   --mk-scene-night: 0;
+  /* How far a colour family turns the lamp's light in the landing page's sky,
+     round the hue circle, and how strongly it colours it (LampSky.module.css;
+     colours.css restates both per family and light). */
+  --mk-sky-h: 0;
+  --mk-sky-c: 1;
 
   --color-bg: var(--mk-paper);
   --color-surface: #2c2016;

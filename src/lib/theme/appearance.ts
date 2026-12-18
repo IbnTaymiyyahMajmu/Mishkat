@@ -21,7 +21,16 @@ import type { MessageKey } from "../i18n";
  * names, in the order they are offered.
  */
 
-export type PaletteId = "lamplight" | "royal" | "garden" | "oasis" | "rosewood" | "silver";
+export type PaletteId =
+  | "lamplight"
+  | "royal"
+  | "garden"
+  | "oasis"
+  | "rosewood"
+  | "silver"
+  | "vermilion"
+  | "amethyst"
+  | "peridot";
 
 export interface Palette {
   id: PaletteId;
@@ -37,6 +46,9 @@ export const PALETTES: Palette[] = [
   { id: "oasis", name: "look.oasis", note: "look.oasisNote" },
   { id: "rosewood", name: "look.rosewood", note: "look.rosewoodNote" },
   { id: "silver", name: "look.silver", note: "look.silverNote" },
+  { id: "vermilion", name: "look.vermilion", note: "look.vermilionNote" },
+  { id: "amethyst", name: "look.amethyst", note: "look.amethystNote" },
+  { id: "peridot", name: "look.peridot", note: "look.peridotNote" },
 ];
 
 export const DEFAULT_PALETTE: PaletteId = "lamplight";

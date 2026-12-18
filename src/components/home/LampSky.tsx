@@ -323,10 +323,18 @@ const EVENING_EMBERS = motes(28, 24, 43, 20250814);
 const NIGHT_EMBERS = motes(26, 16, 27, 616131);
 const NIGHT_STARS = stars(62, 114255);
 
-/** The glow around a mote is proportional to how bright the mote is. */
-function glow(blur: number, alpha: number, rgb: string): string | undefined {
-  if (!blur) return undefined;
-  return `0 0 ${blur}px 2px rgba(${rgb},${(alpha * 0.41).toFixed(2)})`;
+/**
+ * A mote's colour and the glow about it, as custom properties the stylesheet
+ * paints with (`.ember`), so a colour family can turn them with the rest of
+ * the sky. The glow is proportional to how bright the mote is, and there is
+ * none on a mote drawn without one.
+ */
+function emberColours(rgb: string, glowRgb: string, alpha: number, blur: number) {
+  return {
+    "--ember": `rgba(${rgb},${alpha})`,
+    "--ember-glow": blur ? `rgba(${glowRgb},${(alpha * 0.41).toFixed(2)})` : "transparent",
+    "--ember-blur": `${blur}px`,
+  } as React.CSSProperties;
 }
 
 function MoteField({ field, rgb, glowRgb }: { field: Mote[]; rgb: string; glowRgb: string }) {
@@ -335,13 +343,12 @@ function MoteField({ field, rgb, glowRgb }: { field: Mote[]; rgb: string; glowRg
       {field.map(([left, size, alpha, blur, path, seconds, delay], i) => (
         <span
           key={i}
-          className={`${styles.mote} ${styles[`mote${path}`]}`}
+          className={`${styles.mote} ${styles.ember} ${styles[`mote${path}`]}`}
           style={{
             left: `${left}%`,
             width: size,
             height: size,
-            background: `rgba(${rgb},${alpha})`,
-            boxShadow: glow(blur, alpha, glowRgb),
+            ...emberColours(rgb, glowRgb, alpha, blur),
             animationDuration: `${seconds}s`,
             animationDelay: `${delay}s`,
           }}
