@@ -22,6 +22,17 @@
    the global reduced-motion rule in globals.css.
    ══════════════════════════════════════════════════════════════════════════ */
 
+/* Each family sees this sky in its own light. Every colour that has a hue is
+   stated twice: as drawn, for Lamplight and for any browser without relative
+   colour, and again inside @supports, turned through the family's
+   --mk-sky-h (degrees round the OKLCH hue circle, from the lamp's amber or
+   the night's blue to the family's own) and scaled by --mk-sky-c, the
+   strength of its colour — both written by scripts/build-colours.mjs into
+   colours.css. Lamplight turns by nothing, so it is the sky as drawn. Whites
+   and blacks have no hue to turn and are left as they are. It is all paint,
+   done once when the light or family changes; nothing that moves is
+   recoloured. */
+
 .sky {
   position: fixed;
   inset: 0;
@@ -67,6 +78,17 @@
   );
   animation: breathe 26s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .wash {
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      oklch(from rgba(255, 206, 132, 0.16) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(214, 150, 62, 0.09) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 28%,
+      oklch(from rgba(140, 88, 26, 0.045) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 52%,
+      oklch(from rgba(60, 38, 12, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 76%
+    );
+  }
+}
 
 .halo {
   left: 50%;
@@ -84,6 +106,18 @@
   );
   animation: flicker 7.5s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .halo {
+    background: radial-gradient(
+      circle,
+      oklch(from rgba(255, 232, 178, 0.34) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(255, 200, 116, 0.17) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 16%,
+      oklch(from rgba(206, 140, 52, 0.075) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 36%,
+      oklch(from rgba(120, 72, 22, 0.03) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 58%,
+      rgba(0, 0, 0, 0) 74%
+    );
+  }
+}
 
 .core {
   left: 50%;
@@ -100,6 +134,17 @@
   );
   animation: flicker 4.1s ease-in-out infinite 0.6s;
 }
+@supports (color: oklch(from red l c h)) {
+  .core {
+    background: radial-gradient(
+      circle,
+      oklch(from rgba(255, 246, 222, 0.42) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(255, 219, 152, 0.2) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 26%,
+      oklch(from rgba(255, 196, 110, 0.07) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 52%,
+      oklch(from rgba(255, 196, 110, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 74%
+    );
+  }
+}
 
 .flame {
   left: 50%;
@@ -115,6 +160,17 @@
   );
   animation: flame 2.6s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .flame {
+    background: radial-gradient(
+      46% 50% at 50% 58%,
+      oklch(from rgba(255, 250, 232, 0.55) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(255, 230, 172, 0.28) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 38%,
+      oklch(from rgba(255, 214, 140, 0.1) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 62%,
+      oklch(from rgba(255, 214, 140, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 80%
+    );
+  }
+}
 
 .wick {
   left: 50%;
@@ -128,6 +184,16 @@
     rgba(255, 240, 196, 0) 78%
   );
   animation: flame 1.9s ease-in-out infinite 0.3s;
+}
+@supports (color: oklch(from red l c h)) {
+  .wick {
+    background: radial-gradient(
+      50% 50% at 50% 55%,
+      oklch(from rgba(255, 252, 240, 0.62) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(255, 240, 196, 0.34) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 44%,
+      oklch(from rgba(255, 240, 196, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 78%
+    );
+  }
 }
 
 /* The light falling down the page: brightest under the lamp, thinning as it
@@ -148,6 +214,17 @@
   );
   animation: pulse 9.3s ease-in-out infinite 1.4s;
 }
+@supports (color: oklch(from red l c h)) {
+  .shaft {
+    background: radial-gradient(
+      50% 100% at 50% 0%,
+      oklch(from rgba(255, 214, 146, 0.11) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(226, 166, 86, 0.055) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 30%,
+      oklch(from rgba(160, 104, 38, 0.02) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 60%,
+      oklch(from rgba(160, 104, 38, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 88%
+    );
+  }
+}
 
 /* — smoke, drifting up and to the left across most of a minute — */
 
@@ -160,6 +237,11 @@
   background: radial-gradient(circle, rgba(255, 226, 172, 0.075) 0%, rgba(255, 226, 172, 0) 70%);
   animation: smoke 34s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .smokeA {
+    background: radial-gradient(circle, oklch(from rgba(255, 226, 172, 0.075) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%, oklch(from rgba(255, 226, 172, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 70%);
+  }
+}
 
 .smokeB {
   left: 68%;
@@ -169,6 +251,11 @@
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 226, 172, 0.06) 0%, rgba(255, 226, 172, 0) 70%);
   animation: smoke 46s ease-in-out infinite 12s;
+}
+@supports (color: oklch(from red l c h)) {
+  .smokeB {
+    background: radial-gradient(circle, oklch(from rgba(255, 226, 172, 0.06) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%, oklch(from rgba(255, 226, 172, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 70%);
+  }
 }
 
 /* — the warmth the walls hold, off to either side — */
@@ -181,6 +268,11 @@
   background: radial-gradient(58% 52% at 50% 50%, rgba(196, 132, 48, 0.085) 0%, rgba(196, 132, 48, 0) 72%);
   animation: breathe 23s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .wallA {
+    background: radial-gradient(58% 52% at 50% 50%, oklch(from rgba(196, 132, 48, 0.085) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%, oklch(from rgba(196, 132, 48, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 72%);
+  }
+}
 
 .wallB {
   left: 92%;
@@ -189,6 +281,11 @@
   height: 700px;
   background: radial-gradient(58% 52% at 50% 50%, rgba(196, 132, 48, 0.07) 0%, rgba(196, 132, 48, 0) 72%);
   animation: breathe 31s ease-in-out infinite 8s;
+}
+@supports (color: oklch(from red l c h)) {
+  .wallB {
+    background: radial-gradient(58% 52% at 50% 50%, oklch(from rgba(196, 132, 48, 0.07) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%, oklch(from rgba(196, 132, 48, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 72%);
+  }
 }
 
 /* ── day ──────────────────────────────────────────────────────────────────
@@ -234,12 +331,29 @@
   );
   animation: breathe 30s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .dayWash {
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      oklch(from rgba(255, 250, 230, 0.55) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(255, 240, 200, 0.24) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 26%,
+      oklch(from rgba(250, 232, 190, 0.08) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 52%,
+      oklch(from rgba(250, 232, 190, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 76%
+    );
+  }
+}
 
 /* — the warmth the walls hold, off to either side, as in the evening — */
 .dayWallA,
 .dayWallB {
   position: absolute;
   background: radial-gradient(58% 52% at 50% 50%, rgba(255, 246, 226, 0.5) 0%, rgba(255, 238, 206, 0) 72%);
+}
+@supports (color: oklch(from red l c h)) {
+  .dayWallA,
+  .dayWallB {
+    background: radial-gradient(58% 52% at 50% 50%, oklch(from rgba(255, 246, 226, 0.5) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%, oklch(from rgba(255, 238, 206, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 72%);
+  }
 }
 .dayWallA {
   left: 8%;
@@ -289,6 +403,17 @@
     rgba(255, 247, 228, 0) 94%
   );
 }
+@supports (color: oklch(from red l c h)) {
+  .dayShaft::before {
+    background: radial-gradient(
+      46% 100% at 50% 0%,
+      oklch(from rgba(255, 252, 240, 0.6) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(255, 249, 232, 0.36) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 30%,
+      oklch(from rgba(255, 247, 228, 0.15) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 62%,
+      oklch(from rgba(255, 247, 228, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 94%
+    );
+  }
+}
 .dayShaftCore {
   width: 440px;
   height: 82vh;
@@ -302,6 +427,17 @@
     rgba(255, 250, 236, 0.09) 68%,
     rgba(255, 250, 236, 0) 92%
   );
+}
+@supports (color: oklch(from red l c h)) {
+  .dayShaftCore::before {
+    background: radial-gradient(
+      38% 100% at 50% 0%,
+      rgba(255, 255, 250, 0.7) 0%,
+      oklch(from rgba(255, 252, 240, 0.36) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 36%,
+      oklch(from rgba(255, 250, 236, 0.09) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 68%,
+      oklch(from rgba(255, 250, 236, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 92%
+    );
+  }
 }
 
 /* — the rays —
@@ -334,6 +470,11 @@
   background: radial-gradient(circle, rgba(255, 252, 244, 0.34) 0%, rgba(255, 252, 244, 0) 70%);
   animation: smoke 36s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .dayHazeA {
+    background: radial-gradient(circle, oklch(from rgba(255, 252, 244, 0.34) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%, oklch(from rgba(255, 252, 244, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 70%);
+  }
+}
 .dayHazeB {
   left: 70%;
   top: 54%;
@@ -341,6 +482,11 @@
   height: 784px;
   background: radial-gradient(circle, rgba(255, 252, 244, 0.28) 0%, rgba(255, 252, 244, 0) 70%);
   animation: smoke 48s ease-in-out infinite 13s;
+}
+@supports (color: oklch(from red l c h)) {
+  .dayHazeB {
+    background: radial-gradient(circle, oklch(from rgba(255, 252, 244, 0.28) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%, oklch(from rgba(255, 252, 244, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 70%);
+  }
 }
 
 /* — the ring —
@@ -364,6 +510,18 @@
     rgba(190, 216, 255, 0) 99%
   );
   animation: ring 21s ease-in-out infinite;
+}
+@supports (color: oklch(from red l c h)) {
+  .sunRing {
+    background: radial-gradient(
+      circle closest-side,
+      rgba(255, 255, 255, 0) 82%,
+      oklch(from rgba(255, 190, 140, 0.28) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 87.5%,
+      oklch(from rgba(255, 246, 226, 0.4) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 90.5%,
+      oklch(from rgba(190, 216, 255, 0.28) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 93.5%,
+      oklch(from rgba(190, 216, 255, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 99%
+    );
+  }
 }
 
 /* — the sun —
@@ -389,6 +547,19 @@
   );
   animation: glow 16s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .sunCorona {
+    background: radial-gradient(
+      circle closest-side,
+      rgba(255, 255, 252, 0.98) 0%,
+      oklch(from rgba(255, 252, 238, 0.86) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 7%,
+      oklch(from rgba(255, 244, 212, 0.5) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 18%,
+      oklch(from rgba(255, 236, 196, 0.2) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 38%,
+      oklch(from rgba(255, 236, 196, 0.06) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 62%,
+      oklch(from rgba(255, 236, 196, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 100%
+    );
+  }
+}
 
 .sunGlare {
   position: absolute;
@@ -409,6 +580,17 @@
   mask-image: radial-gradient(circle closest-side, #000 8%, rgba(0, 0, 0, 0.5) 30%, transparent 78%);
   animation: glare-turn 300s linear infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .sunGlare {
+    background: repeating-conic-gradient(
+      from 4deg,
+      oklch(from rgba(255, 252, 236, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0deg,
+      oklch(from rgba(255, 250, 228, 0.62) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 1.2deg,
+      oklch(from rgba(255, 252, 236, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 2.6deg,
+      oklch(from rgba(255, 252, 236, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 7.5deg
+    );
+  }
+}
 
 /* The glare close about the disc, brightening and settling as a flame does,
    but slowly. */
@@ -425,6 +607,12 @@
     0 0 220px 90px rgba(255, 234, 186, 0.42);
   animation: pulse 8.3s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .sunHalo {
+    box-shadow: 0 0 90px 36px oklch(from rgba(255, 248, 224, 0.8) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))),
+      0 0 220px 90px oklch(from rgba(255, 234, 186, 0.42) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h)));
+  }
+}
 
 .sunDisc {
   position: absolute;
@@ -437,6 +625,11 @@
   background: radial-gradient(circle, #ffffff 0%, #fffffb 62%, #fff4d6 84%, rgba(255, 236, 190, 0) 100%);
   box-shadow: 0 0 30px 10px rgba(255, 255, 250, 0.98);
   animation: sun-breathe 9s ease-in-out infinite;
+}
+@supports (color: oklch(from red l c h)) {
+  .sunDisc {
+    background: radial-gradient(circle, #ffffff 0%, #fffffb 62%, oklch(from #fff4d6 l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 84%, oklch(from rgba(255, 236, 190, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 100%);
+  }
 }
 
 /* — the dust in the beam —
@@ -459,6 +652,11 @@
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .glintCore {
+    background: radial-gradient(circle, #fffef8 0%, oklch(from #fff3d0 l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 45%, oklch(from rgba(255, 214, 140, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 100%);
+  }
+}
 
 /* — the lamps —
    The embers' paths, but each a small light rather than a spark: white at
@@ -475,6 +673,19 @@
   box-shadow:
     0 0 10px 3px rgba(255, 204, 108, 0.6),
     0 0 26px 8px rgba(255, 226, 160, 0.34);
+}
+@supports (color: oklch(from red l c h)) {
+  .lamp {
+    background: radial-gradient(
+      circle,
+      oklch(from #fffef4 l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from #fff1c6 l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 34%,
+      oklch(from rgba(255, 206, 112, 0.92) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 62%,
+      oklch(from rgba(246, 180, 72, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 100%
+      );
+    box-shadow: 0 0 10px 3px oklch(from rgba(255, 204, 108, 0.6) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))),
+      0 0 26px 8px oklch(from rgba(255, 226, 160, 0.34) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h)));
+  }
 }
 
 /* ── dawn ─────────────────────────────────────────────────────────────────
@@ -508,12 +719,29 @@
   );
   animation: breathe 30s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .dawnWash {
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      oklch(from rgba(255, 240, 216, 0.6) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(255, 232, 204, 0.26) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 26%,
+      oklch(from rgba(248, 226, 206, 0.08) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 52%,
+      oklch(from rgba(248, 226, 206, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 76%
+    );
+  }
+}
 
 /* — the walls, catching the first light high up, before the floor does — */
 .dawnWallA,
 .dawnWallB {
   position: absolute;
   background: radial-gradient(58% 52% at 50% 50%, rgba(240, 244, 252, 0.46) 0%, rgba(240, 244, 252, 0) 72%);
+}
+@supports (color: oklch(from red l c h)) {
+  .dawnWallA,
+  .dawnWallB {
+    background: radial-gradient(58% 52% at 50% 50%, oklch(from rgba(240, 244, 252, 0.46) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%, oklch(from rgba(240, 244, 252, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 72%);
+  }
 }
 .dawnWallA {
   left: 8%;
@@ -555,6 +783,17 @@
   );
   animation: pulse 12s ease-in-out infinite 1.4s;
 }
+@supports (color: oklch(from red l c h)) {
+  .dawnBand {
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      oklch(from rgba(255, 253, 246, 0.82) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(255, 249, 238, 0.5) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 30%,
+      oklch(from rgba(255, 244, 230, 0.16) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 64%,
+      oklch(from rgba(255, 244, 230, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 96%
+    );
+  }
+}
 .dawnBandCore {
   width: 120vw;
   height: 11vh;
@@ -566,6 +805,17 @@
     rgba(255, 250, 240, 0) 96%
   );
   animation: pulse 8.1s ease-in-out infinite;
+}
+@supports (color: oklch(from red l c h)) {
+  .dawnBandCore {
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      rgba(255, 255, 252, 0.95) 0%,
+      oklch(from rgba(255, 253, 246, 0.6) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 34%,
+      oklch(from rgba(255, 250, 240, 0.14) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 70%,
+      oklch(from rgba(255, 250, 240, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 96%
+    );
+  }
 }
 
 /* — the rays —
@@ -630,6 +880,19 @@
   );
   animation: ring 23s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .dawnArch {
+    background: radial-gradient(
+      circle closest-side,
+      rgba(255, 255, 255, 0) 52%,
+      oklch(from rgba(255, 200, 176, 0.26) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 64%,
+      oklch(from rgba(255, 228, 190, 0.32) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 74%,
+      oklch(from rgba(255, 246, 228, 0.2) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 84%,
+      oklch(from rgba(196, 214, 240, 0.12) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 92%,
+      oklch(from rgba(196, 214, 240, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 100%
+    );
+  }
+}
 
 /* — the sun, under the edge —
    Not seen: only its glow, wide and warm, swelling and settling over the
@@ -652,6 +915,18 @@
   );
   animation: glow 17s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .dawnGlow {
+    background: radial-gradient(
+      circle closest-side,
+      oklch(from rgba(255, 248, 232, 0.88) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(255, 234, 202, 0.56) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 9%,
+      oklch(from rgba(255, 220, 184, 0.26) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 24%,
+      oklch(from rgba(255, 214, 184, 0.08) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 46%,
+      oklch(from rgba(255, 214, 184, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 70%
+    );
+  }
+}
 .dawnHalo {
   position: absolute;
   left: 50%;
@@ -664,6 +939,12 @@
     0 0 80px 40px rgba(255, 250, 236, 0.8),
     0 0 220px 110px rgba(255, 232, 196, 0.38);
   animation: pulse 9.1s ease-in-out infinite;
+}
+@supports (color: oklch(from red l c h)) {
+  .dawnHalo {
+    box-shadow: 0 0 80px 40px oklch(from rgba(255, 250, 236, 0.8) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))),
+      0 0 220px 110px oklch(from rgba(255, 232, 196, 0.38) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h)));
+  }
 }
 
 /* — the morning star —
@@ -685,6 +966,13 @@
     0 0 60px 16px rgba(226, 236, 255, 0.22);
   animation: sun-breathe 7.3s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .morningStar {
+    box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.95),
+      0 0 22px 6px oklch(from rgba(236, 244, 255, 0.55) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))),
+      0 0 60px 16px oklch(from rgba(226, 236, 255, 0.22) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h)));
+  }
+}
 
 /* — the lamps —
    The embers' paths again, a little smaller than day's: pale at the heart,
@@ -700,6 +988,19 @@
   box-shadow:
     0 0 9px 3px rgba(255, 214, 150, 0.5),
     0 0 24px 8px rgba(255, 236, 206, 0.32);
+}
+@supports (color: oklch(from red l c h)) {
+  .dawnLamp {
+    background: radial-gradient(
+      circle,
+      #fffefa 0%,
+      oklch(from #fff3d8 l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 36%,
+      oklch(from rgba(255, 214, 150, 0.85) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 64%,
+      oklch(from rgba(250, 196, 120, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 100%
+      );
+    box-shadow: 0 0 9px 3px oklch(from rgba(255, 214, 150, 0.5) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))),
+      0 0 24px 8px oklch(from rgba(255, 236, 206, 0.32) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h)));
+  }
 }
 
 /* ── night ────────────────────────────────────────────────────────────────
@@ -720,6 +1021,17 @@
   );
   animation: breathe 30s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .nightWash {
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      oklch(from rgba(206, 224, 255, 0.17) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(158, 186, 236, 0.09) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 28%,
+      oklch(from rgba(104, 136, 196, 0.04) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 52%,
+      oklch(from rgba(40, 56, 88, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 76%
+    );
+  }
+}
 
 .nightHalo {
   left: 50%;
@@ -737,6 +1049,18 @@
   );
   animation: glow 19s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .nightHalo {
+    background: radial-gradient(
+      circle,
+      oklch(from rgba(226, 240, 255, 0.3) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(190, 214, 250, 0.16) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 16%,
+      oklch(from rgba(140, 172, 226, 0.07) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 36%,
+      oklch(from rgba(88, 116, 170, 0.028) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 58%,
+      rgba(0, 0, 0, 0) 74%
+    );
+  }
+}
 
 .nightCore {
   left: 50%;
@@ -753,6 +1077,17 @@
   );
   animation: glow 12s ease-in-out infinite 1.2s;
 }
+@supports (color: oklch(from red l c h)) {
+  .nightCore {
+    background: radial-gradient(
+      circle,
+      oklch(from rgba(240, 248, 255, 0.4) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(212, 230, 255, 0.2) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 26%,
+      oklch(from rgba(178, 204, 246, 0.07) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 52%,
+      oklch(from rgba(178, 204, 246, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 74%
+    );
+  }
+}
 
 .nightFlame {
   left: 50%;
@@ -768,6 +1103,17 @@
   );
   animation: breathe 9.5s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .nightFlame {
+    background: radial-gradient(
+      46% 50% at 50% 56%,
+      rgba(252, 254, 255, 0.62) 0%,
+      oklch(from rgba(232, 242, 255, 0.32) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 38%,
+      oklch(from rgba(206, 226, 255, 0.12) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 62%,
+      oklch(from rgba(206, 226, 255, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 80%
+    );
+  }
+}
 
 .nightWick {
   left: 50%;
@@ -781,6 +1127,16 @@
     rgba(240, 248, 255, 0) 78%
   );
   animation: breathe 6.8s ease-in-out infinite 0.5s;
+}
+@supports (color: oklch(from red l c h)) {
+  .nightWick {
+    background: radial-gradient(
+      50% 50% at 50% 54%,
+      rgba(255, 255, 255, 0.7) 0%,
+      oklch(from rgba(240, 248, 255, 0.38) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 44%,
+      oklch(from rgba(240, 248, 255, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 78%
+    );
+  }
 }
 
 .nightShaft {
@@ -798,6 +1154,17 @@
   );
   animation: pulse 13s ease-in-out infinite 2s;
 }
+@supports (color: oklch(from red l c h)) {
+  .nightShaft {
+    background: radial-gradient(
+      50% 100% at 50% 0%,
+      oklch(from rgba(212, 230, 255, 0.12) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%,
+      oklch(from rgba(166, 192, 236, 0.06) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 32%,
+      oklch(from rgba(112, 140, 190, 0.02) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 60%,
+      oklch(from rgba(112, 140, 190, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 88%
+    );
+  }
+}
 
 .nightSmokeA {
   left: 22%;
@@ -808,6 +1175,11 @@
   background: radial-gradient(circle, rgba(198, 218, 252, 0.055) 0%, rgba(198, 218, 252, 0) 70%);
   animation: smoke 42s ease-in-out infinite;
 }
+@supports (color: oklch(from red l c h)) {
+  .nightSmokeA {
+    background: radial-gradient(circle, oklch(from rgba(198, 218, 252, 0.055) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%, oklch(from rgba(198, 218, 252, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 70%);
+  }
+}
 
 .nightSmokeB {
   left: 70%;
@@ -817,6 +1189,11 @@
   border-radius: 50%;
   background: radial-gradient(circle, rgba(198, 218, 252, 0.045) 0%, rgba(198, 218, 252, 0) 70%);
   animation: smoke 54s ease-in-out infinite 14s;
+}
+@supports (color: oklch(from red l c h)) {
+  .nightSmokeB {
+    background: radial-gradient(circle, oklch(from rgba(198, 218, 252, 0.045) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 0%, oklch(from rgba(198, 218, 252, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 70%);
+  }
 }
 
 /* ── what rises, and what hangs still ─────────────────────────────────────
@@ -835,6 +1212,17 @@
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   animation-fill-mode: backwards;
+}
+/* The embers carry their colours in (LampSky.tsx), and the family turns them. */
+.ember {
+  background: var(--ember);
+  box-shadow: 0 0 var(--ember-blur) 2px var(--ember-glow);
+}
+@supports (color: oklch(from red l c h)) {
+  .ember {
+    background: oklch(from var(--ember) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h)));
+    box-shadow: 0 0 var(--ember-blur) 2px oklch(from var(--ember-glow) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h)));
+  }
 }
 .moteA { animation-name: ember-a; }
 .moteB { animation-name: ember-b; }
@@ -909,6 +1297,16 @@
     rgba(9, 7, 5, 0.9) 100%
   );
 }
+@supports (color: oklch(from red l c h)) {
+  .sceneEve .vignette {
+    background: radial-gradient(
+      140% 100% at 50% 6%,
+      oklch(from rgba(11, 9, 6, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 34%,
+      oklch(from rgba(11, 9, 6, 0.55) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 74%,
+      rgba(9, 7, 5, 0.9) 100%
+    );
+  }
+}
 .sceneDay .vignette {
   background: radial-gradient(
     140% 100% at 50% 6%,
@@ -916,6 +1314,16 @@
     rgba(96, 132, 172, 0.12) 78%,
     rgba(80, 116, 158, 0.26) 100%
   );
+}
+@supports (color: oklch(from red l c h)) {
+  .sceneDay .vignette {
+    background: radial-gradient(
+      140% 100% at 50% 6%,
+      oklch(from rgba(96, 132, 172, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 48%,
+      oklch(from rgba(96, 132, 172, 0.12) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 78%,
+      oklch(from rgba(80, 116, 158, 0.26) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 100%
+    );
+  }
 }
 .sceneDawn .vignette {
   background: radial-gradient(
@@ -925,6 +1333,16 @@
     rgba(56, 70, 98, 0.3) 100%
   );
 }
+@supports (color: oklch(from red l c h)) {
+  .sceneDawn .vignette {
+    background: radial-gradient(
+      140% 100% at 50% 100%,
+      oklch(from rgba(72, 88, 116, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 44%,
+      oklch(from rgba(72, 88, 116, 0.14) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 74%,
+      oklch(from rgba(56, 70, 98, 0.3) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 100%
+    );
+  }
+}
 .sceneNight .vignette {
   background: radial-gradient(
     140% 100% at 50% 6%,
@@ -932,6 +1350,16 @@
     rgba(4, 6, 9, 0.62) 72%,
     rgba(2, 3, 5, 0.96) 100%
   );
+}
+@supports (color: oklch(from red l c h)) {
+  .sceneNight .vignette {
+    background: radial-gradient(
+      140% 100% at 50% 6%,
+      oklch(from rgba(4, 6, 9, 0) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 32%,
+      oklch(from rgba(4, 6, 9, 0.62) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 72%,
+      oklch(from rgba(2, 3, 5, 0.96) l calc(c * var(--mk-sky-c)) calc(h + var(--mk-sky-h))) 100%
+    );
+  }
 }
 
 @keyframes breathe {
