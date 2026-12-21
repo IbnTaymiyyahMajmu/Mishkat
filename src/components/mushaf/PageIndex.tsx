@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { placeOf, rubPage, surahPage } from "@/lib/quran/pages";
+import { placeOf, rubPage, rubStart, surahPage } from "@/lib/quran/pages";
 import type { PageLayout } from "@/lib/quran/prints";
 import { SURAH_NAMES } from "@/lib/quran/surahNames";
 import { useClosedByBack } from "@/lib/back";
@@ -30,7 +30,8 @@ interface Props {
   /** The pages of the print being read. */
   layout: PageLayout;
   onClose: () => void;
-  onGo: (page: number) => void;
+  /** To a page; and, where the place is a surah's, which surah's lines on it. */
+  onGo: (page: number, surah?: number) => void;
 }
 
 export function PageIndex({ open, page, layout, onClose, onGo }: Props) {
@@ -48,10 +49,11 @@ export function PageIndex({ open, page, layout, onClose, onGo }: Props) {
     setTyped(null);
     onClose();
   };
-  const goTo = (to: number) => {
+  const goTo = (to: number, surah?: number) => {
     setTyped(null);
-    onGo(to);
+    onGo(to, surah);
   };
+  const surahOfRub = (rub: number) => Number(rubStart(rub).split(":")[0]);
 
   useClosedByBack(open, onClose);
 
@@ -99,7 +101,7 @@ export function PageIndex({ open, page, layout, onClose, onGo }: Props) {
                 const at = surahPage(surah, layout);
                 return (
                   <li key={surah}>
-                    <button type="button" className={styles.row} onClick={() => goTo(at)} aria-current={place.surahs[0] === surah ? "true" : undefined}>
+                    <button type="button" className={styles.row} onClick={() => goTo(at, surah)} aria-current={place.surahs[0] === surah ? "true" : undefined}>
                       <small>{n(surah)}</small>
                       <span className={names.arabic ? "surah-ar" : undefined}>{names.name(surah)}</span>
                       <em>{t("pages.pageN", { n: n(at) })}</em>
@@ -117,7 +119,7 @@ export function PageIndex({ open, page, layout, onClose, onGo }: Props) {
                 const first = i * 8 + 1;
                 return (
                   <li key={juz} className={styles.juz} aria-current={place.juz === juz ? "true" : undefined}>
-                    <button type="button" className={styles.juzHead} onClick={() => goTo(rubPage(first, layout))}>
+                    <button type="button" className={styles.juzHead} onClick={() => goTo(rubPage(first, layout), surahOfRub(first))}>
                       <span>{t("common.juzN", { n: n(juz) })}</span>
                       <em>{t("pages.pageN", { n: n(rubPage(first, layout)) })}</em>
                     </button>
@@ -134,7 +136,7 @@ export function PageIndex({ open, page, layout, onClose, onGo }: Props) {
                             className={styles.quarter}
                             data-head={part === 0 || undefined}
                             data-here={here || undefined}
-                            onClick={() => goTo(rubPage(rub, layout))}
+                            onClick={() => goTo(rubPage(rub, layout), surahOfRub(rub))}
                             aria-label={`${t("pages.hizbN", { n: n(hizb) })} ${PARTS[part]} · ${t("pages.pageN", { n: n(rubPage(rub, layout)) })}`}
                           >
                             {part === 0 ? t("pages.hizbN", { n: n(hizb) }) : PARTS[part]}

@@ -87,6 +87,14 @@ export interface Settings {
    * written in: the Madinah prints, or the IndoPak. See lib/quran/prints.ts.
    */
   print: PrintId;
+  /**
+   * How the page view falls into pages. `surah`: every surah begins a page of
+   * its own, and one short enough to fit is never broken over two — the printed
+   * lines, every word where it is printed, regathered (lib/quran/leaves.ts).
+   * `print`: the pages exactly as printed, for the reader who knows an ayah by
+   * where it sits on its page.
+   */
+  pagesBy: "surah" | "print";
   /** The Qari whose voice a word is heard in, in the tajweed panel. See lib/audio/qari.ts. */
   qari: QariId;
   layout: Layout;
@@ -157,6 +165,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tajweed: false,
   reciteStrict: true,
   print: DEFAULT_PRINT,
+  pagesBy: "surah",
   qari: DEFAULT_QARI,
   layout: "rows",
   // Evening is the light the site was drawn in, and the one the landing page's
@@ -231,6 +240,7 @@ function sanitise(stored: unknown, fallback: Settings): Settings {
     tajweed: !!s.tajweed,
     reciteStrict: s.reciteStrict !== false,
     print: isPrint(s.print) ? s.print : fallback.print,
+    pagesBy: s.pagesBy === "print" ? "print" : "surah",
     qari: isQari(s.qari) ? s.qari : fallback.qari,
   };
 }

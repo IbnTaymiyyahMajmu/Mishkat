@@ -280,26 +280,6 @@ export async function fetchMushaf(surah: number, indopak = false): Promise<Verse
 }
 
 /**
- * One page of the Madīnah muṣḥaf: its ayat, each word with the line of the
- * page it stands on and the glyph it is drawn with in that page's own font.
- * The page view lays the fifteen lines out from this — see `pages.ts`.
- */
-export async function fetchMushafPage(page: number): Promise<Verse[]> {
-  const out: Verse[] = [];
-  let part = 1;
-  for (;;) {
-    const j = await get<{ verses: Verse[]; pagination?: { total_pages?: number } }>(
-      `verses/by_page/${page}?words=true&word_fields=code_v2,line_number,text_uthmani&fields=text_uthmani&per_page=50&page=${part}`,
-    );
-    out.push(...(j.verses ?? []));
-    const total = j.pagination?.total_pages ?? 1;
-    if (part >= total) break;
-    part += 1;
-  }
-  return out;
-}
-
-/**
  * One page of another print (see `prints.ts`): its ayat, each word with its
  * line, in the fields that print is drawn from. Asked of Quran.com's own page
  * service, which sets every print it has, and kept a week like the rest.

@@ -622,3 +622,70 @@ a.q:hover {
     display: none;
   }
 }
+
+/* ── one ayah, reached from the lit muṣḥaf ──────────────────────────────── */
+
+.ayahNav {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "map steps"
+    "here here";
+  align-items: center;
+  gap: 14px 12px;
+  margin-bottom: 14px;
+}
+.toMap {
+  grid-area: map;
+  justify-self: start;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--color-accent);
+  background: transparent;
+  border: 1px solid var(--color-divider);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.toMap:hover { border-color: var(--color-accent); }
+.ayahHere {
+  grid-area: here;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  line-height: 1.2;
+}
+.ayahName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 26px;
+}
+.ayahKey {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  color: var(--color-accent);
+  font-variant-numeric: lining-nums;
+}
+.ayahSteps {
+  grid-area: steps;
+  display: flex;
+  gap: 6px;
+}
+.ayahSteps :global(.btn) { min-width: 40px; }
+.ayahField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.ayahField > div {
+  max-height: 128px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}

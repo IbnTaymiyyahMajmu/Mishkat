@@ -91,18 +91,26 @@ const lightNow = () => {
 const noLight = () => "";
 
 /**
+ * The palette for one page's font. A leaf can be drawn from two pages, each
+ * its own font, and a palette is given for one family: so each has its own,
+ * named for it.
+ */
+export const paletteFor = (family: string) => `${PALETTE}-${family.replace(/[^a-zA-Z0-9-]/g, "")}`;
+
+/**
  * Writes the palette for the page's tajweed font while one is shown.
  * `within` is where the colours are read: an element inside the page, so
  * that what it inherits is what the page has. Until the palette is written
  * the page is drawn in the font's own colours, for a frame.
  */
-export function useTajweedPalette(family: string | null, focus: Family[], within: RefObject<HTMLElement | null>): void {
+export function useTajweedPalette(families: string[] | null, focus: Family[], within: RefObject<HTMLElement | null>): void {
   const light = useSyncExternalStore(watchLight, lightNow, noLight);
   const focusKey = focus.join(",");
+  const familyKey = families?.join(",") ?? "";
 
   useEffect(() => {
     const host = within.current;
-    if (!family || !host || !light) return;
+    if (!familyKey || !host || !light) return;
     const probe = document.createElement("span");
     probe.style.display = "none";
     host.appendChild(probe);
@@ -122,8 +130,11 @@ export function useTajweedPalette(family: string | null, focus: Family[], within
     const paper = light.startsWith("day") || light.startsWith("dawn");
     const style = document.createElement("style");
     style.setAttribute("data-mishkat-tajweed-palette", "");
-    style.textContent = `@font-palette-values ${PALETTE} { font-family: "${family}"; base-palette: ${paper ? 0 : 1}; override-colors: ${overrides.join(", ")}; }`;
+    style.textContent = familyKey
+      .split(",")
+      .map((family) => `@font-palette-values ${paletteFor(family)} { font-family: "${family}"; base-palette: ${paper ? 0 : 1}; override-colors: ${overrides.join(", ")}; }`)
+      .join("\n");
     document.head.appendChild(style);
     return () => style.remove();
-  }, [family, focusKey, light, within]);
+  }, [familyKey, focusKey, light, within]);
 }

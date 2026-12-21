@@ -157,7 +157,7 @@ export function HadithCheck() {
               <CheckResults text={asked} />
               <footer className={styles.sheetFoot}>
                 <span>{t("hadith.sheet.credit")}</span>
-                <Link href="/hadith/" onClick={close}>
+                <Link href="/hadith/?view=check" onClick={close}>
                   {t("hadith.sheet.page")} {arrows.next}
                 </Link>
               </footer>

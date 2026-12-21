@@ -130,6 +130,47 @@
   from { opacity: 0; transform: translateX(22px); }
   to { opacity: 1; transform: none; }
 }
+/* A leaf is made of the lines of one printed page, or of two. */
+.part { position: relative; }
+
+/* Where a leaf goes over from one printed page to the next: a hairline, and
+   the number of the page it goes on to, standing in the gap between the
+   lines. Drawn over the lines' own spacing, so the lines do not move. */
+.part[data-seam]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 8%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rule) 30% 70%, transparent);
+}
+.part[data-seam]::after {
+  content: attr(data-seam);
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 0.6em;
+  font-family: var(--font-amiri), serif;
+  font-size: 0.34em;
+  line-height: 1.5;
+  color: var(--color-accent);
+  background: var(--color-bg);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+/* A surah to a leaf: the leaf keeps the height of a full page, so a short
+   surah stands whole in the middle of it, as on a page of its own, and the
+   frame does not jump from leaf to leaf. */
+.sheet[data-alone] .leaf {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(var(--lines, 15) * 1.87em + 1.1em);
+}
+
 .sheet[data-frame] .leaf {
   padding: 1.1em 0.5em;
   border: 1px solid var(--rule);
@@ -168,7 +209,7 @@
   justify-content: center;
 }
 /* Set from words rather than from the page's font: words need room between. */
-.leaf[data-plain] .line { gap: 0.28em; }
+.part[data-plain] .line { gap: 0.28em; }
 
 .word {
   cursor: pointer;
@@ -180,7 +221,7 @@
   background: var(--tint);
   color: var(--color-accent-800);
 }
-.leaf[data-plain] .word[data-end] {
+.part[data-plain] .word[data-end] {
   display: inline-grid;
   place-items: center;
   align-self: center;

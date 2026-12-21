@@ -1,0 +1,331 @@
+/* The lit muṣḥaf: every ayah a lamp, brighter the more is said of it.
+   Four steps of light over the unlit ground; the brightest glows. All of it is
+   still: nothing here animates without end (see the note on performance). */
+
+.lit,
+.field {
+  --lamp-0: color-mix(in srgb, var(--color-text) 9%, transparent);
+  --lamp-1: color-mix(in srgb, var(--mk-lit) 30%, transparent);
+  --lamp-2: color-mix(in srgb, var(--mk-lit) 55%, transparent);
+  --lamp-3: color-mix(in srgb, var(--mk-lit) 82%, transparent);
+  --lamp-4: var(--mk-lit-full);
+  --glow: color-mix(in srgb, var(--mk-lit) 65%, transparent);
+}
+.lit {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+/* On paper the full light is a deep gold, and would read darker than the step
+   under it; there the brightest is the strongest ink with a soft halo. */
+:global(:root[data-theme="day"]) .lit,
+:global(:root[data-theme="dawn"]) .lit,
+:global(:root[data-theme="day"]) .field,
+:global(:root[data-theme="dawn"]) .field {
+  --lamp-0: color-mix(in srgb, var(--color-text) 8%, transparent);
+  --lamp-1: color-mix(in srgb, var(--mk-lit) 26%, transparent);
+  --lamp-2: color-mix(in srgb, var(--mk-lit) 48%, transparent);
+  --lamp-3: color-mix(in srgb, var(--mk-lit) 74%, transparent);
+  --lamp-4: var(--mk-lit);
+  --glow: color-mix(in srgb, var(--mk-lit) 45%, transparent);
+}
+
+/* ── finding ────────────────────────────────────────────────────────────── */
+
+.find {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.findInput {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--color-divider);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 50%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px;
+}
+.findInput:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+/* ── the most spoken of ─────────────────────────────────────────────────── */
+
+.mostTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 21px;
+}
+.mostWhy {
+  margin: 4px 0 12px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted-62);
+}
+.mostRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+}
+.mostChip {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "flame name count"
+    "flame key count";
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+  padding: 9px 12px;
+  text-align: start;
+  font: inherit;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+.mostChip:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-divider));
+  background: color-mix(in srgb, var(--mk-lit) 8%, transparent);
+}
+/* A lamp's flame, drawn in light rather than as a picture of one. */
+.flame {
+  grid-area: flame;
+  width: 10px;
+  height: 16px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(60% 70% at 50% 65%, var(--mk-lit-full), var(--mk-lit) 70%, transparent);
+  box-shadow: 0 0 12px 2px var(--glow);
+}
+.mostName {
+  grid-area: name;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mostKey {
+  grid-area: key;
+  font-size: 12.5px;
+  color: var(--color-accent);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.mostCount {
+  grid-area: count;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  color: var(--color-accent);
+  font-variant-numeric: lining-nums;
+}
+
+/* ── the key ────────────────────────────────────────────────────────────── */
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--muted-62);
+}
+.key > span:first-child { margin-inline-end: 3px; }
+.keyCell {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--lamp-0);
+}
+.keyFiled {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 14px;
+}
+.keyCell[data-l="1"] { background: var(--lamp-1); }
+.keyCell[data-l="2"] { background: var(--lamp-2); }
+.keyCell[data-l="3"] { background: var(--lamp-3); }
+.keyCell[data-l="4"] { background: var(--lamp-4); box-shadow: 0 0 8px var(--glow); }
+.key > span:nth-child(6) { margin-inline-start: 3px; }
+
+/* ── the surahs ─────────────────────────────────────────────────────────── */
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--color-divider);
+}
+.row {
+  border-bottom: 1px solid var(--color-divider);
+  scroll-margin-top: 80px;
+}
+.rowHead {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr) auto;
+  grid-template-areas:
+    "num name tally"
+    "num strip strip";
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 7px;
+  width: 100%;
+  padding: 12px 4px;
+  font: inherit;
+  text-align: start;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.rowHead:hover { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
+.row[data-open] .rowHead { background: color-mix(in srgb, var(--mk-lit) 7%, transparent); }
+@media (min-width: 760px) {
+  .rowHead {
+    grid-template-columns: 2.2em minmax(10em, 15em) minmax(0, 1fr) 7em;
+    grid-template-areas: "num name strip tally";
+    column-gap: 16px;
+  }
+  .tally { text-align: end; }
+}
+.num {
+  grid-area: num;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  color: var(--muted-55);
+  text-align: center;
+  font-variant-numeric: lining-nums;
+}
+.name {
+  grid-area: name;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nameAr {
+  font-family: var(--font-amiri), serif;
+  font-size: 16px;
+  color: var(--muted-62);
+}
+.tally {
+  grid-area: tally;
+  font-size: 12px;
+  color: var(--muted-62);
+  white-space: nowrap;
+  font-variant-numeric: lining-nums;
+}
+.strip {
+  grid-area: strip;
+  display: block;
+  width: 100%;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--lamp-0);
+  overflow: hidden;
+}
+.strip rect[data-l="1"] { fill: var(--lamp-1); }
+.strip rect[data-l="2"] { fill: var(--lamp-2); }
+.strip rect[data-l="3"] { fill: var(--lamp-3); }
+.strip rect[data-l="4"] { fill: var(--lamp-4); }
+
+.ghost {
+  height: 64px;
+  border-bottom: 1px solid var(--color-divider);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-text) 5%, transparent), transparent);
+}
+.nothing {
+  margin: 18px 0;
+  color: var(--muted-62);
+}
+
+/* ── a surah's ayat, as lamps ───────────────────────────────────────────── */
+
+.field {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18px, 1fr));
+  gap: 5px;
+  padding: 4px 0 10px;
+}
+.field[data-numbered] {
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 6px;
+  padding: 6px 4px 18px;
+  animation: open 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes open {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+.cell {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  font-variant-numeric: lining-nums;
+  color: var(--muted-55);
+  background: var(--lamp-0);
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.field[data-numbered] .cell { border-radius: 7px; }
+.cell[data-l="1"] { background: var(--lamp-1); color: var(--color-text); }
+.cell[data-l="2"] { background: var(--lamp-2); color: var(--color-text); }
+.cell[data-l="3"] { background: var(--lamp-3); color: var(--color-bg); }
+.cell[data-l="4"] {
+  background: var(--lamp-4);
+  color: var(--color-bg);
+  box-shadow: 0 0 10px 1px var(--glow);
+}
+.cell:hover { transform: scale(1.12); z-index: 1; }
+.cell:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.cell[aria-current] {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+  z-index: 1;
+}
+/* Filed under it, or quoted, in the books of hadith themselves: a dot. */
+.cell[data-filed]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+.field:not([data-numbered]) .cell[data-filed]::after { display: none; }
+.keyCell[data-filed] { position: relative; }
+.keyCell[data-filed]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-text);
+}

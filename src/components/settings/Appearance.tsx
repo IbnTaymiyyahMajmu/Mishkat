@@ -289,6 +289,18 @@ export function AppearanceSettings() {
               {t("print.later")}
             </p>
           </Section>
+
+          {/* How the page view falls into pages: each surah whole, or as printed. */}
+          <Section sub title={t("print.pagesBy")} note={t(settings.pagesBy === "print" ? "print.pagesByPrintNote" : "print.pagesBySurahNote")}>
+            <div className={page.chips}>
+              <Chip on={settings.pagesBy === "surah"} onClick={() => update({ pagesBy: "surah" })}>
+                {t("print.pagesBySurah")}
+              </Chip>
+              <Chip on={settings.pagesBy === "print"} onClick={() => update({ pagesBy: "print" })}>
+                {t("print.pagesByPrint")}
+              </Chip>
+            </div>
+          </Section>
         </Part>
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { usePlayerControls, usePlayerProgress, usePlayerStatus } from "@/lib/audio/player";
 import { useChapters } from "@/lib/store/chapters";
 import { useSettings, type Repeat } from "@/lib/store/settings";
@@ -77,9 +78,14 @@ export function Transport() {
   // waiting, still open, the next time a reader presses play. Adjusted during
   // render rather than in an effect, so it never renders in the stale state.
   const [wasOpen, setWasOpen] = useState(open);
+  // Where the recitation was begun, which is where the way back to it leads.
+  const path = usePathname() || "/";
+  const router = useRouter();
+  const [origin, setOrigin] = useState<string | null>(null);
   if (wasOpen !== open) {
     setWasOpen(open);
     if (!open) setTuning(false);
+    else setOrigin(typeof window === "undefined" ? path : window.location.pathname + window.location.search);
   }
 
   const surahNumber = currentKey ? Number(currentKey.split(":")[0]) : 0;
@@ -91,6 +97,26 @@ export function Transport() {
   if (!open || !currentKey) return null;
 
   const reciter = RECITERS.find((r) => r.id === settings.reciterId);
+
+  // The title is the way back to the recitation: to the ayah being recited,
+  // in the view it was begun from — the reader, the muṣḥaf, a page of it —
+  // whatever the reader has wandered off to meanwhile.
+  const from = origin ?? path;
+  const heard =
+    /^\/read\/\d+\/mushaf/.test(from)
+      ? `/read/${surahNumber}/mushaf/#${currentKey}`
+      : /^\/read\/\d+\/?$/.test(from.split("?")[0])
+        ? `/read/${surahNumber}/#${currentKey}`
+        : from.startsWith("/mushaf")
+          ? `/mushaf/?v=${currentKey}`
+          : from;
+  const heardPath = heard.split(/[?#]/)[0].replace(/\/$/, "");
+  const there = heardPath === path.replace(/\/$/, "");
+  const toRecitation = () => {
+    const shown = document.querySelector(`[data-key="${CSS.escape(currentKey)}"], [data-verse="${CSS.escape(currentKey)}"]`);
+    if (there && shown && !heard.startsWith("/mushaf")) shown.scrollIntoView({ block: "center", behavior: "smooth" });
+    else router.push(heard);
+  };
   const progress = duration > 0 ? (elapsed / duration) * 100 : 0;
 
   const onScrub = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -392,10 +418,24 @@ export function Transport() {
         </button>
 
         <div className={styles.now}>
-          <div className={styles.nowTitle}>
-            {surah ? `${names.name(surah.id)} · ` : ""}
-            {currentKey}
-          </div>
+          <button
+            type="button"
+            className={styles.nowTitle}
+            onClick={toRecitation}
+            title={t("player.toRecitation")}
+            aria-label={`${t("player.toRecitation")}: ${surah ? names.name(surah.id) : ""} ${currentKey}`}
+          >
+            {!there && (
+              <svg className={styles.nowBack} width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 3 2.5 6.5 6 10" />
+                <path d="M2.5 6.5H10a3.5 3.5 0 0 1 0 7H8" />
+              </svg>
+            )}
+            <span className={styles.nowText}>
+              {surah ? `${names.name(surah.id)} · ` : ""}
+              {currentKey}
+            </span>
+          </button>
           <div className={`${styles.nowMeta} ${echoing ? styles.nowTurn : ""}`} aria-live={echoing ? "polite" : undefined}>
             {meta}
           </div>

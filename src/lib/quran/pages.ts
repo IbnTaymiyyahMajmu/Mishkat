@@ -1,6 +1,6 @@
 import structure from "@/content/structure.json";
 import { ayahIndex, ayahKey } from "../store/reading";
-import { fetchMushafPage, fetchPrintPage, pageFontUrl } from "./api";
+import { fetchPrintPage, pageFontUrl } from "./api";
 import { MADINAH_LAYOUT, loadIndoPakFont, printOf, type PageLayout, type PrintId } from "./prints";
 import { SURAH_NAMES } from "./surahNames";
 import type { Verse } from "./types";
@@ -137,9 +137,9 @@ export type PageLine =
  */
 export function pageLines(verses: Verse[], page: number, printId: PrintId = "madinah"): PageLine[] {
   const print = printOf(printId);
-  // The first two pages of the Madinah print are set in a frame of their own,
-  // with fewer lines; the others number those pages' lines as they number any.
-  const count = print.drawing === "v2" && page <= 2 ? 8 : print.lines;
+  // The page service numbers the lines of every page, the first two too, as
+  // lines of a full page: the opening pages' few lines stand low on it.
+  const count = print.lines;
   const lines: PageLine[] = Array.from({ length: count }, () => ({ kind: "empty" }));
   /** For each surah that opens here, the line its first word is on. */
   const opens = new Map<number, number>();
@@ -187,9 +187,10 @@ export function pageLines(verses: Verse[], page: number, printId: PrintId = "mad
       if (foot + 1 < count && basmala(next)) lines[foot + 1] = { kind: "basmala" };
     }
   }
-  // The opening pages of the other prints stand their few lines low on the
-  // page, under ornament this view does not draw: they are brought up.
-  if (print.drawing !== "v2" && page <= 2) {
+  // The opening pages stand their few lines low on the page, under ornament
+  // this view does not draw (the Madinah print's are framed instead): they
+  // are brought up.
+  if (page <= 2) {
     const first = lines.findIndex((l) => l.kind !== "empty");
     if (first > 0) return lines.slice(first);
   }
@@ -207,7 +208,8 @@ export interface MushafPage {
 
 export async function loadPage(page: number, printId: PrintId = "madinah"): Promise<MushafPage> {
   const print = printOf(printId);
-  const verses = print.id === "madinah" ? await fetchMushafPage(page) : await fetchPrintPage(page, print.mushaf, print.drawing);
+  // The page service's own paging for every print (see the note in prints.ts).
+  const verses = await fetchPrintPage(page, print.mushaf, print.drawing);
   const lines = pageLines(verses, page, printId);
   let words = 0;
   for (const line of lines) if (line.kind === "words") words += line.words.filter((w) => !w.end).length;

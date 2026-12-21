@@ -84,14 +84,43 @@
 
 .now { min-width: 0; flex: 1; }
 
+/* The title is the way back to the recitation. */
 .nowTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 0;
+  font: inherit;
   font-family: var(--font-heading);
   font-weight: var(--font-heading-weight);
   font-size: 14px;
+  text-align: start;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.nowTitle:hover .nowText,
+.nowTitle:focus-visible .nowText {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  text-underline-offset: 3px;
+}
+.nowText {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: color 160ms ease;
 }
+/* Shown while the reader is elsewhere than the recitation. */
+.nowBack {
+  flex: none;
+  color: var(--color-accent);
+}
+:global(html[dir="rtl"]) .nowBack { transform: scaleX(-1); }
 
 .nowMeta {
   font-size: 11px;

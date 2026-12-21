@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchVerse } from "@/lib/quran/api";
 import { SURAH_NAMES } from "@/lib/quran/surahNames";
 import { useSettings } from "@/lib/store/settings";
@@ -13,13 +13,16 @@ import { collectionName } from "@/lib/sunnah/names";
 import { useAyahHadith, type AyahHadith } from "@/lib/sunnah/useAyahHadith";
 import { isArabic } from "@/lib/sunnah/words";
 import { AyahTakhrij } from "./AyahTakhrij";
+import { AyahField, LitMushaf, useLit, type Measure } from "./LitMushaf";
 import { CheckResults, Looking } from "./CheckResults";
 import { HadithCard } from "./HadithCard";
 import styles from "./Sunnah.module.css";
 
 /**
- * The hadith, as the site holds them: `/hadith/` to check one, `/hadith/?v=2:255`
- * for those on an ayah.
+ * The hadith, as the site holds them: `/hadith/` for the lit muṣḥaf — every
+ * ayah a light, brighter the more hadith speak of it (LitMushaf.tsx) —
+ * `/hadith/?s=2` with a surah opened in it, `/hadith/?v=2:255` for the hadith
+ * on an ayah, and `/hadith/?view=check` to check one.
  *
  * Its two halves answer the two questions a reader of the Qurʾān has of the
  * Sunnah. "Is this hadith sound?" — bring it, from a tafsir or a book or a
@@ -34,8 +37,8 @@ import styles from "./Sunnah.module.css";
  * (`scripts/build-sunnah.mjs`); the page asks nobody.
  */
 
-type Tab = "check" | "ayah" | "takhrij";
-const TAB_NAMES: Record<Tab, MessageKey> = { check: "hadith.tab.check", ayah: "hadith.tab.ayah", takhrij: "hadith.tab.takhrij" };
+type Tab = "ayah" | "check" | "takhrij";
+const TAB_NAMES: Record<Tab, MessageKey> = { ayah: "hadith.tab.ayah", check: "hadith.tab.check", takhrij: "hadith.tab.takhrij" };
 
 const keyOf = (v: string | null): [number, number] | null => {
   const m = /^(\d{1,3}):(\d{1,3})$/.exec((v ?? "").trim());
@@ -56,8 +59,13 @@ export function HadithPage() {
   const params = useSearchParams();
   const router = useRouter();
   const asked = keyOf(params.get("v"));
-  const tab: Tab = params.get("view") === "takhrij" ? "takhrij" : params.get("v") ? "ayah" : "check";
+  // The ayat first: a reader who does not yet know where the Sunnah speaks of
+  // the Qurʾān is shown, before being asked anything.
+  const view = params.get("view");
+  const tab: Tab = view === "takhrij" ? "takhrij" : view === "check" ? "check" : "ayah";
+  const openSurah = Number(params.get("s")) || null;
   const [index, setIndex] = useState<SunnahIndex | null>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -69,29 +77,56 @@ export function HadithPage() {
     };
   }, []);
 
-  const go = (to: Tab, key?: string) => {
-    const v = key ?? (asked ? `${asked[0]}:${asked[1]}` : "1:1");
-    router.replace(to === "check" ? "/hadith/" : `/hadith/?v=${v}${to === "takhrij" ? "&view=takhrij" : ""}`, { scroll: false });
+  /** To a tab; to an ayah in it, or (`key` null) to its map with a surah opened. */
+  const go = (to: Tab, key?: string | null, surah?: number) => {
+    const at = key === undefined ? (asked ? `${asked[0]}:${asked[1]}` : null) : key;
+    const q = new URLSearchParams();
+    if (to !== "ayah") q.set("view", to);
+    if (to !== "check" && at) q.set("v", at);
+    if (to !== "check" && !at && surah) q.set("s", String(surah));
+    const query = q.toString();
+    // A light opened is a step taken, and Back brings the map again; the
+    // tabs and the arrows only change what is being looked at.
+    const href = `/hadith/${query ? `?${query}` : ""}`;
+    if (key && !asked) router.push(href, { scroll: false });
+    else router.replace(href, { scroll: false });
+    // The page scrolls inside its own shell: an ayah opened is read from the top.
+    if (key) shellRef.current?.scrollTo({ top: 0 });
   };
+  const measure: Measure = tab === "takhrij" ? "k" : "h";
 
   return (
-    <div className={`page-shell ${styles.page}`}>
+    <div className={`page-shell ${styles.page}`} ref={shellRef}>
       <div className="page-body" data-hadith-check>
         <div className="kicker">{t("hadith.kicker")}</div>
-        <h1 className={styles.title}>{t("hadith.title")}</h1>
+        <h1 className={styles.title}>{t(tab === "check" ? "hadith.title" : "hadith.map.title")}</h1>
         <p className={styles.lede}>
-          {index ? t("hadith.lede", { count: n(index.count), books: n(index.collections.length) }) : t("hadith.ledeSoon")}
+          {tab === "check"
+            ? index
+              ? t("hadith.lede", { count: n(index.count), books: n(index.collections.length) })
+              : t("hadith.ledeSoon")
+            : tab === "takhrij"
+              ? t("hadith.map.takhrijLede")
+              : index
+                ? t("hadith.map.lede", { count: n(index.count), books: n(index.collections.length) })
+                : t("hadith.map.ledeSoon")}
         </p>
 
         <div className={styles.tabs} role="tablist">
-          {(["check", "ayah", "takhrij"] as const).map((k) => (
+          {(["ayah", "check", "takhrij"] as const).map((k) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} className={`${styles.tab} ${tab === k ? styles.tabOn : ""}`} onClick={() => go(k)}>
               {t(TAB_NAMES[k])}
             </button>
           ))}
         </div>
 
-        {tab === "check" ? <Check /> : <OnAyah at={asked} takhrij={tab === "takhrij"} go={(key) => go(tab, key)} />}
+        {tab === "check" ? (
+          <Check />
+        ) : asked ? (
+          <OnAyah at={asked} measure={measure} takhrij={tab === "takhrij"} go={(key) => go(tab, key)} back={(surah) => go(tab, null, surah)} />
+        ) : (
+          <LitMushaf key={tab} measure={measure} open={openSurah} onPick={(key) => go(tab, key)} />
+        )}
 
         <section className={styles.held} aria-labelledby="hadith-held">
           <div className="kicker">{t("hadith.held.kicker")}</div>
@@ -201,17 +236,24 @@ const GROUPS: { bit: number; title: MessageKey; why: MessageKey }[] = [
   { bit: TRACED, title: "hadith.group.traced", why: "hadith.group.tracedWhy" },
 ];
 
-function OnAyah({ at, takhrij, go }: { at: [number, number] | null; takhrij: boolean; go: (key: string) => void }) {
+function OnAyah({
+  at,
+  measure,
+  takhrij,
+  go,
+  back,
+}: {
+  at: [number, number];
+  measure: Measure;
+  takhrij: boolean;
+  go: (key: string) => void;
+  back: (surah: number) => void;
+}) {
   const { t, arrows } = useLocale();
   const names = useSurahNames();
+  const lit = useLit();
   const translationId = useSettings().settings.translationId;
-  const [s, a] = at ?? [1, 1];
-  const [draft, setDraft] = useState(`${s}:${a}`);
-  useEffect(() => {
-    // The box follows the ayah when it is changed by the arrows or the address.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDraft(`${s}:${a}`);
-  }, [s, a]);
+  const [s, a] = at;
   const [text, setText] = useState<{ key: string; ar: string } | null>(null);
   useEffect(() => {
     let alive = true;
@@ -223,35 +265,51 @@ function OnAyah({ at, takhrij, go }: { at: [number, number] | null; takhrij: boo
     };
   }, [s, a, translationId]);
 
-  const before = step([s, a], -1);
-  const after = step([s, a], 1);
+  // The arrows go from light to light: to the next ayah something is said
+  // of, across the end of a surah, passing over the ayat with nothing on them.
+  const counts = lit?.[measure];
+  const litStep = (by: 1 | -1): [number, number] | null => {
+    let at = step([s, a], by);
+    while (at && counts && !counts[at[0] - 1]?.[at[1] - 1]) at = step(at, by);
+    return at;
+  };
+  const before = litStep(-1);
+  const after = litStep(1);
+  const here = counts?.[s - 1]?.[a - 1] ?? 0;
 
   return (
     <>
-      <form
-        className={styles.ayahPick}
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (keyOf(draft)) go(draft.trim());
-        }}
-      >
-        <button type="button" className="btn btn-secondary" disabled={!before} onClick={() => before && go(`${before[0]}:${before[1]}`)} aria-label={t("hadith.ayah.before")}>
-          {arrows.prev}
+      <nav className={styles.ayahNav} aria-label={t("hadith.ayah.label")}>
+        <button type="button" className={styles.toMap} onClick={() => back(s)}>
+          {arrows.prev} {t("hadith.map.back")}
         </button>
-        <label className="sr-only" htmlFor="hadith-ayah">
-          {t("hadith.ayah.label")}
-        </label>
-        <input id="hadith-ayah" className={styles.ayahInput} value={draft} onChange={(e) => setDraft(e.target.value)} inputMode="numeric" placeholder="2:255" />
-        <button type="submit" className="btn btn-primary" disabled={!keyOf(draft)}>
-          {t("hadith.ayah.go")}
-        </button>
-        <button type="button" className="btn btn-secondary" disabled={!after} onClick={() => after && go(`${after[0]}:${after[1]}`)} aria-label={t("hadith.ayah.after")}>
-          {arrows.next}
-        </button>
-        <span className={styles.hint}>
-          {names.name(s)} · <Link href={`/ayah/?v=${s}:${a}`}>{t("hadith.ayah.study")}</Link>
-        </span>
-      </form>
+        <div className={styles.ayahHere}>
+          <span className={`${styles.ayahName} ${names.arabic ? "surah-ar" : ""}`}>{names.name(s)}</span>
+          <span className={styles.ayahKey}>
+            {s}:{a}
+          </span>
+        </div>
+        <div className={styles.ayahSteps}>
+          <button type="button" className="btn btn-secondary" disabled={!before} onClick={() => before && go(`${before[0]}:${before[1]}`)} aria-label={t("hadith.map.prevLit")} title={t("hadith.map.prevLit")}>
+            {arrows.prev}
+          </button>
+          <button type="button" className="btn btn-secondary" disabled={!after} onClick={() => after && go(`${after[0]}:${after[1]}`)} aria-label={t("hadith.map.nextLit")} title={t("hadith.map.nextLit")}>
+            {arrows.next}
+          </button>
+        </div>
+      </nav>
+      {/* The surah's other lights, the one open ringed: the next place to go is
+          in sight rather than a number to guess. */}
+      {counts && (
+        <div className={styles.ayahField}>
+          <AyahField surah={s} counts={counts[s - 1] ?? []} filed={measure === "h" ? lit?.f[s - 1] : undefined} measure={measure} current={a} onPick={go} />
+          <span className={styles.hint}>
+            {here ? t(measure === "h" ? "hadith.map.cellHadith" : "hadith.map.cellReports", { key: `${s}:${a}`, count: here }) : t("hadith.map.cellNone", { key: `${s}:${a}` })}
+            {" · "}
+            <Link href={`/ayah/?v=${s}:${a}`}>{t("hadith.ayah.study")}</Link>
+          </span>
+        </div>
+      )}
       {text?.key === `${s}:${a}` && (
         <p className={styles.ayahText} lang="ar" dir="rtl">
           {text.ar}
