@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { dismissReturn, usePlace, type Place } from "@/lib/store/place";
+import { bringIntoView, dismissReturn, usePlace, type Place } from "@/lib/store/place";
 import { usePlayerStatus } from "@/lib/audio/player";
 import { useLocale } from "@/lib/i18n";
 import { useSurahNames } from "@/lib/i18n/surah";
@@ -37,8 +37,7 @@ export function ReturnLamp() {
   const back = () => {
     // Already in that view: the view takes the reader there itself.
     if (here && here.view === anchor.view && anchor.view !== "page" && samePath(anchor.href, path)) {
-      const key = anchor.from;
-      document.querySelector(`[data-key="${CSS.escape(key)}"], [data-verse="${CSS.escape(key)}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+      bringIntoView(anchor.from, "start");
       return;
     }
     router.push(anchor.href);

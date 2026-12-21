@@ -7,6 +7,14 @@
       "runtimeArgs": ["run", "dev"],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "mishkat-pages",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "3001"],
+      "env": { "NEXT_PUBLIC_BASE_PATH": "/Mishkat" },
+      "port": 3001,
+      "url": "http://localhost:3001"
     }
   ]
 }
