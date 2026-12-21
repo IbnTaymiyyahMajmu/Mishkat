@@ -114,6 +114,20 @@ export function reportHere(place: Place | null) {
   }, ADOPT_MS);
 }
 
+/**
+ * To an ayah in the view already open. Drawn, it is scrolled to; not drawn
+ * yet — a long surah is drawn as it is read — the address's hash is moved, and
+ * the view's own handling of a deep link fetches and finds it. (The router's
+ * push to the same page with a new hash fires no `hashchange`, so it would do
+ * nothing at all.)
+ */
+export function bringIntoView(key: string, block: ScrollLogicalPosition = "center") {
+  const el = document.querySelector(`[data-key="${CSS.escape(key)}"], [data-verse="${CSS.escape(key)}"]`);
+  if (el) el.scrollIntoView({ block, behavior: "smooth" });
+  else if (window.location.hash === `#${key}`) window.dispatchEvent(new HashChangeEvent("hashchange"));
+  else window.location.hash = key;
+}
+
 /** "Not now": the place they are in becomes the place, and nothing is offered. */
 export function dismissReturn() {
   stopAdopting();

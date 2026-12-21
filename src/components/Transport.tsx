@@ -10,6 +10,7 @@ import { formatClock } from "@/lib/text";
 import { useLocale, type MessageKey } from "@/lib/i18n";
 import { useSurahNames } from "@/lib/i18n/surah";
 import { useClosedByBack } from "@/lib/back";
+import { bringIntoView } from "@/lib/store/place";
 import styles from "./Transport.module.css";
 
 /** Slow enough to follow an unfamiliar word, fast enough to review a page. */
@@ -27,6 +28,12 @@ const EACH = [1, 2, 3, 5, 10];
 const TIMES = [1, 2, 3, 5, 10, 0];
 
 const times = (n: number) => (n === 0 ? "∞" : `${n}×`);
+
+// The browser's path carries the site's base path (/Mishkat on Pages); the
+// router's paths do not, and the router adds it again on push.
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const routeOf = (pathname: string) =>
+  BASE && (pathname === BASE || pathname.startsWith(`${BASE}/`)) ? pathname.slice(BASE.length) || "/" : pathname;
 
 export function Transport() {
   const { open, playing, currentKey, error, loop, loopAt, echoing } = usePlayerStatus();
@@ -82,13 +89,21 @@ export function Transport() {
   const path = usePathname() || "/";
   const router = useRouter();
   const [origin, setOrigin] = useState<string | null>(null);
+  const here = () => (typeof window === "undefined" ? path : routeOf(window.location.pathname) + window.location.search);
   if (wasOpen !== open) {
     setWasOpen(open);
     if (!open) setTuning(false);
-    else setOrigin(typeof window === "undefined" ? path : window.location.pathname + window.location.search);
+    else setOrigin(here());
   }
 
   const surahNumber = currentKey ? Number(currentKey.split(":")[0]) : 0;
+  // Another surah begun from a reading view of it, while the transport was
+  // already up, is begun from there.
+  const [heardSurah, setHeardSurah] = useState(0);
+  if (open && surahNumber !== heardSurah) {
+    setHeardSurah(surahNumber);
+    if (heardSurah && (path.startsWith(`/read/${surahNumber}/`) || path === `/read/${surahNumber}` || path.startsWith("/mushaf"))) setOrigin(here());
+  }
   const ayahNumber = currentKey ? Number(currentKey.split(":")[1]) : 0;
   const surah = byId(surahNumber);
   const ayahCount = Math.max(surah?.verses_count ?? 0, passage?.to ?? 0, loop?.to ?? 0, ayahNumber);
@@ -113,8 +128,7 @@ export function Transport() {
   const heardPath = heard.split(/[?#]/)[0].replace(/\/$/, "");
   const there = heardPath === path.replace(/\/$/, "");
   const toRecitation = () => {
-    const shown = document.querySelector(`[data-key="${CSS.escape(currentKey)}"], [data-verse="${CSS.escape(currentKey)}"]`);
-    if (there && shown && !heard.startsWith("/mushaf")) shown.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (there && !heard.startsWith("/mushaf")) bringIntoView(currentKey);
     else router.push(heard);
   };
   const progress = duration > 0 ? (elapsed / duration) * 100 : 0;

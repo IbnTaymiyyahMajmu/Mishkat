@@ -8,7 +8,7 @@ import { ayatOfLeaf, leafAt, leafKey, nextAt, prevAt, segmentsOf, type Leaf, typ
 import { ayahIndex } from "@/lib/store/reading";
 import { useHere } from "@/lib/store/place";
 import { useLit } from "@/components/sunnah/LitMushaf";
-import { printOf, usePrintLayout, type PrintId } from "@/lib/quran/prints";
+import { loadLayout, printOf, usePrintLayout, type PrintId } from "@/lib/quran/prints";
 import type { Family } from "@/lib/quran/tajweed";
 import { TajweedLegend } from "@/components/tajweed/TajweedLegend";
 import { paletteFor, useTajweedPalette } from "./useTajweedPalette";
@@ -160,6 +160,18 @@ export function PageView() {
 
   // ── the pages, and the leaf they make ─────────────────────────────────────
   const [attempt, setAttempt] = useState(0);
+  // The print's paging is asked of the page service too (prints.ts); without
+  // it no page can be asked for, so its failing is the page's failing.
+  const [unpaged, setUnpaged] = useState<{ print: PrintId; attempt: number } | null>(null);
+  useEffect(() => {
+    if (!inBrowser || layout) return;
+    let alive = true;
+    loadLayout(printId).catch(() => alive && setUnpaged({ print: printId, attempt }));
+    return () => {
+      alive = false;
+    };
+  }, [inBrowser, layout, printId, attempt]);
+  const layoutFailed = !layout && unpaged?.print === printId && unpaged.attempt === attempt;
   // A leaf may take a surah's lines from the page either side, so in leaves
   // those are asked for with the page.
   const wanted = !ready ? [] : whole ? [page - 1, page, page + 1].filter((p) => p >= 1 && p <= PAGES) : [page];
@@ -234,7 +246,9 @@ export function PageView() {
   // Where the leaf stands in the muṣḥaf: the address shows its own start.
   useEffect(() => {
     if (!whole || !first || !leaf) return;
-    if (first.page === page && first.surah === surahAt) return;
+    // Against the address itself, not the page worked out from it: a page past
+    // the end of this print, or none given, is put right there too.
+    if (Number(params.get("p")) === first.page && Number(params.get("s")) === first.surah) return;
     router.replace(`/mushaf/?p=${first.page}&s=${first.surah}${ayah ? `&v=${ayah}` : ""}`, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [whole, first?.page, first?.surah]);
@@ -406,7 +420,7 @@ export function PageView() {
           data-alone={whole && !framed(firstPage) && shown ? "" : undefined}
           style={{ ...(fitted ? { fontSize: `${fitted.size}px` } : {}), "--lines": print.lines } as React.CSSProperties}
         >
-          {failed !== null && wanted.includes(failed) && !shown ? (
+          {layoutFailed || (failed !== null && wanted.includes(failed) && !shown) ? (
             <div className={styles.state}>
               <p>{t("mushaf.unreached")}</p>
               <button type="button" className="btn btn-primary" onClick={() => setAttempt((x) => x + 1)}>
