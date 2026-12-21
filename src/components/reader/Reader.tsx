@@ -36,6 +36,7 @@ import { useIndoPakFace, useSurahIndoPak } from "@/lib/quran/hand";
 import { isIndoPakHand } from "@/lib/quran/resources";
 import { fetchSurahXrefCounts } from "@/lib/quran/xref";
 import { useReadingTracker } from "@/lib/useReadingTracker";
+import { useHereByScroll } from "@/lib/store/place";
 import { useTranslationShelf } from "@/components/translations/useTranslationShelf";
 import type { Verse as VerseModel } from "@/lib/quran/types";
 import styles from "./Reader.module.css";
@@ -264,6 +265,8 @@ export function Reader({ surah, teaser }: { surah: number; teaser: IntroTeaser |
     [verses],
   );
   useReadingTracker(scrollerRef, "[data-verse]", "data-verse", (key) => wordCounts.get(key) ?? 10, shown.length);
+  // Where the reader is, for the way back to it if they are carried off (lib/store/place.ts).
+  useHereByScroll(scrollerRef, "data-verse", "study", (key) => `/read/${surah}/#${key}`, shown.length > 0);
 
   // ── scrolling to an ayah ──────────────────────────────────────────────────
   //

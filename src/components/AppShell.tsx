@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { SiteHeader } from "./SiteHeader";
 import { SearchOverlay } from "./search/SearchOverlay";
 import { Transport } from "./Transport";
+import { ReturnLamp } from "./ReturnLamp";
 import { PlanKeeper } from "./plan/PlanKeeper";
 import { NicheKeeper } from "./niche/NicheKeeper";
 import { useT } from "@/lib/i18n";
@@ -59,6 +60,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       {!watching && <Transport />}
+      {/* The way back to where the reader was, if they were carried off it. */}
+      {!watching && <ReturnLamp />}
       <SearchOverlay />
       {/* A hadith selected wherever a page marks its text as holding them. */}
       <HadithCheck />

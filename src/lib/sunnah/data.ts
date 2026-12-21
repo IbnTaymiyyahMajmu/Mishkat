@@ -116,6 +116,20 @@ export type AyahEntry = [id: number, how: number];
 
 export const fetchAyahHadith = (surah: number) => load<{ surah: number; ayat: AyahEntry[][] }>(`ayah/${surah}.json`);
 
+/**
+ * How much is said of every ayah, in one file (scripts/build-sunnah-lit.mjs):
+ * for each surah, for each ayah, `h` the hadith of the copy on it, `f` those
+ * of them the collectors filed under it or that quote it, and `k` the reports
+ * the tafsirs bring on it. What lights the map on /hadith/.
+ */
+export interface Lit {
+  built: string;
+  h: number[][];
+  f: number[][];
+  k: number[][];
+}
+export const fetchLit = () => load<Lit & { v: number }>("lit.json");
+
 /** The first of a hadith's numbers, with its letter: "8 a" → "8a". */
 export const firstNumber = (h: Pick<Hadith, "number">) => h.number.split(/[,،]/)[0].replace(/\s+/g, "");
 export const sunnahUrl = (h: Pick<Hadith, "collection" | "number">) => `https://sunnah.com/${h.collection}:${firstNumber(h)}`;

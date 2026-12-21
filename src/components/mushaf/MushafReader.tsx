@@ -24,6 +24,7 @@ import { TajweedLegend, spotlight } from "@/components/tajweed/TajweedLegend";
 import tjStyles from "@/components/tajweed/Tajweed.module.css";
 import { CopyReference } from "@/components/reader/CopyReference";
 import { useClosedByBack } from "@/lib/back";
+import { useHereByScroll } from "@/lib/store/place";
 import styles from "./MushafReader.module.css";
 
 const SIZES = [30, 36, 42, 48, 56, 64];
@@ -157,6 +158,27 @@ export function MushafReader({ surah }: { surah: number }) {
     [verses],
   );
   useReadingTracker(bodyRef, "[data-key]", "data-key", (key) => wordCounts.get(key) ?? 10, verses.length);
+  // Where the reader is, for the way back to it (lib/store/place.ts).
+  useHereByScroll(bodyRef, "data-key", "mushaf", (key) => `/read/${surah}/mushaf/#${key}`, verses.length > 0);
+
+  // An ayah named in the address (#2:255) — from the way back to a place, or
+  // to the ayah being recited — is brought into view once the text is here.
+  useEffect(() => {
+    if (!verses.length) return;
+    const fromAddress = () => {
+      let hash = window.location.hash.slice(1);
+      try {
+        hash = decodeURIComponent(hash);
+      } catch {
+        return;
+      }
+      if (!hash.startsWith(`${surah}:`)) return;
+      bodyRef.current?.querySelector(`[data-key="${CSS.escape(hash)}"]`)?.scrollIntoView({ block: "center" });
+    };
+    fromAddress();
+    window.addEventListener("hashchange", fromAddress);
+    return () => window.removeEventListener("hashchange", fromAddress);
+  }, [verses.length, surah]);
 
   // The rules of tajweed in colour, when the reader reads that way.
   const tajweed = useSurahTajweed(surah, settings.tajweed);
@@ -267,7 +289,7 @@ export function MushafReader({ surah }: { surah: number }) {
             {[names.arabic ? t("common.surahN", { n: surah }) : chapterName, t("common.ayat", { count: chapter?.verses_count ?? verses.length })].join(" · ")}
           </div>
           {/* The same surah as the page it is printed on: the muṣḥaf by its pages. */}
-          <Link href={`/mushaf/?p=${surahPage(surah)}`} className={styles.headPage}>
+          <Link href={`/mushaf/?v=${surah}:1`} className={styles.headPage}>
             {t("pages.fromSurah", { n: surahPage(surah) })} {arrows.next}
           </Link>
         </header>

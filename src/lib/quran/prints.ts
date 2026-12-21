@@ -92,7 +92,18 @@ export const MADINAH_LAYOUT: PageLayout = { pages: 604, starts: structure.page }
 /** Quran.com's own page service: the lines of every print it sets. */
 export const QDC = "https://api.qurancdn.com/api/qdc/";
 
-const layouts = new Map<PrintId, PageLayout>([["madinah", MADINAH_LAYOUT]]);
+/*
+ * Every print's pages are asked of the page service, the Madinah print's too.
+ * The held table (`structure.json`) is the 1405 printing's paging, and the
+ * Madinah print drawn here is the 1421 printing, whose page fonts and lines
+ * are its own: the two break twenty-five pages differently (121–123, 145,
+ * 532–534, and most of the last juzʾ). Paged by the held table, page 599 was
+ * asked for as 98:8–100:9 and drawn in the font of the page that begins at
+ * 98:6 — lines from the next page in this page's glyphs. The held table stays
+ * the default for questions about pages elsewhere on the site, where a page
+ * either way is near enough.
+ */
+const layouts = new Map<PrintId, PageLayout>();
 const asking = new Map<PrintId, Promise<PageLayout>>();
 const listeners = new Set<() => void>();
 
@@ -128,7 +139,7 @@ export function usePrintLayout(id: PrintId): PageLayout | null {
   const layout = useSyncExternalStore(
     subscribe,
     () => layouts.get(id) ?? null,
-    () => (id === "madinah" ? MADINAH_LAYOUT : null),
+    () => null,
   );
   if (!layout) void loadLayout(id).catch(() => {});
   return layout;

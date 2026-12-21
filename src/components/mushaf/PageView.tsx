@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ayatOn, colourPagesDrawn, loadPage, loadPageFont, pageOf, pageStart, placeOf, type MushafPage } from "@/lib/quran/pages";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { colourPagesDrawn, loadPage, loadPageFont, pageOf, placeOf, type MushafPage, type PageLine } from "@/lib/quran/pages";
+import { ayatOfLeaf, leafAt, leafKey, nextAt, prevAt, segmentsOf, type Leaf, type LeafAt } from "@/lib/quran/leaves";
+import { ayahIndex } from "@/lib/store/reading";
+import { useHere } from "@/lib/store/place";
+import { useLit } from "@/components/sunnah/LitMushaf";
 import { printOf, usePrintLayout, type PrintId } from "@/lib/quran/prints";
 import type { Family } from "@/lib/quran/tajweed";
 import { TajweedLegend } from "@/components/tajweed/TajweedLegend";
-import { PALETTE, useTajweedPalette } from "./useTajweedPalette";
+import { paletteFor, useTajweedPalette } from "./useTajweedPalette";
 import { SURAH_NAMES } from "@/lib/quran/surahNames";
 import { noteRead } from "@/lib/store/reading";
 import { useSettings } from "@/lib/store/settings";
@@ -35,6 +39,11 @@ import styles from "./PageView.module.css";
  * index — by surah, by juzʾ and the quarters of its two ḥizbs, or by the
  * number of the page.
  *
+ * Unless the reader asks for the pages as printed (Settings, `pagesBy`), what
+ * is turned is a *leaf*: the printed lines regathered so that every surah
+ * begins on a leaf of its own and a short one is never broken over two
+ * (`lib/quran/leaves.ts`). `?p=599&s=100` is the leaf al-ʿĀdiyāt opens on.
+ *
  * Of the reader's settings it takes the light, and tajweed: with tajweed on,
  * the page is the Complex's tajweed muṣḥaf — the same page, its letters in
  * the colours of their rules, given this site's colours so there is one key
@@ -57,6 +66,46 @@ const BASMALA_DRAWN = [0xfc41, 0xfc42, 0xfc43, 0xfc44].map((code) => String.from
 function wholeIn(raw: string | null, lo: number, hi: number): number {
   const n = Number(raw);
   return raw !== null && Number.isInteger(n) && n >= lo && n <= hi ? n : 0;
+}
+
+/** The pages asked for, by print and number, for as long as the visit lasts. */
+const pageCache = new Map<string, MushafPage>();
+
+/**
+ * The printed pages the view needs, each asked for once. Gives what has come,
+ * the page that could not be had, and a count that moves as pages arrive.
+ */
+function usePages(printId: PrintId, wanted: number[], attempt: number) {
+  const [arrived, setArrived] = useState(0);
+  const [failed, setFailed] = useState<number | null>(null);
+  const wantedKey = wanted.join(",");
+  useEffect(() => {
+    let alive = true;
+    for (const p of wantedKey ? wantedKey.split(",").map(Number) : []) {
+      const k = `${printId}:${p}`;
+      if (pageCache.has(k)) continue;
+      loadPage(p, printId).then(
+        (data) => {
+          pageCache.set(k, data);
+          if (!alive) return;
+          setArrived((x) => x + 1);
+          setFailed((f) => (f === p ? null : f));
+        },
+        () => alive && setFailed(p),
+      );
+    }
+    return () => {
+      alive = false;
+    };
+  }, [printId, wantedKey, attempt]);
+  return { get: (p: number) => pageCache.get(`${printId}:${p}`), failed, arrived };
+}
+
+interface HeldPart {
+  page: number;
+  lines: PageLine[];
+  /** The page's own font, or null to set it from its words as text. */
+  family: string | null;
 }
 
 export function PageView() {
@@ -84,60 +133,89 @@ export function PageView() {
   // ── which page ────────────────────────────────────────────────────────────
   const askedAyah = params.get("v") ?? "";
   const ayah = isValidVerseKey(askedAyah) ? askedAyah : "";
+  const lastKey = lastRead ? (lastRead.verseKey ?? `${lastRead.surah}:1`) : "";
   const page =
     wholeIn(params.get("p"), 1, PAGES) ||
     (ayah && layout ? pageOf(ayah, layout) : 0) ||
-    (ready && lastRead ? pageOf(lastRead.verseKey ?? `${lastRead.surah}:1`, layout) : 1);
+    (ready && lastKey ? pageOf(lastKey, layout) : 1);
+  // Which surah's lines on that page the leaf is to hold.
+  const surahAt =
+    wholeIn(params.get("s"), 1, 114) ||
+    (ayah ? Number(ayah.split(":")[0]) : 0) ||
+    (!params.get("p") && ready && lastKey ? Number(lastKey.split(":")[0]) : 0);
+  const whole = settings.pagesBy !== "print";
 
   /** Which way the last turn went, so the page can come in from that side. */
   const [turned, setTurned] = useState<"next" | "prev" | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [indexOpen, setIndexOpen] = useState(false);
 
-  const go = (to: number, way: "next" | "prev" | null = null) => {
-    const target = Math.min(PAGES, Math.max(1, to));
+  const go = (to: number | LeafAt, way: "next" | "prev" | null = null) => {
+    const at = typeof to === "number" ? { page: to, surah: 0 } : to;
+    const target = Math.min(PAGES, Math.max(1, at.page));
     setTurned(way);
     setPicked(null);
-    router.replace(`/mushaf/?p=${target}`, { scroll: false });
-  };
-  const turn = (way: "next" | "prev") => {
-    const to = page + (way === "next" ? 1 : -1);
-    if (to >= 1 && to <= PAGES) go(to, way);
+    router.replace(`/mushaf/?p=${target}${whole && at.surah ? `&s=${at.surah}` : ""}`, { scroll: false });
   };
 
-  // ── the page and its font ─────────────────────────────────────────────────
-  const [held, setHeld] = useState<{ print: PrintId; data: MushafPage; family: string | null; tajweed: boolean; opening: string | null } | null>(null);
-  const [failed, setFailed] = useState<number | null>(null);
+  // ── the pages, and the leaf they make ─────────────────────────────────────
   const [attempt, setAttempt] = useState(0);
+  // A leaf may take a surah's lines from the page either side, so in leaves
+  // those are asked for with the page.
+  const wanted = !ready ? [] : whole ? [page - 1, page, page + 1].filter((p) => p >= 1 && p <= PAGES) : [page];
+  const pages = usePages(printId, wanted, attempt);
+  const failed = pages.failed;
+  /** The first two pages of the Madinah prints are framed, and stand as they are. */
+  const keepWhole = (p: number) => !whole || framed(p);
+  const segs = (p: number) => {
+    const data = pages.get(p);
+    return data ? segmentsOf(data, keepWhole(p)) : null;
+  };
 
+  const leaf: Leaf | null = useMemo(() => {
+    if (!ready) return null;
+    if (keepWhole(page)) {
+      const data = pageCache.get(`${printId}:${page}`);
+      return data ? { parts: segmentsOf(data, true) } : null;
+    }
+    return leafAt({ page, surah: surahAt }, (p) => {
+      const data = pageCache.get(`${printId}:${p}`);
+      return data ? segmentsOf(data, keepWhole(p)) : null;
+    }, PAGES, print.lines);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, page, surahAt, printId, whole, PAGES, print.lines, pages.arrived]);
+  const first = leaf?.parts[0];
+  const key = first ? `${printId}|${whole ? leafKey(first) : first.page}` : "";
+
+  // The fonts of every page the leaf draws from, waited for together, so the
+  // lines are never drawn once in a face that is not theirs and then again in
+  // the one that is. Without one, its lines are set from their words as text.
+  const [held, setHeld] = useState<{ key: string; parts: HeldPart[]; tajweed: boolean; opening: string | null } | null>(null);
   useEffect(() => {
-    if (!ready) return;
+    if (!leaf || !leaf.parts.length) return;
     let alive = true;
-    // The font is waited for with the page, so the lines are never drawn once
-    // in a face that is not theirs and then again in the one that is. Without
-    // it the page is still set, from its words as text.
-    const font = loadPageFont(page, tajweed, printId).catch(() => null);
-    loadPage(page, printId)
-      .then(async (data) => {
-        // A page with a basmala on it wants the first page's font as well:
-        // the Madinah print's basmala is drawn by the hand of its first page.
-        const drawn = print.drawing === "v2" && data.lines.some((l) => l.kind === "basmala") ? loadPageFont(1).catch(() => null) : null;
-        const [family, opening] = await Promise.all([font, drawn]);
-        return { print: printId, data, family, tajweed: tajweed && !!family, opening: family ? opening : null };
-      })
-      .then(
-        (next) => {
-          if (!alive) return;
-          setHeld(next);
-          setFailed(null);
-        },
-        () => alive && setFailed(page),
-      );
-    // The pages either side are made ready while this one is read.
+    const parts = leaf.parts;
+    // A leaf with a basmala on it wants the first page's font as well: the
+    // Madinah print's basmala is drawn by the hand of its first page.
+    const basmala = print.drawing === "v2" && parts.some((part) => part.lines.some((l) => l.kind === "basmala"));
+    Promise.all([
+      Promise.all(parts.map((part) => loadPageFont(part.page, tajweed, printId).catch(() => null))),
+      basmala ? loadPageFont(1).catch(() => null) : null,
+    ]).then(([families, opening]) => {
+      if (!alive) return;
+      setHeld({
+        key,
+        parts: parts.map((part, i) => ({ page: part.page, lines: part.lines, family: families[i] })),
+        tajweed: tajweed && families.every(Boolean),
+        opening: families.some(Boolean) ? opening : null,
+      });
+    });
+    // What lies either side is made ready while this is read.
     const ahead = setTimeout(() => {
-      for (const near of [page + 1, page - 1]) {
+      const last = parts[parts.length - 1].page;
+      for (const near of [last + 1, last + 2, parts[0].page - 1]) {
         if (near < 1 || near > PAGES) continue;
-        void loadPage(near, printId).catch(() => {});
+        void loadPage(near, printId).then((data) => pageCache.set(`${printId}:${near}`, data), () => {});
         void loadPageFont(near, tajweed, printId).catch(() => {});
       }
     }, 600);
@@ -145,9 +223,21 @@ export function PageView() {
       alive = false;
       clearTimeout(ahead);
     };
-  }, [ready, page, attempt, tajweed, printId, print.drawing, PAGES]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, tajweed, printId, print.drawing, PAGES]);
 
-  const shown = held?.data.page === page && held.print === printId ? held : null;
+  const shown = held?.key === key && leaf ? held : null;
+  const leafPages = shown ? [...new Set(shown.parts.map((part) => part.page))] : [page];
+  const firstPage = leafPages[0];
+  const lastPage = leafPages[leafPages.length - 1];
+
+  // Where the leaf stands in the muṣḥaf: the address shows its own start.
+  useEffect(() => {
+    if (!whole || !first || !leaf) return;
+    if (first.page === page && first.surah === surahAt) return;
+    router.replace(`/mushaf/?p=${first.page}&s=${first.surah}${ayah ? `&v=${ayah}` : ""}`, { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [whole, first?.page, first?.surah]);
 
   // ── the size of the type ──────────────────────────────────────────────────
   // Every line is first set at a known size and left as long as it wants to
@@ -155,7 +245,7 @@ export function PageView() {
   // fill its width. Nothing is assumed about the font, so the same sum sets
   // the page from plain text when the font could not be had.
   const sheetRef = useRef<HTMLDivElement | null>(null);
-  const [fit, setFit] = useState<{ page: number; size: number; short: boolean[] } | null>(null);
+  const [fit, setFit] = useState<{ key: string; size: number; short: boolean[] } | null>(null);
   const [width, setWidth] = useState(0);
 
   useLayoutEffect(() => {
@@ -183,44 +273,80 @@ export function PageView() {
     });
     const longest = Math.max(...lengths, 1);
     // The first two pages stand in a frame, which takes an em of the width.
-    const frame = print.drawing !== "indopak" && shown.data.page <= 2 ? 1 : 0;
+    const frame = framed(shown.parts[0].page) ? 1 : 0;
     // Not past what fifteen lines of it would need of the screen's height.
     const size = Math.min(width / (longest / PROBE + frame), 46);
     // Text set in the IndoPak hand has no glyphs drawn to the line's width, so
     // a line falls short of the longest by more and is still a full line.
     const full = print.drawing === "indopak" ? 0.62 : 0.9;
-    setFit({ page: shown.data.page, size, short: lengths.map((l) => l < longest * full) });
+    setFit({ key: shown.key, size, short: lengths.map((l) => l < longest * full) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown, width, print.drawing]);
 
-  const fitted = fit && shown && fit.page === shown.data.page ? fit : null;
-  useTajweedPalette(shown?.tajweed ? shown.family : null, focus, sheetRef);
+  const fitted = fit && shown && fit.key === shown.key ? fit : null;
+  useTajweedPalette(shown?.tajweed ? shown.parts.map((part) => part.family).filter((f): f is string => !!f) : null, focus, sheetRef);
 
   // ── keeping the place, and what was read ──────────────────────────────────
+  const leafAyat = useMemo(() => (shown && leaf ? ayatOfLeaf(leaf) : []), [shown, leaf]);
+  const words = useMemo(
+    () => (shown ? shown.parts.reduce((sum, part) => sum + part.lines.reduce((w, l) => w + (l.kind === "words" ? l.words.filter((x) => !x.end).length : 0), 0), 0) : 0),
+    [shown],
+  );
+  const here = leafAyat[0] ?? "";
+  // The place "continue reading" returns to moves once the reader has stopped
+  // on a leaf, not as it flicks past: a brush of the thumb that turns two
+  // pages must not take the reader's place with it.
   useEffect(() => {
-    if (!shown) return;
-    if (!layout) return;
-    const key = pageStart(page, layout);
-    setLastRead({ surah: Number(key.split(":")[0]), verseKey: key });
-  }, [shown, page, setLastRead, layout]);
+    if (!here) return;
+    const settle = setTimeout(() => setLastRead({ surah: Number(here.split(":")[0]), verseKey: here }), 4000);
+    return () => clearTimeout(settle);
+  }, [here, setLastRead]);
 
   useEffect(() => {
-    if (!shown) return;
-    // A page is read when it has been open about as long as it takes to read:
+    if (!shown || !leafAyat.length) return;
+    // A leaf is read when it has been open about as long as it takes to read:
     // a third of a second a word, and not less than ten seconds.
-    const needed = Math.min(120, Math.max(10, shown.data.words * 0.33));
+    const needed = Math.min(120, Math.max(10, words * 0.33));
     let spent = 0;
     const id = setInterval(() => {
       if (document.visibilityState !== "visible") return;
       spent += 1;
       if (spent >= needed) {
         clearInterval(id);
-        if (layout) noteRead(ayatOn(page, layout));
+        noteRead(leafAyat.map(ayahIndex));
       }
     }, 1000);
     return () => clearInterval(id);
-  }, [shown, page, layout]);
+  }, [shown, leafAyat, words]);
+
+  // Where the reader is, for the way back to it (lib/store/place.ts).
+  useHere(
+    here && first
+      ? {
+          view: "page",
+          href: `/mushaf/?p=${first.page}${whole ? `&s=${first.surah}` : ""}`,
+          from: here,
+          to: leafAyat[leafAyat.length - 1],
+          page: first.page,
+        }
+      : null,
+  );
 
   // ── turning ───────────────────────────────────────────────────────────────
+  const turn = (way: "next" | "prev") => {
+    if (!leaf) return;
+    if (!whole || keepWhole(page)) {
+      // As printed, or the framed opening pages: a page at a time.
+      const from = way === "next" ? lastPage : firstPage;
+      const to = from + (way === "next" ? 1 : -1);
+      if (to >= 1 && to <= PAGES) go(to, way);
+      return;
+    }
+    const to = way === "next" ? nextAt(leaf, segs, PAGES) : prevAt(leaf, segs);
+    if (to) go(to, way);
+  };
+  const atEnd = !leaf || (whole && !keepWhole(page) ? !nextAt(leaf, segs, PAGES) : lastPage >= PAGES);
+  const atStart = !leaf || (whole && !keepWhole(page) ? !prevAt(leaf, segs) : firstPage <= 1);
   const swipe = useSwipe(turn, !indexOpen);
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const target = e.target as HTMLElement | null;
@@ -234,28 +360,34 @@ export function PageView() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const place = placeOf(page, layout ?? undefined);
-  const lit = picked ?? (ayah && layout && pageOf(ayah, layout) === page ? ayah : null);
+  const place = placeOf(firstPage, layout ?? undefined);
+  const lit = picked ?? (ayah && leafAyat.includes(ayah) ? ayah : null);
   const indopak = print.drawing === "indopak";
-  const surahLine = place.surahs.map((s) => names.name(s)).join(" · ");
+  // A leaf is one surah's; a printed page names every surah on it.
+  const surahLine = (whole && first && !keepWhole(firstPage) ? [first.surah] : placeOf(page, layout ?? undefined).surahs).map((s) => names.name(s)).join(" · ");
   const pickedSurah = picked ? Number(picked.split(":")[0]) : 0;
+  const hadith = useLit();
+  const pickedHadith = picked && hadith ? (hadith.h[pickedSurah - 1]?.[Number(picked.split(":")[1]) - 1] ?? 0) : 0;
+  let row = 0;
 
   return (
     <div className={`page-shell ${styles.shell}`}>
       <div className={styles.bar}>
-        <button type="button" className={styles.turn} onClick={() => turn("next")} disabled={page >= PAGES} aria-label={t("pages.next")} title={t("pages.next")}>
+        <button type="button" className={styles.turn} onClick={() => turn("next")} disabled={atEnd} aria-label={t("pages.next")} title={t("pages.next")}>
           <Chevron left />
         </button>
         <button type="button" className={styles.where} onClick={() => setIndexOpen(true)} aria-haspopup="dialog" aria-expanded={indexOpen}>
           <span className={`${styles.whereSurah} ${names.arabic ? "surah-ar" : ""}`}>{surahLine}</span>
           <span className={styles.wherePlace}>
-            {t("pages.place", { page: n(page), juz: n(place.juz), hizb: n(place.hizb) })}
+            {lastPage > firstPage
+              ? t("pages.placeTwo", { from: n(firstPage), to: n(lastPage), juz: n(place.juz), hizb: n(place.hizb) })
+              : t("pages.place", { page: n(firstPage), juz: n(place.juz), hizb: n(place.hizb) })}
             <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M1 1l4 4 4-4" />
             </svg>
           </span>
         </button>
-        <button type="button" className={styles.turn} onClick={() => turn("prev")} disabled={page <= 1} aria-label={t("pages.prev")} title={t("pages.prev")}>
+        <button type="button" className={styles.turn} onClick={() => turn("prev")} disabled={atStart} aria-label={t("pages.prev")} title={t("pages.prev")}>
           <Chevron />
         </button>
         {/* What the colours mean, while the page is in colour. */}
@@ -270,10 +402,11 @@ export function PageView() {
         <div
           ref={sheetRef}
           className={styles.sheet}
-          data-frame={framed(page) || undefined}
-          style={fitted ? { fontSize: `${fitted.size}px` } : undefined}
+          data-frame={framed(firstPage) || undefined}
+          data-alone={whole && !framed(firstPage) && shown ? "" : undefined}
+          style={{ ...(fitted ? { fontSize: `${fitted.size}px` } : {}), "--lines": print.lines } as React.CSSProperties}
         >
-          {failed === page && !shown ? (
+          {failed !== null && wanted.includes(failed) && !shown ? (
             <div className={styles.state}>
               <p>{t("mushaf.unreached")}</p>
               <button type="button" className="btn btn-primary" onClick={() => setAttempt((x) => x + 1)}>
@@ -287,60 +420,63 @@ export function PageView() {
               ))}
             </div>
           ) : (
-            <div
-              key={page}
-              className={styles.leaf}
-              data-turned={turned ?? undefined}
-              data-ready={fitted ? "" : undefined}
-              style={shown.family ? { fontFamily: `"${shown.family}"`, fontPalette: shown.tajweed ? PALETTE : undefined } : undefined}
-              data-plain={shown.family && !indopak ? undefined : ""}
-              data-hand={indopak ? "indopak" : undefined}
-              lang="ar"
-              dir="rtl"
-            >
-              {shown.data.lines.map((line, i) =>
-                line.kind === "words" ? (
-                  <p key={i} className={styles.line} data-line="" data-short={fitted?.short[i] || undefined}>
-                    {line.words.map((word, j) => (
-                      <span
-                        key={j}
-                        className={styles.word}
-                        data-on={lit === word.key || undefined}
-                        data-end={word.end || undefined}
-                        onClick={() => setPicked((held) => (held === word.key ? null : word.key))}
-                      >
-                        {shown.family && word.glyph ? word.glyph : word.end ? arabicNumber(word.key.split(":")[1]) : word.text}
-                      </span>
-                    ))}
-                  </p>
-                ) : line.kind === "name" ? (
-                  <p key={i} className={styles.name}>
-                    <span>سورة {SURAH_NAMES[line.surah - 1].arabic}</span>
-                  </p>
-                ) : line.kind === "basmala" ? (
-                  shown.opening ? (
-                    <p key={i} className={styles.basmalaDrawn} style={{ fontFamily: `"${shown.opening}"` }} aria-label={BASMALA}>
-                      {BASMALA_DRAWN.map((glyph) => (
-                        <span key={glyph} aria-hidden="true">
-                          {glyph}
-                        </span>
-                      ))}
-                    </p>
-                  ) : (
-                    <p key={i} className={styles.basmala} aria-label={BASMALA}>
-                      {indopak ? BASMALA_INDOPAK : BASMALA}
-                    </p>
-                  )
-                ) : (
-                  <p key={i} className={styles.empty} aria-hidden="true" />
-                ),
-              )}
+            <div key={shown.key} className={styles.leaf} data-turned={turned ?? undefined} data-ready={fitted ? "" : undefined} lang="ar" dir="rtl">
+              {shown.parts.map((part, pi) => (
+                <div
+                  key={`${part.page}:${pi}`}
+                  className={styles.part}
+                  style={part.family ? { fontFamily: `"${part.family}"`, fontPalette: shown.tajweed ? paletteFor(part.family) : undefined } : undefined}
+                  data-plain={part.family && !indopak ? undefined : ""}
+                  data-hand={indopak ? "indopak" : undefined}
+                  // Where a leaf goes over from one printed page to the next,
+                  // the seam carries the number of the page it goes on to.
+                  data-seam={pi > 0 && part.page !== shown.parts[pi - 1].page ? arabicNumber(part.page) : undefined}
+                >
+                  {part.lines.map((line, i) =>
+                    line.kind === "words" ? (
+                      <p key={i} className={styles.line} data-line="" data-short={fitted?.short[row++] || undefined}>
+                        {line.words.map((word, j) => (
+                          <span
+                            key={j}
+                            className={styles.word}
+                            data-on={lit === word.key || undefined}
+                            data-end={word.end || undefined}
+                            onClick={() => setPicked((held) => (held === word.key ? null : word.key))}
+                          >
+                            {part.family && word.glyph ? word.glyph : word.end ? arabicNumber(word.key.split(":")[1]) : word.text}
+                          </span>
+                        ))}
+                      </p>
+                    ) : line.kind === "name" ? (
+                      <p key={i} className={styles.name}>
+                        <span>سورة {SURAH_NAMES[line.surah - 1].arabic}</span>
+                      </p>
+                    ) : line.kind === "basmala" ? (
+                      shown.opening ? (
+                        <p key={i} className={styles.basmalaDrawn} style={{ fontFamily: `"${shown.opening}"` }} aria-label={BASMALA}>
+                          {BASMALA_DRAWN.map((glyph) => (
+                            <span key={glyph} aria-hidden="true">
+                              {glyph}
+                            </span>
+                          ))}
+                        </p>
+                      ) : (
+                        <p key={i} className={styles.basmala} aria-label={BASMALA}>
+                          {indopak ? BASMALA_INDOPAK : BASMALA}
+                        </p>
+                      )
+                    ) : (
+                      <p key={i} className={styles.empty} aria-hidden="true" />
+                    ),
+                  )}
+                </div>
+              ))}
             </div>
           )}
         </div>
         <div className={styles.foot}>
           <div className={styles.folio} aria-hidden="true">
-            {arabicNumber(page)}
+            {lastPage > firstPage ? `${arabicNumber(firstPage)} – ${arabicNumber(lastPage)}` : arabicNumber(firstPage)}
           </div>
           {/* The page's own colour, as the muṣḥaf view's bar has it: the same
               setting as everywhere, so the reader who reads in colour finds
@@ -372,11 +508,25 @@ export function PageView() {
             <Link href={`/ayah/?v=${picked}`} className="btn btn-secondary">
               {t("ulum.open")}
             </Link>
+            {/* What the Sunnah says of it, where it says anything. */}
+            {pickedHadith > 0 && (
+              <Link href={`/hadith/?v=${picked}`} className="btn btn-secondary">
+                {t("pages.hadith", { count: pickedHadith })}
+              </Link>
+            )}
           </>
         )}
       </div>
 
-      {layout && <PageIndex open={indexOpen} page={page} layout={layout} onClose={() => setIndexOpen(false)} onGo={(to) => (setIndexOpen(false), go(to))} />}
+      {layout && (
+        <PageIndex
+          open={indexOpen}
+          page={firstPage}
+          layout={layout}
+          onClose={() => setIndexOpen(false)}
+          onGo={(to, surah) => (setIndexOpen(false), go({ page: to, surah: surah ?? 0 }))}
+        />
+      )}
     </div>
   );
 }
