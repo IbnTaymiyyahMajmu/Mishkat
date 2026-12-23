@@ -111,7 +111,7 @@ export function Nahw({ ctx, jd }: { ctx: StudyCtx; jd: { j: Jadwal; read: Read }
   const nNominal = sentences.filter((s) => s.kind === "nominal").length;
 
   return (
-    <Chapter id="nahw" num="03" kicker={t("ulum.k.nahw")} title={t("ulum.t.nahw")} sub={t("ulum.s.nahw")} arabic="النحو" ctx={ctx} innerRef={ref}>
+    <Chapter id="nahw" term={t("ulum.t.nahw")} sub={t("ulum.s.nahw")} arabic="النحو" ctx={ctx} innerRef={ref}>
       <Block
         kicker={t("ulum.arch.kicker")}
         title={t("ulum.arch.title", { count: sentences.length, nominal: num(nNominal), verbal: num(sentences.length - nNominal) })}

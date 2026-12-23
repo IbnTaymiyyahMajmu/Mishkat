@@ -66,7 +66,7 @@ export function Qiraat({ ctx }: { ctx: StudyCtx }) {
   const loading = abyari.loading || nashr.loading;
 
   return (
-    <Chapter id="qiraat" num="05" kicker={t("ulum.k.qiraat")} title={t("ulum.t.qiraat")} sub={t("ulum.s.qiraat")} arabic="القراءات" ctx={ctx} innerRef={ref}>
+    <Chapter id="qiraat" term={t("ulum.t.qiraat")} sub={t("ulum.s.qiraat")} arabic="القراءات" ctx={ctx} innerRef={ref}>
       <Block
         kicker={t("ulum.qmap.kicker")}
         title={t("ulum.qmap.title")}

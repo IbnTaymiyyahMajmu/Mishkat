@@ -7,6 +7,7 @@ import { SURAH_NAMES } from "@/lib/quran/surahNames";
 import { useSettings } from "@/lib/store/settings";
 import { plainText } from "@/lib/text";
 import { fetchEchoes, type EchoRun } from "@/lib/ulum/corpus";
+import { tafsirHref } from "@/lib/tafsirHref";
 import { useLocale } from "@/lib/i18n";
 import { Block, BookText, Chapter, Cite, Silent } from "./Chapter";
 import { ar, useBook, useNear, type StudyCtx } from "./study";
@@ -141,7 +142,7 @@ export function Munasabat({ ctx }: { ctx: StudyCtx }) {
   });
 
   return (
-    <Chapter id="munasabat" num="10" kicker={t("ulum.k.munasabat")} title={t("ulum.t.munasabat")} sub={t("ulum.s.munasabat")} arabic="المناسبات" ctx={ctx} innerRef={ref}>
+    <Chapter id="munasabat" term={t("ulum.t.munasabat")} sub={t("ulum.s.munasabat")} arabic="المناسبات" ctx={ctx} innerRef={ref}>
       <Block kicker={t("ulum.web.kicker")} title={t("ulum.web.title")}>
         {runs && echoes.length === 0 ? (
           <Silent>{t("ulum.web.none")}</Silent>
@@ -173,7 +174,7 @@ export function Munasabat({ ctx }: { ctx: StudyCtx }) {
             {outer.map((o, k) => (
               <Link
                 key={`${o.key}-${k}`}
-                href={`/ayah/?v=${o.key}`}
+                href={tafsirHref({ v: o.key, room: "deep" })}
                 className={o.n === sentence.n ? styles.webOuterOn : styles.webOuter}
                 style={{ left: `${o.x / 12}%`, top: `${o.y / 6.4}%`, transitionDelay: `${700 + k * 40}ms` }}
               >
@@ -194,7 +195,7 @@ export function Munasabat({ ctx }: { ctx: StudyCtx }) {
               return (
                 <article key={e.key} className={`${styles.echo} ${lit ? styles.risen : ""}`} style={{ transitionDelay: `${300 + k * 150}ms` }}>
                   <div className={styles.echoHead}>
-                    <Link href={`/ayah/?v=${e.key}`} className={styles.echoKey}>
+                    <Link href={tafsirHref({ v: e.key, room: "deep" })} className={styles.echoKey}>
                       {e.key}
                     </Link>
                     <span className={styles.tagOutline}>{t("ulum.echo.words", { count: len })}</span>

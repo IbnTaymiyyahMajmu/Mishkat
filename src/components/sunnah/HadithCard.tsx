@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 import { Leaves } from "@/components/ulum/Chapter";
+import { tafsirHref } from "@/lib/tafsirHref";
 import { useLocale } from "@/lib/i18n";
 import { CITES, FILED, TRACED, isAsked, sunnahUrl, type AyahRange, type Collection, type Grade, type Hadith, type Nearness } from "@/lib/sunnah/data";
 import { SAHIHAYN, collectionName, gradeWords, graderKey, orderedGrades } from "@/lib/sunnah/names";
@@ -60,7 +61,7 @@ function Arabic({ line, refs, asked }: { line: string; refs: Map<string, AyahRan
         if (i % 2 === 0) return <Lit key={i} text={part} asked={asked} />;
         const ref = refs.get(part);
         return ref ? (
-          <Link key={i} href={`/ayah/?v=${ref[0]}:${ref[1]}`} className={styles.q}>
+          <Link key={i} href={tafsirHref({ v: `${ref[0]}:${ref[1]}`, room: "deep" })} className={styles.q}>
             {part}
           </Link>
         ) : (
@@ -169,7 +170,7 @@ export function HadithCard({ hadith: h, collection, asked, nearness, how = 0, ar
           {how & TRACED ? <span className={styles.how}>{t("hadith.how.traced")}</span> : null}
           {!how &&
             h.filed.map((r) => (
-              <Link key={ayahKey(r)} href={`/ayah/?v=${r[0]}:${r[1]}`} className={styles.how}>
+              <Link key={ayahKey(r)} href={tafsirHref({ v: `${r[0]}:${r[1]}`, room: "deep" })} className={styles.how}>
                 {t("hadith.filedUnder", { key: ayahKey(r) })}
               </Link>
             ))}

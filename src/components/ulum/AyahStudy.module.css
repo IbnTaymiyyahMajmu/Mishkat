@@ -1,10 +1,12 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   One ayah, through its sciences.
+   The sciences of the Qurʾān, a section to each.
 
-   The ayah across the whole width at the top, so it is never squeezed into a
-   column; under it a bar that holds the word being studied and the way to
-   every chapter; then the chapters, each a full-width page of its own with an
-   opening as large as a chapter opening in a printed book.
+   These are the sections of the tafsir page's rooms — the words, the deeper
+   study, and the comparison — and of nothing around them: the page's own bar,
+   ayah, rooms and contents are TafsirPage.module.css. A section stands in a
+   column beside the contents on a wide screen and across the whole of a phone,
+   so what is narrow and what is wide is asked of the column (`@container`,
+   `cqi`), never of the window.
 
    Colour is stroke, not fill: hairlines, outlined tags, gold for borders and
    small marks, and one fill — the tint — on what is selected. Everything is
@@ -12,51 +14,121 @@
    page is the same page in dawn, day, evening and night.
 
    ── motion ───────────────────────────────────────────────────────────────
-   Things rise, grow and draw in once, when their chapter is first seen, and
-   then stand still. Only opacity and transform move, with two exceptions that
-   happen once and never loop: the gap of the exploded word, and the strokes
-   of a few small drawings. Nothing loops. With reduced motion asked for,
-   everything is simply there.
+   Things rise, grow and draw in once, when their section is first seen, and
+   then stand still. Only opacity and transform move, with one exception that
+   happens once and never loops: the strokes of a few small drawings. With
+   reduced motion asked for, everything is simply there.
    ══════════════════════════════════════════════════════════════════════════ */
 
 .page {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
+  container-type: inline-size;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --gutter: 48px;
-  --measure: 1280px;
 }
 
-.scroller {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
+/* ── a section ───────────────────────────────────────────────────────── */
+
+.section {
+  padding-top: 60px;
+  /* A room is some thousands of lines of Arabic, and shaping all of it at once
+     holds the page still for as long as it takes. What is not near the screen
+     is left until it is; its height is guessed until then, and remembered after. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 900px;
+  overflow-clip-margin: 40px;
+}
+.page > .section:first-child {
+  padding-top: 0;
+}
+.sectionHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 20px;
   position: relative;
+  margin-bottom: 26px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-divider);
 }
-
-.wrap {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
+/* The rule under a heading takes light from its near end as it comes up the page. */
+.sectionHead::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(to right, var(--mk-gold), transparent 62%);
+  transform-origin: left;
+}
+:global(html[dir="rtl"]) .sectionHead::after {
+  background: linear-gradient(to left, var(--mk-gold), transparent 62%);
+  transform-origin: right;
+}
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(25px, 3.6cqi, 32px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+/* One star of the lattice the lamp throws, set before each heading. */
+.sectionTitle::before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline-end: 0.42em;
+  vertical-align: 0.1em;
+  background: var(--mk-gold);
+  clip-path: polygon(50.0% 0.0%, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100.0% 50.0%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50.0% 100.0%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0.0% 50.0%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%);
+}
+/* The science's own name, for the reader who came looking for it by that. */
+.sectionTerm {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--muted-62);
+}
+.sectionTerm [lang="ar"] {
+  font-family: var(--font-amiri), serif;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--color-accent);
+}
+.sectionSub {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  max-width: 68ch;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--muted-72);
 }
 
 .kicker {
   font-family: var(--font-heading);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  font-weight: var(--font-heading-weight);
+  font-size: 14.5px;
+  line-height: 1.5;
   color: var(--color-accent);
 }
 
+.kicker,
+.miniKicker {
+  /* The Arabic in these has no bold of its own, and a feigned one smears. */
+  font-synthesis: none;
+}
 .miniKicker {
   font-family: var(--font-heading);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted-45);
+  font-weight: var(--font-heading-weight);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted-62);
 }
 
 .prose {
@@ -86,31 +158,9 @@
 
 .bigLine {
   font-family: var(--font-heading);
-  font-size: clamp(30px, 4.2vw, 56px);
-  line-height: 1.05;
+  font-size: clamp(23px, 3cqi, 32px);
+  line-height: 1.2;
   letter-spacing: -0.015em;
-}
-
-.two {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 72px;
-  align-items: center;
-  margin-top: 72px;
-}
-
-.btnIcon {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-:global(html[dir="rtl"]) .flipRtl {
-  transform: scaleX(-1);
 }
 
 .tagOutline,
@@ -120,9 +170,7 @@
   padding: 2px 9px;
   border-radius: var(--radius-sm);
   font-family: var(--font-heading);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 .tagOutline {
@@ -134,618 +182,7 @@
   background: var(--color-accent-100);
 }
 
-/* ── where this is ───────────────────────────────────────────────────── */
-
-.placeBar {
-  position: sticky;
-  top: 0;
-  z-index: 14;
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 40px;
-  align-items: center;
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.place {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  min-height: 40px;
-  padding: 8px 8px;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  color: var(--color-text);
-  font-family: var(--font-heading);
-  min-width: 0;
-}
-.place:hover {
-  background: color-mix(in srgb, var(--color-accent) 6%, transparent);
-}
-.place:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
-}
-
-.placeSurah {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  font-weight: var(--font-heading-weight);
-  font-size: 15px;
-  white-space: nowrap;
-}
-.placeNum {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-accent);
-}
-.placeAr {
-  font-family: var(--font-amiri), serif;
-  font-size: 1.16em;
-  line-height: 1.3;
-  font-weight: 400;
-}
-.placeMeta {
-  font-size: 12.5px;
-  letter-spacing: 0.03em;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted-55);
-  white-space: nowrap;
-}
-
-.stepAyah {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  color: var(--color-accent);
-}
-.stepAyah svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-}
-.stepAyah:hover {
-  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
-}
-
-/* The hairline that fills as the word moves through the ayah: a scaled line,
-   so the fill is the compositor's work and not the layout's. */
-.placeFill {
-  position: absolute;
-  inset-inline: 0;
-  bottom: -1px;
-  height: 1px;
-  background: var(--color-accent);
-  transform-origin: left;
-  transition: transform 260ms ease;
-  pointer-events: none;
-}
-:global(html[dir="rtl"]) .placeFill {
-  transform-origin: right;
-}
-
-/* ── the stage ───────────────────────────────────────────────────────── */
-
-.stage {
-  background: radial-gradient(120% 80% at 50% -8%, color-mix(in srgb, var(--mk-gold) 16%, transparent) 0%, transparent 62%);
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.stageInner {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 40px var(--gutter) 44px;
-}
-
-.stageTop {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px 32px;
-  flex-wrap: wrap;
-  margin-bottom: 36px;
-}
-.stageTitleBox {
-  min-width: 0;
-}
-.stageTitleRow {
-  display: flex;
-  align-items: baseline;
-  gap: 8px 20px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-.stageTitle {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: clamp(38px, 6vw, 64px);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-.stageTitleAr {
-  font-family: var(--font-amiri-quran), serif;
-  font-size: clamp(26px, 3.6vw, 38px);
-  color: var(--color-accent);
-  line-height: 1.2;
-}
-.stageMeta {
-  margin-top: 14px;
-  font-size: 13px;
-  letter-spacing: 0.03em;
-  color: var(--muted-55);
-  font-variant-numeric: tabular-nums;
-}
-
-.stageControls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-/* Student and scholar — the side panel's levels, recreated. */
-.levels {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 3px;
-  padding: 3px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--color-text) 6%, transparent);
-  min-width: 240px;
-}
-.level,
-.levelOn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 13.5px;
-  white-space: nowrap;
-  background: none;
-  color: var(--muted-62);
-  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
-}
-.levelOn {
-  background: var(--color-bg);
-  color: var(--color-accent);
-  box-shadow: var(--shadow-sm), 0 0 0 1px color-mix(in srgb, var(--mk-gold) 35%, transparent);
-}
-.level svg,
-.levelOn svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* The ayah as word columns, in its sentences. */
-.verse {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 16px 22px;
-}
-.jumla {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.jumlaNum,
-.jumlaNumOn {
-  align-self: flex-start;
-  width: 22px;
-  height: 22px;
-  margin: 0 6px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid var(--color-divider);
-  background: none;
-  cursor: pointer;
-  font-family: var(--font-amiri), serif;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--muted-55);
-  transition: border-color 200ms ease, color 200ms ease;
-}
-.jumlaNumOn {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-.jumlaWords {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-}
-.jumlaLine,
-.jumlaLineOn {
-  height: 1px;
-  margin: 2px 6px 0;
-  background: var(--color-divider);
-  transition: background 220ms ease;
-}
-.jumlaLineOn {
-  background: var(--color-accent);
-}
-
-@keyframes wordRise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.word {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  background: transparent;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: var(--radius-md);
-  padding: 2px 7px 5px;
-  cursor: pointer;
-  color: var(--mk-quran);
-  font-family: var(--arabic-font);
-  word-spacing: var(--arabic-word-space);
-  font-size: clamp(26px, 3.4vw, 36px);
-  transition: box-shadow 160ms ease, color 160ms ease, border-color 160ms ease;
-}
-.wordRisen {
-  animation: wordRise 620ms var(--ease) both;
-}
-.word:hover {
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-}
-.wordOn {
-  color: var(--color-accent);
-  border-bottom-color: var(--color-accent);
-  box-shadow: inset 0 0 0 999px var(--tint);
-}
-.wordAr {
-  direction: rtl;
-  line-height: 2;
-  padding-top: 0.3em;
-}
-.wordTr {
-  word-spacing: normal;
-  font-family: var(--font-body);
-  font-style: italic;
-  font-size: 12.5px;
-  opacity: 0.52;
-  max-width: 15ch;
-  line-height: 1.45;
-  text-wrap: balance;
-  margin-top: -0.35em;
-}
-.wordEn {
-  word-spacing: normal;
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 13px;
-  opacity: 0.66;
-  max-width: 15ch;
-  line-height: 1.45;
-  text-wrap: balance;
-  margin-top: 1px;
-}
-.ayahEnd {
-  align-self: flex-start;
-  margin-top: 24px;
-  margin-inline-start: 6px;
-  width: 34px;
-  height: 34px;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid var(--color-divider);
-  border-radius: 50%;
-  font-family: var(--font-amiri), serif;
-  font-size: 13px;
-  color: var(--color-accent);
-  flex: none;
-}
-
-.meaning {
-  display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
-  gap: 30px;
-  max-width: 1060px;
-  margin: 40px auto 0;
-  padding-top: 24px;
-  border-top: 1px solid var(--color-divider);
-}
-.meaningNote {
-  margin-top: 6px;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--muted-45);
-}
-.meaningText {
-  margin: 0;
-  font-size: 17px;
-  line-height: 1.9;
-  text-align: justify;
-  hyphens: auto;
-  text-wrap: pretty;
-  color: var(--muted-88);
-}
-.stageNote {
-  max-width: 1060px;
-  margin: 18px auto 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted-45);
-  text-align: center;
-}
-
-/* ── the lens bar ────────────────────────────────────────────────────── */
-
-.lens {
-  position: sticky;
-  top: var(--place-h, 41px);
-  z-index: 13;
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-divider);
-}
-.lensInner {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 0 32px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 58px;
-}
-.lensStep {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
-  background: none;
-  cursor: pointer;
-  color: var(--color-accent);
-}
-.lensStep:hover {
-  border-color: var(--color-accent);
-}
-.lensStep svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-}
-.lensWord {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: none;
-  min-width: 150px;
-}
-.lensAr {
-  font-family: var(--font-amiri-quran), serif;
-  font-size: 26px;
-  line-height: 1.5;
-  color: var(--color-accent);
-}
-.lensGloss {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-  min-width: 0;
-}
-.lensTr {
-  font-style: italic;
-  font-size: 12px;
-  color: var(--muted-62);
-}
-.lensEn {
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 14px;
-  max-width: 22ch;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.lensRule {
-  width: 1px;
-  height: 30px;
-  background: var(--color-divider);
-  flex: none;
-}
-
-.tabs {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: stretch;
-  height: 58px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.tabs::-webkit-scrollbar {
-  display: none;
-}
-.tab,
-.tabOn {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
-  background: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  cursor: pointer;
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 13.5px;
-  white-space: nowrap;
-  color: var(--muted-72);
-  transition: color 160ms ease, border-color 160ms ease;
-}
-.tab:hover {
-  color: var(--color-accent);
-}
-.tabOn {
-  color: var(--color-accent);
-  border-bottom-color: var(--color-accent);
-}
-.tabNum {
-  font-size: 10.5px;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.7;
-}
-
-.viewBtn {
-  flex: none;
-  height: 34px;
-  gap: 8px;
-}
-.viewActive {
-  display: none;
-}
-
-.viewPop {
-  position: absolute;
-  inset-inline-end: 32px;
-  top: calc(100% + 8px);
-  width: min(600px, calc(100vw - 32px));
-  padding: 22px 24px;
-  background: var(--color-bg);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-}
-.viewHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.viewGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 24px;
-  margin-top: 10px;
-}
-.viewRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid var(--color-divider);
-}
-.check,
-.checkOn {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-radius: 3px;
-  border: 1px solid var(--color-divider);
-  background: transparent;
-  color: var(--color-bg);
-  cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease;
-}
-.checkOn {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-}
-.check svg,
-.checkOn svg {
-  width: 11px;
-  height: 11px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.viewJump {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  color: var(--color-text);
-  text-align: start;
-}
-.viewName {
-  flex: 1;
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 15px;
-}
-.viewAr {
-  font-family: var(--font-amiri), serif;
-  font-size: 15px;
-  color: var(--muted-55);
-}
-.viewKeys {
-  margin: 14px 0 0;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--muted-45);
-}
-
-/* ── the chapters ────────────────────────────────────────────────────── */
-
-.chapters,
-.chaptersFading {
-  transition: opacity 160ms ease, transform 260ms ease;
-}
-.chaptersFading {
-  opacity: 0;
-  transform: translateY(8px);
-}
-
-.chapter {
-  padding: 150px 0 0;
-}
-.chapter:last-child {
-  padding-bottom: 160px;
-}
-
 /* What rises when its chapter is first seen: hidden until then. */
-.opener,
 .rootTile,
 .mizanCell,
 .reading,
@@ -761,79 +198,28 @@
     opacity 700ms ease,
     transform 900ms var(--ease);
 }
-.opener {
-  transform: translateY(36px);
-  transition:
-    opacity 900ms ease,
-    transform 1100ms var(--ease);
-}
 .risen {
   opacity: 1;
   transform: none;
 }
 
-.opener {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 44px;
-  padding-bottom: 30px;
-  border-bottom: 1px solid var(--color-divider);
-}
-.openNum {
-  font-family: var(--font-heading);
-  font-weight: 400;
-  font-size: clamp(88px, 14vw, 200px);
-  line-height: 0.76;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--mk-gold);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-}
-.openText {
-  min-width: 0;
-  padding-bottom: 4px;
-}
-.openTitle {
-  margin: 12px 0 0;
-  font-family: var(--font-heading);
-  font-size: clamp(50px, 8vw, 104px);
-  font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-}
-.openSub {
-  margin-top: 16px;
-  font-family: var(--font-heading);
-  font-style: italic;
-  font-size: clamp(19px, 2vw, 26px);
-  line-height: 1.3;
-  color: var(--muted-72);
-}
-.openArabic {
-  font-family: var(--font-amiri), serif;
-  font-size: clamp(44px, 6vw, 84px);
-  line-height: 1.2;
-  color: var(--color-accent);
-  padding-bottom: 6px;
-}
-
 .block {
-  margin-top: 110px;
+  margin-top: 48px;
+}
+.sectionHead + .block {
+  margin-top: 0;
 }
 .blockHead {
   display: flex;
   align-items: baseline;
   gap: 8px 20px;
   flex-wrap: wrap;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--color-divider);
-  margin-bottom: 36px;
+  margin-bottom: 20px;
 }
 .blockTitle {
   font-family: var(--font-heading);
-  font-size: clamp(26px, 3.4vw, 42px);
-  line-height: 1.1;
+  font-size: clamp(19px, 2.4cqi, 22px);
+  line-height: 1.3;
 }
 .blockTitleAr {
   font-family: var(--font-amiri), serif;
@@ -845,15 +231,11 @@
   margin-inline-start: auto;
 }
 .blockNote {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted-55);
 }
 .subBlock {
   margin-top: 40px;
-}
-.accentAr {
-  font-family: var(--font-amiri), serif;
-  color: var(--color-accent);
 }
 
 .legend {
@@ -861,14 +243,12 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 10px;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted-55);
 }
 .legend > span:not(:first-child) {
   margin-inline-start: 10px;
 }
-.legendSolid,
-.legendHit,
 .legendNominal,
 .legendVerbal {
   display: inline-block;
@@ -876,10 +256,6 @@
   height: 12px;
   border-radius: 2px;
   border: 1px solid var(--color-divider);
-}
-.legendHit {
-  border-color: var(--color-accent);
-  background: var(--tint);
 }
 .legendNominal {
   border-top: 3px solid var(--color-accent);
@@ -911,7 +287,7 @@
 .bookPara {
   margin: 0 0 12px;
   font-family: var(--font-amiri), serif;
-  font-size: clamp(19px, 1.7vw, 22px);
+  font-size: clamp(19px, 1.7cqi, 22px);
   line-height: 2;
   text-align: justify;
   text-align-last: right;
@@ -967,21 +343,18 @@
   color: var(--muted-55);
 }
 
-.cards2,
-.cards3 {
+.cards2 {
   display: grid;
-  gap: 26px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.cards3 {
-  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 16px;
 }
 .card {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
-  padding: 28px 28px 22px;
+  padding: 20px 22px 16px;
+  background: linear-gradient(color-mix(in srgb, var(--mk-gold) 7%, transparent), transparent 120px);
   border: 1px solid var(--color-divider);
   border-top: 2px solid var(--color-accent);
   border-radius: var(--radius-md);
@@ -994,7 +367,7 @@
 }
 .cardName {
   font-family: var(--font-heading);
-  font-size: clamp(22px, 2.4vw, 30px);
+  font-size: clamp(22px, 2.4cqi, 30px);
   line-height: 1.1;
 }
 .cardAr {
@@ -1015,7 +388,7 @@
 .cardArText {
   margin: 0;
   font-family: var(--font-amiri), serif;
-  font-size: clamp(19px, 1.7vw, 22px);
+  font-size: clamp(19px, 1.7cqi, 22px);
   line-height: 2;
   text-align: right;
 }
@@ -1037,27 +410,24 @@
   hyphens: auto;
 }
 
-/* ── 00 · the word ───────────────────────────────────────────────────── */
+/* ── the word ────────────────────────────────────────────────────────── */
 
-.wordSection {
-  padding: 96px 0 0;
-}
 .wordGrid {
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
-  gap: 72px;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 44px;
   align-items: center;
 }
 .niche {
   position: relative;
   justify-self: center;
-  width: 360px;
-  height: 432px;
+  width: 300px;
+  height: 360px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding: 0 20px 54px;
+  padding: 0 40px 40px;
   text-align: center;
 }
 .nicheSvg {
@@ -1081,23 +451,26 @@
 .nicheWord {
   position: relative;
   font-family: var(--font-amiri-quran), serif;
-  font-size: clamp(56px, 7vw, 84px);
-  line-height: 1.9;
+  font-size: clamp(54px, 8cqi, 72px);
+  line-height: 1.7;
+  padding-bottom: 0.3em;
   direction: rtl;
+  color: var(--mk-quran);
 }
 .nicheTr {
   position: relative;
   font-style: italic;
-  font-size: 18px;
-  color: var(--muted-62);
+  font-size: 17px;
+  color: var(--muted-72);
 }
 .nicheEn {
   position: relative;
   margin-top: 6px;
   font-family: var(--font-heading);
   font-weight: var(--font-heading-weight);
-  font-size: 24px;
-  line-height: 1.15;
+  font-size: 20px;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 .wordSide {
   min-width: 0;
@@ -1105,45 +478,73 @@
 .wordKickRow {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 4px 16px;
   flex-wrap: wrap;
+  margin-top: 26px;
 }
 .wordKickAr {
   font-family: var(--font-amiri), serif;
   font-size: 17px;
-  color: var(--muted-55);
+  color: var(--muted-62);
 }
+.sentenceKind {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.3;
+}
+/* The sentence, a word at a time, each over what it means. */
 .ribbon {
-  margin-top: 10px;
-  font-family: var(--font-amiri-quran), serif;
-  font-size: clamp(30px, 3.6vw, 44px);
-  line-height: 2.1;
-  text-align: right;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2px 4px;
+  margin-top: 8px;
 }
 .ribbonWord,
 .ribbonOn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 11em;
+  padding: 0 8px 7px;
   background: none;
   border: 0;
-  padding: 0 0.16em;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  font: inherit;
-  color: var(--color-text);
-  transition: color 160ms ease;
+  font-family: var(--font-amiri-quran), serif;
+  font-size: clamp(24px, 3.2cqi, 29px);
+  line-height: 2.05;
+  color: var(--mk-quran);
+  transition: background 160ms ease;
+}
+.ribbonWord:hover {
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
 }
 .ribbonOn {
-  color: var(--color-accent);
+  background: var(--tint);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
 }
-.sentenceKind {
-  margin: 4px 0 14px;
-  font-family: var(--font-heading);
-  font-style: italic;
-  font-size: clamp(22px, 2.4vw, 30px);
-  line-height: 1.25;
+/* Room for the vowels and tails that hang below the line. */
+.ribbon button > :first-child {
+  padding-bottom: 0.18em;
+}
+.ribbonGloss {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--muted-72);
+}
+.ribbonOn .ribbonGloss {
+  color: var(--color-text);
 }
 .sentencePlace {
-  margin: 0;
+  margin: 16px 0 0;
   font-family: var(--font-amiri), serif;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.9;
   color: var(--muted-88);
   text-align: right;
@@ -1151,13 +552,12 @@
 
 .glance {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin: 64px 0 0;
-  border-top: 1px solid var(--color-divider);
-  border-bottom: 1px solid var(--color-divider);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-block: 1px solid var(--color-divider);
 }
 .glanceCell {
-  padding: 20px 18px;
+  padding: 13px 14px 11px;
   border-inline-start: 1px solid var(--color-divider);
 }
 .glanceCell:first-child {
@@ -1165,29 +565,42 @@
 }
 .glanceCell dt {
   font-family: var(--font-heading);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted-45);
+  font-size: 12.5px;
+  color: var(--muted-62);
 }
 .glanceCell dd {
-  margin: 6px 0 0;
-  font-family: var(--font-heading);
-  font-size: 24px;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-}
-.glanceCell dd.glanceAr {
+  margin: 2px 0 0;
   font-family: var(--font-amiri), serif;
+  font-size: 23px;
+  line-height: 1.5;
 }
 
-/* ── 01 · lughah ─────────────────────────────────────────────────────── */
+/* ── the root ────────────────────────────────────────────────────────── */
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+.question {
+  margin-bottom: 8px;
+}
+
+.rootHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px 44px;
+  margin-bottom: 40px;
+}
 
 .rootTiles {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 26px;
+  gap: 18px;
 }
 .rootTile {
   display: flex;
@@ -1196,15 +609,15 @@
   gap: 8px;
 }
 .rootLetter {
-  width: clamp(96px, 11vw, 156px);
-  height: clamp(112px, 13vw, 180px);
+  width: clamp(72px, 9cqi, 100px);
+  height: clamp(84px, 10.5cqi, 116px);
   display: grid;
   place-items: center;
   border: 1px solid var(--color-divider);
   border-top: 2px solid var(--color-accent);
   border-radius: var(--radius-md);
   font-family: var(--font-amiri), serif;
-  font-size: clamp(64px, 8vw, 112px);
+  font-size: clamp(46px, 6cqi, 68px);
   line-height: 1;
   color: var(--color-accent);
 }
@@ -1215,29 +628,17 @@
 }
 .rootPos {
   font-family: var(--font-heading);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 12.5px;
   color: var(--muted-45);
-}
-.rootBig {
-  margin-top: 10px;
-  font-family: var(--font-amiri), serif;
-  font-size: clamp(40px, 5vw, 58px);
-  line-height: 1.3;
-  color: var(--color-accent);
 }
 .occ {
   display: flex;
   align-items: baseline;
   gap: 16px;
-  margin-top: 30px;
-  padding-top: 22px;
-  border-top: 1px solid var(--color-divider);
 }
 .occNum {
   font-family: var(--font-heading);
-  font-size: clamp(56px, 7vw, 84px);
+  font-size: clamp(46px, 5.6cqi, 62px);
   line-height: 0.9;
   color: var(--color-accent);
   font-variant-numeric: tabular-nums;
@@ -1251,15 +652,15 @@
 
 .tree {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-columns: 160px minmax(0, 1fr);
   align-items: center;
 }
 .treeRoot {
   justify-self: center;
   position: relative;
   z-index: 1;
-  width: 200px;
-  height: 200px;
+  width: 156px;
+  height: 156px;
   border-radius: 50%;
   border: 1px solid var(--color-accent);
   display: flex;
@@ -1273,9 +674,9 @@
     0 0 0 8px var(--color-divider),
     0 0 40px color-mix(in srgb, var(--mk-gold) 18%, transparent);
   font-family: var(--font-amiri), serif;
-  font-size: 44px;
+  font-size: 34px;
   color: var(--color-accent);
-  line-height: 1.2;
+  line-height: 1.3;
 }
 .treeRootCount {
   font-family: var(--font-body);
@@ -1326,9 +727,9 @@
 }
 .branchLabel {
   position: relative;
-  width: 200px;
+  width: 172px;
   flex: none;
-  padding: 12px 16px;
+  padding: 9px 14px;
   border: 1px solid var(--color-divider);
   border-inline-start: 2px solid var(--color-accent);
   border-radius: var(--radius-md);
@@ -1408,90 +809,12 @@
   line-height: 1.6;
 }
 .chipCount {
-  font-size: 12px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   opacity: 0.72;
 }
 
 /* ── 02 · ṣarf ───────────────────────────────────────────────────────── */
-
-.exploded {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 0;
-  transition: gap 1000ms var(--ease) 250ms;
-}
-.explodedOpen {
-  gap: 56px;
-}
-.seg {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.segForm {
-  font-family: var(--arabic-font);
-  word-spacing: var(--arabic-word-space);
-  font-size: clamp(64px, 8vw, 104px);
-  line-height: 1.85;
-  padding: 0 10px;
-  border-bottom: 2px solid var(--color-accent);
-}
-.seg[data-role="prefix"] .segForm {
-  border-bottom-color: color-mix(in srgb, var(--color-text) 45%, transparent);
-  border-bottom-style: dashed;
-}
-.seg[data-role="suffix"] .segForm {
-  border-bottom-color: color-mix(in srgb, var(--mk-gold) 52%, var(--color-text));
-  border-bottom-style: dotted;
-}
-.segDrop {
-  width: 1px;
-  height: 64px;
-  background: color-mix(in srgb, var(--mk-gold) 60%, transparent);
-}
-.segDot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1px solid var(--mk-gold);
-  background: var(--color-bg);
-}
-.segLabel {
-  margin-top: 12px;
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 19px;
-  text-align: center;
-  max-width: 230px;
-  line-height: 1.25;
-}
-.segRole {
-  margin-top: 4px;
-  font-size: 12.5px;
-  color: var(--muted-55);
-}
-.segLemma {
-  font-family: var(--font-amiri), serif;
-  font-size: 15px;
-}
-.traits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 56px;
-}
-.trait {
-  padding: 7px 14px;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: var(--muted-72);
-}
 
 .mizan {
   display: grid;
@@ -1501,7 +824,7 @@
 }
 .mizanPattern {
   font-family: var(--font-amiri), serif;
-  font-size: clamp(64px, 8vw, 96px);
+  font-size: clamp(64px, 8cqi, 96px);
   line-height: 1.5;
   color: var(--color-accent);
   text-align: start;
@@ -1557,9 +880,7 @@
 .mizanLab {
   margin-top: 10px;
   font-family: var(--font-heading);
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 12.5px;
   color: var(--muted-45);
   text-align: center;
 }
@@ -1580,7 +901,7 @@
 .tasrifFrom,
 .tasrifTo {
   font-family: var(--font-amiri), serif;
-  font-size: clamp(56px, 7vw, 88px);
+  font-size: clamp(56px, 7cqi, 88px);
   line-height: 1.6;
   color: var(--muted-55);
 }
@@ -1682,7 +1003,7 @@
 }
 .archRel {
   max-width: 100%;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--muted-55);
   line-height: 1.3;
 }
@@ -1770,7 +1091,7 @@
 }
 .parseAr {
   font-family: var(--font-amiri-quran), serif;
-  font-size: clamp(32px, 3.6vw, 46px);
+  font-size: clamp(32px, 3.6cqi, 46px);
   line-height: 1.9;
   white-space: nowrap;
 }
@@ -1839,12 +1160,12 @@
 .officeEn {
   margin-top: 14px;
   font-family: var(--font-heading);
-  font-size: clamp(34px, 4.4vw, 56px);
+  font-size: clamp(34px, 4.4cqi, 56px);
   line-height: 1.05;
 }
 .officeAr {
   font-family: var(--font-amiri), serif;
-  font-size: clamp(32px, 3.6vw, 46px);
+  font-size: clamp(32px, 3.6cqi, 46px);
   line-height: 1.6;
   color: var(--color-accent);
   text-align: start;
@@ -1855,7 +1176,7 @@
 .iraabAr {
   margin: 0 0 18px;
   font-family: var(--font-amiri), serif;
-  font-size: clamp(21px, 2vw, 27px);
+  font-size: clamp(21px, 2cqi, 27px);
   line-height: 2;
   text-align: right;
 }
@@ -1888,7 +1209,7 @@
 .figureAr {
   margin-top: 8px;
   font-family: var(--font-amiri), serif;
-  font-size: clamp(32px, 3.8vw, 48px);
+  font-size: clamp(32px, 3.8cqi, 48px);
   line-height: 1.5;
   color: var(--color-accent);
   text-align: start;
@@ -1896,7 +1217,7 @@
 .figureEn {
   margin-top: 4px;
   font-family: var(--font-heading);
-  font-size: clamp(22px, 2.4vw, 30px);
+  font-size: clamp(22px, 2.4cqi, 30px);
   line-height: 1.15;
 }
 .figureBody {
@@ -1905,7 +1226,7 @@
 .figureAyah {
   margin-bottom: 22px;
   font-family: var(--font-amiri-quran), serif;
-  font-size: clamp(24px, 2.8vw, 36px);
+  font-size: clamp(24px, 2.8cqi, 36px);
   line-height: 2.2;
   text-align: right;
 }
@@ -1923,7 +1244,7 @@
 
 .qmap {
   font-family: var(--font-amiri-quran), serif;
-  font-size: clamp(24px, 2.8vw, 34px);
+  font-size: clamp(24px, 2.8cqi, 34px);
   line-height: 2.3;
   text-align: center;
 }
@@ -1975,7 +1296,7 @@
 .readingAr {
   margin: 0;
   font-family: var(--font-amiri), serif;
-  font-size: clamp(20px, 2vw, 26px);
+  font-size: clamp(20px, 2cqi, 26px);
   line-height: 1.9;
   text-align: right;
 }
@@ -2004,9 +1325,8 @@
 .report {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  gap: 40px;
-  margin-top: 72px;
-  padding: 34px 36px;
+  gap: 32px;
+  padding: 26px 28px;
   border: 1px solid var(--color-divider);
   border-top: 2px solid var(--color-accent);
   border-radius: var(--radius-md);
@@ -2025,7 +1345,7 @@
 }
 .siyaqStep {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px;
+  grid-template-columns: minmax(0, 1fr) 40px;
   align-items: stretch;
 }
 .siyaqStep:last-child {
@@ -2047,7 +1367,7 @@
 }
 .siyaqKey {
   font-family: var(--font-heading);
-  font-size: 40px;
+  font-size: 26px;
   line-height: 1;
   color: var(--color-accent);
   font-variant-numeric: tabular-nums;
@@ -2067,8 +1387,8 @@
 .siyaqArrow {
   align-self: center;
   justify-self: center;
-  width: 48px;
-  height: 20px;
+  width: 28px;
+  height: 16px;
   fill: none;
   stroke: var(--mk-gold);
   stroke-width: 1.3;
@@ -2133,7 +1453,7 @@
 .tierName {
   margin-top: 18px;
   font-family: var(--font-heading);
-  font-size: clamp(24px, 2.6vw, 32px);
+  font-size: clamp(24px, 2.6cqi, 32px);
   line-height: 1.1;
 }
 .tierAr {
@@ -2177,9 +1497,7 @@
   font-size: 20px;
 }
 .tierScope {
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 12.5px;
   font-family: var(--font-heading);
   color: var(--muted-45);
   white-space: nowrap;
@@ -2234,22 +1552,12 @@ p.tierAr {
 }
 
 /* ── 08 · mufassirūn ─────────────────────────────────────────────────── */
-
-.question {
-  margin-top: 72px;
-  text-align: center;
-}
 .questionAr {
   margin-top: 14px;
   font-family: var(--font-amiri-quran), serif;
-  font-size: clamp(30px, 4.4vw, 56px);
+  font-size: clamp(30px, 4.4cqi, 56px);
   line-height: 1.8;
   color: var(--color-accent);
-}
-.question .prose {
-  max-width: 760px;
-  margin: 12px auto 0;
-  text-align: center;
 }
 
 .eraScroll {
@@ -2309,7 +1617,7 @@ p.tierAr {
   color: var(--color-accent);
 }
 .eraDate {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--muted-55);
   font-variant-numeric: tabular-nums;
 }
@@ -2329,7 +1637,7 @@ p.tierAr {
   transform-origin: left;
 }
 .eraWords {
-  font-size: 10.5px;
+  font-size: 12.5px;
   color: var(--muted-45);
   font-variant-numeric: tabular-nums;
 }
@@ -2376,7 +1684,7 @@ p.tierAr {
   align-items: center;
   font-family: var(--font-heading);
   font-weight: var(--font-heading-weight);
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted-45);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -2421,7 +1729,7 @@ p.tierAr {
   text-align: start;
   padding: 16px 18px !important;
   font-family: var(--font-heading);
-  font-size: 11px !important;
+  font-size: 12.5px !important;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted-55);
@@ -2478,7 +1786,7 @@ td.matrixFirst {
 .matrixWords {
   display: block;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--muted-55);
   font-variant-numeric: tabular-nums;
 }
@@ -2550,7 +1858,7 @@ td.matrixFirst {
 }
 .schoolName {
   font-family: var(--font-heading);
-  font-size: clamp(26px, 2.6vw, 32px);
+  font-size: clamp(26px, 2.6cqi, 32px);
   line-height: 1.1;
   color: var(--color-accent);
 }
@@ -2642,12 +1950,12 @@ td.matrixFirst {
   font-family: var(--font-heading);
   font-weight: var(--font-heading-weight);
   font-size: 13px;
-  color: var(--who);
+  color: color-mix(in srgb, var(--who) 90%, var(--color-text));
 }
 .diffText {
   margin: 2px 0 6px;
   font-family: var(--font-amiri), serif;
-  font-size: clamp(18px, 1.6vw, 20px);
+  font-size: clamp(18px, 1.6cqi, 20px);
   line-height: 1.95;
   color: var(--color-text);
 }
@@ -2671,7 +1979,7 @@ td.matrixFirst {
   font-family: var(--font-amiri), serif;
   font-size: 16px;
   line-height: 1.6;
-  color: var(--who);
+  color: color-mix(in srgb, var(--who) 90%, var(--color-text));
 }
 .heldVia {
   font-size: 13px;
@@ -2709,11 +2017,12 @@ td.matrixFirst {
   font-family: var(--font-heading);
   font-weight: var(--font-heading-weight);
   font-size: 14px;
-  color: var(--mk-weak);
+  color: color-mix(in srgb, var(--mk-weak) 86%, var(--color-text));
 }
 .weakAspect {
+  margin-inline-start: 7px;
   font-size: 13px;
-  color: var(--mk-weak);
+  color: color-mix(in srgb, var(--mk-weak) 86%, var(--color-text));
 }
 .weakWhy {
   margin: 3px 0 0;
@@ -2734,7 +2043,7 @@ td.matrixFirst {
   color: var(--muted-55);
 }
 .weakBy a {
-  color: var(--mk-weak);
+  color: color-mix(in srgb, var(--mk-weak) 86%, var(--color-text));
 }
 
 /* ── 10 · munāsabāt ──────────────────────────────────────────────────── */
@@ -2776,8 +2085,8 @@ td.matrixFirst {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: clamp(110px, 15vw, 180px);
-  height: clamp(110px, 15vw, 180px);
+  width: clamp(110px, 15cqi, 180px);
+  height: clamp(110px, 15cqi, 180px);
   border-radius: 50%;
   border: 1px solid var(--color-accent);
   background: var(--color-bg);
@@ -2796,7 +2105,7 @@ td.matrixFirst {
 }
 .webKey {
   font-family: var(--font-heading);
-  font-size: clamp(24px, 3vw, 40px);
+  font-size: clamp(24px, 3cqi, 40px);
   line-height: 1;
   color: var(--color-accent);
   font-variant-numeric: tabular-nums;
@@ -2824,13 +2133,13 @@ td.matrixFirst {
 }
 .webInner,
 .webInnerOn {
-  width: clamp(38px, 4.5vw, 54px);
-  height: clamp(38px, 4.5vw, 54px);
+  width: clamp(38px, 4.5cqi, 54px);
+  height: clamp(38px, 4.5cqi, 54px);
   border-radius: 50%;
   display: grid;
   place-items: center;
   font-family: var(--font-amiri), serif;
-  font-size: clamp(16px, 1.8vw, 22px);
+  font-size: clamp(16px, 1.8cqi, 22px);
   line-height: 1;
   color: var(--muted-72);
 }
@@ -2848,7 +2157,7 @@ td.matrixFirst {
   border-radius: 999px;
   font-family: var(--font-heading);
   font-weight: var(--font-heading-weight);
-  font-size: clamp(11px, 1.2vw, 15px);
+  font-size: clamp(11px, 1.2cqi, 15px);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   text-decoration: none;
@@ -2884,7 +2193,7 @@ td.matrixFirst {
 }
 .echoAr {
   font-family: var(--font-amiri-quran), serif;
-  font-size: clamp(22px, 2.4vw, 30px);
+  font-size: clamp(22px, 2.4cqi, 30px);
   line-height: 2.1;
   text-align: right;
 }
@@ -2926,7 +2235,7 @@ td.matrixFirst {
 .benefitAr {
   margin: 0 0 6px;
   font-family: var(--font-amiri), serif;
-  font-size: clamp(19px, 1.8vw, 23px);
+  font-size: clamp(19px, 1.8cqi, 23px);
   line-height: 1.95;
   text-align: right;
 }
@@ -2941,22 +2250,20 @@ td.matrixFirst {
 .ledger {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 56px;
-  margin-top: 40px;
+  gap: 0 44px;
 }
 .ledgerRow {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 16px;
-  padding: 22px 0;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 0;
   border-bottom: 1px solid var(--color-divider);
 }
 .ledgerNum {
   font-family: var(--font-heading);
-  font-size: 40px;
-  line-height: 0.9;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--mk-gold);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--color-accent);
   font-variant-numeric: tabular-nums;
 }
 .ledgerBody {
@@ -2965,10 +2272,13 @@ td.matrixFirst {
 }
 .ledgerHead {
   display: flex;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 6px 10px;
   align-items: baseline;
-  font-size: 19px;
+  font-size: 18px;
+}
+.ledgerHead i {
+  flex: 1;
+  min-width: 0;
 }
 .ledgerAr {
   font-family: var(--font-amiri), serif;
@@ -2999,17 +2309,7 @@ td.matrixFirst {
 
 /* ── narrower screens ────────────────────────────────────────────────── */
 
-@media (max-width: 1100px) {
-  .page {
-    --gutter: 32px;
-  }
-  .opener {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 28px;
-  }
-  .openArabic {
-    grid-column: 1 / -1;
-  }
+@container (max-width: 800px) {
   .two,
   .mizan,
   .iraab,
@@ -3034,9 +2334,6 @@ td.matrixFirst {
   }
   .glanceCell:nth-child(n + 4) {
     border-top: 1px solid var(--color-divider);
-  }
-  .cards3 {
-    grid-template-columns: minmax(0, 1fr);
   }
   .chain {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3079,84 +2376,20 @@ td.matrixFirst {
   }
 }
 
-@media (max-width: 760px) {
-  .page {
-    --gutter: 16px;
-  }
-  .stageInner {
-    padding: 28px var(--gutter) 32px;
-  }
-  .stageTop {
-    margin-bottom: 26px;
-  }
-  .stageControls {
-    width: 100%;
-  }
-  .levels {
-    min-width: 0;
-    flex: 1 1 100%;
-  }
-  .stageControls :global(.btn) {
-    flex: 1;
-    justify-content: center;
-    padding-inline: 8px;
-    font-size: 12.5px;
-    white-space: nowrap;
-  }
-  .verse {
-    gap: 12px 8px;
-  }
-  .word {
-    padding: 2px 4px 4px;
-  }
-  .meaning {
-    grid-template-columns: minmax(0, 1fr);
+@container (max-width: 600px) {
+  .two {
     gap: 10px;
-    margin-top: 28px;
   }
-  .lensInner {
-    padding: 0 var(--gutter);
-    gap: 10px;
-    height: 54px;
-  }
-  .lensWord {
-    flex: 1;
-    min-width: 0;
-  }
-  .lensRule,
-  .tabs,
-  .viewLabel {
-    display: none;
-  }
-  .viewActive {
-    display: inline;
-    max-width: 30vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .viewPop {
-    inset-inline: var(--gutter);
-    width: auto;
-    padding: 18px 16px;
-    max-height: calc(100dvh - 180px);
-    overflow-y: auto;
-  }
-  .viewGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .chapter {
-    padding-top: 96px;
-  }
-  .wordSection {
-    padding-top: 56px;
+  .prose {
+    font-size: 16px;
+    text-align: start;
   }
   .niche {
     width: min(300px, 100%);
     height: 360px;
   }
   .block {
-    margin-top: 72px;
+    margin-top: 40px;
   }
   .blockHead {
     margin-bottom: 24px;
@@ -3207,9 +2440,9 @@ td.matrixFirst {
     width: 15px;
   }
   .treeRoot {
-    width: 150px;
-    height: 150px;
-    font-size: 34px;
+    width: 132px;
+    height: 132px;
+    font-size: 30px;
   }
   .arch {
     height: 190px;
@@ -3268,15 +2501,14 @@ td.matrixFirst {
     flex-wrap: wrap;
   }
   .iraab {
-    margin-top: 64px;
+    margin-top: 36px;
   }
   .figure {
-    padding: 44px 0;
+    padding: 28px 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .opener,
   .rootTile,
   .mizanCell,
   .reading,
@@ -3318,13 +2550,6 @@ td.matrixFirst {
   .tasrifArrow path,
   .siyaqArrow path {
     stroke-dashoffset: 0;
-    transition: none;
-  }
-  .wordRisen {
-    animation: none;
-  }
-  .exploded {
-    gap: 56px;
     transition: none;
   }
 }
@@ -3514,7 +2739,7 @@ td.matrixFirst {
   border: 1px solid var(--mk-weak);
   border-radius: 999px;
   font-size: 12.5px;
-  color: var(--mk-weak);
+  color: color-mix(in srgb, var(--mk-weak) 86%, var(--color-text));
 }
 .gradeWords {
   margin: 0;
@@ -3530,7 +2755,7 @@ td.matrixFirst {
   padding: 0 8px;
   border: 1px solid var(--color-divider);
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.7;
   color: var(--muted-72);
 }
@@ -3572,7 +2797,7 @@ td.matrixFirst {
   padding: 0 8px;
   border: 1px solid var(--who);
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 12.5px;
   background: color-mix(in srgb, var(--who) 18%, transparent);
 }
 
@@ -3596,14 +2821,14 @@ td.matrixFirst {
   border-radius: 999px;
   background: color-mix(in srgb, var(--mk-weak) 10%, transparent);
   font-family: var(--font-heading);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.7;
-  color: var(--mk-weak);
+  color: color-mix(in srgb, var(--mk-weak) 86%, var(--color-text));
   cursor: pointer;
   vertical-align: middle;
 }
 .weakPop {
-  max-width: min(420px, 90vw);
+  max-width: min(420px, 90cqi);
   padding: 14px 16px;
   border: 1px solid var(--mk-weak);
   border-radius: var(--radius-md);
@@ -3612,27 +2837,6 @@ td.matrixFirst {
 }
 .weakPop::backdrop {
   background: color-mix(in srgb, #000 30%, transparent);
-}
-
-/* ── the lamp along the page's edge ──────────────────────────────────── */
-
-.page {
-  position: relative;
-  timeline-scope: --study;
-}
-.scroller {
-  scroll-timeline: --study block;
-}
-.lampThread {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  z-index: 5;
-  width: 3px;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--mk-gold) 20%, transparent), var(--mk-gold));
-  transform: scaleY(0);
-  transform-origin: top;
-  pointer-events: none;
 }
 
 /* Everything here is driven by the scroll or the swipe itself, on opacity and
@@ -3650,13 +2854,10 @@ td.matrixFirst {
       animation-timeline: view();
       animation-range: entry 0% entry 28%;
     }
-    .openNum {
-      animation: numDrift linear both;
+    .sectionHead::after {
+      animation: ruleLit linear both;
       animation-timeline: view();
-    }
-    .openArabic {
-      animation: arabicDrift linear both;
-      animation-timeline: view();
+      animation-range: entry 10% cover 34%;
     }
     .diffView {
       animation: viewLit linear both;
@@ -3664,10 +2865,11 @@ td.matrixFirst {
       animation-range: entry 0% entry 40%;
       animation-delay: calc(var(--i, 1) * 8ms);
     }
-    .lampThread {
-      animation: threadGrow linear both;
-      animation-timeline: --study;
-    }
+  }
+}
+@keyframes ruleLit {
+  from {
+    transform: scaleX(0);
   }
 }
 @keyframes deckSwing {
@@ -3690,22 +2892,6 @@ td.matrixFirst {
     transform: none;
   }
 }
-@keyframes numDrift {
-  from {
-    transform: translateY(46px);
-  }
-  to {
-    transform: translateY(-46px);
-  }
-}
-@keyframes arabicDrift {
-  from {
-    transform: translateY(-20px) scale(0.96);
-  }
-  to {
-    transform: translateY(20px) scale(1.04);
-  }
-}
 @keyframes viewLit {
   from {
     opacity: 0;
@@ -3714,11 +2900,6 @@ td.matrixFirst {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes threadGrow {
-  to {
-    transform: scaleY(1);
   }
 }
 
@@ -3731,7 +2912,7 @@ td.matrixFirst {
   }
 }
 
-@media (max-width: 720px) {
+@container (max-width: 600px) {
   /* A question's views turn too on a phone, so that five of them are not a column. */
   .diffViews {
     display: flex;
@@ -3749,7 +2930,7 @@ td.matrixFirst {
   }
 }
 
-@media (max-width: 900px) {
+@container (max-width: 700px) {
   .tier {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;

@@ -1,6 +1,6 @@
 # The ayah study — where things stand
 
-The page from the Āyat al-Kursī handoff, at `/ayah/?v=2:255`, for all 6,236
+The page from the Āyat al-Kursī handoff, now the rooms **The words** and **Go deeper** of `/tafsir/?v=2:255`, for all 6,236
 ayat. This sheet is what you have to look at and rule on. The section letters
 are for answering by, and will not move.
 

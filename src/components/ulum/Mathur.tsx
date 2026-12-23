@@ -9,6 +9,7 @@ import { book } from "@/lib/ulum/books";
 import { fetchSahih, type Collection, type SahihItem } from "@/lib/ulum/corpus";
 import { noteGrade, weakOf } from "@/lib/ulum/grades";
 import { readDurr, readReports, readTabari, type Report } from "@/lib/ulum/read";
+import { tafsirHref } from "@/lib/tafsirHref";
 import { useLocale, type MessageKey } from "@/lib/i18n";
 import { BookText, Chapter, Cite, Deck, Leaves, Line, Silent } from "./Chapter";
 import { ar, local, useBook, useNear, type Read, type StudyCtx } from "./study";
@@ -295,7 +296,7 @@ export function Mathur({ ctx }: { ctx: StudyCtx }) {
           items={xref.list.slice(0, 6).map((l) => (
             <div key={l.key} className={styles.tierItem}>
               <div className={styles.tierItemHead}>
-                <Link href={`/ayah/?v=${l.key}`} className={styles.tierWho}>
+                <Link href={tafsirHref({ v: l.key, room: "deep" })} className={styles.tierWho}>
                   {l.key}
                 </Link>
                 <span className={styles.tierScope}>{t("ulum.tier.brought", { count: l.works.length })}</span>
@@ -388,7 +389,7 @@ export function Mathur({ ctx }: { ctx: StudyCtx }) {
   ];
 
   return (
-    <Chapter id="mathur" num="07" kicker={t("ulum.k.mathur")} title={t("ulum.t.mathur")} sub={t("ulum.s.mathur")} arabic="التفسير بالمأثور" ctx={ctx} innerRef={ref}>
+    <Chapter id="mathur" term={t("ulum.t.mathur")} sub={t("ulum.s.mathur")} arabic="التفسير بالمأثور" ctx={ctx} innerRef={ref}>
       <div className={styles.mathurBar}>
         <span className={styles.prose}>
           {whole ? t("ulum.mathur.whole", { count: inAyah }) : t("ulum.mathur.sentence", { n: num(sentence.n), count: inAyah })}

@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import { isCompound, readGrammar, sayPos } from "@/lib/quran/morphology";
-import { spelledClass, stemOf, tags, toServed } from "@/lib/ulum/corpus";
+import { stemOf } from "@/lib/ulum/corpus";
 import { readDarwish, waznOf, type Jadwal } from "@/lib/ulum/read";
 import { bare } from "@/lib/ulum/skeleton";
 import { useLocale } from "@/lib/i18n";
@@ -11,15 +10,13 @@ import { on, useBook, useNear, type Read, type StudyCtx } from "./study";
 import styles from "./AyahStudy.module.css";
 
 /**
- * 02 · Ṣarf — how the word is built, weighed and changed.
+ * Ṣarf — how the word is weighed and changed.
  *
- * The parts of the word and their grammar are the corpus's. The pattern it is
+ * What the word is built of is its own section (study/WordSections). The pattern it is
  * weighed by, and the original form it came from, are al-Ṣāfī's where he gives
  * them («وزنه فيعول», «أصله قيووم») — or Darwīsh's — and the scale is drawn only
  * from a pattern a book gave. A word no book weighs is not weighed here.
  */
-
-const ROLE_KEY = { prefix: "study.role.prefix", stem: "study.role.stem", suffix: "study.role.suffix" } as const;
 
 /** «وأصله «قيووم»», «أصله يؤأمنون» — the original form, as the book writes it. */
 function aslOf(text: string): string | null {
@@ -48,7 +45,7 @@ function scale(pattern: string, root: string) {
 }
 
 export function Sarf({ ctx, jd }: { ctx: StudyCtx; jd: { j: Jadwal; read: Read } | null }) {
-  const { t, grammar } = useLocale();
+  const { t } = useLocale();
   const ref = useRef<HTMLElement>(null);
   const near = useNear(ref);
   const { cur } = ctx;
@@ -65,53 +62,11 @@ export function Sarf({ ctx, jd }: { ctx: StudyCtx; jd: { j: Jadwal; read: Read }
   const aslFrom = sarfNote && aslOf(sarfNote.text) ? "aljadwal" : "iraab-aldarweesh";
   const cells = pattern && cur.root ? scale(pattern, cur.root) : null;
 
-  const grammars = cur.segs.map((s) => readGrammar(toServed(s), spelledClass(s), grammar));
   const stem = stemOf(cur.segs);
-  const stemGrammar = stem ? readGrammar(toServed(stem), spelledClass(stem), grammar) : null;
-  const compound = isCompound(grammars);
   const RADICAL = [t("ulum.radical1"), t("ulum.radical2"), t("ulum.radical3")];
 
   return (
-    <Chapter id="sarf" num="02" kicker={t("ulum.k.sarf")} title={t("ulum.t.sarf")} sub={t("ulum.s.sarf")} arabic="الصرف" ctx={ctx} innerRef={ref}>
-      <Block kicker={t("ulum.exploded.kicker")} title={t("ulum.exploded.title")}>
-        <div className={`${styles.exploded} ${lit && compound ? styles.explodedOpen : ""}`} dir="rtl">
-          {cur.segs.map((s, k) => {
-            const g = grammars[k];
-            const role = tags(s[2]).includes("PREF") ? "prefix" : tags(s[2]).includes("SUFF") ? "suffix" : "stem";
-            return (
-              <div key={k} className={styles.seg} data-role={role}>
-                <div className={styles.segForm} lang="ar">
-                  {s[0]}
-                </div>
-                <div className={styles.segDrop} />
-                <div className={styles.segDot} />
-                <div className={styles.segLabel} dir="ltr">
-                  {sayPos(toServed(s), spelledClass(s), grammar)}
-                </div>
-                <div className={styles.segRole} dir="ltr">
-                  {t(ROLE_KEY[role])}
-                  {g.lemma && role === "stem" ? (
-                    <span lang="ar" className={styles.segLemma}>
-                      {" "}
-                      · {g.lemma}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        {stemGrammar && stemGrammar.traits.length > 0 && (
-          <div className={styles.traits}>
-            {stemGrammar.traits.map((x) => (
-              <span key={x} className={styles.trait}>
-                {x}
-              </span>
-            ))}
-          </div>
-        )}
-      </Block>
-
+    <Chapter id="sarf" term={t("ulum.t.sarf")} sub={t("ulum.s.sarf")} arabic="الصرف" ctx={ctx} innerRef={ref}>
       <Block kicker={t("ulum.scale.kicker")} title={t("ulum.scale.title")}>
         {cells ? (
           <div className={styles.mizan}>

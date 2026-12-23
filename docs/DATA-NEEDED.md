@@ -339,7 +339,7 @@ the muṣḥaf, and prints the classical lexicon entries for that root — Arabi
 first, translation under it, each under its author's own name and death date.
 
 **And a page for reading it on.** A panel beside the text is the wrong shape for
-several thousand words of Ibn Manẓūr, so `/study/?w=1:2:3` gives one word the
+several thousand words of Ibn Manẓūr, so `/tafsir/?v=1:2&in=words&word=3` gives one word the
 whole screen: the ayah it stands in with the word marked, the segments set apart
 and colour-keyed by role, the root with its figures and every lemma grown from
 it, every ayah the root occurs in with the carrying words marked, all the

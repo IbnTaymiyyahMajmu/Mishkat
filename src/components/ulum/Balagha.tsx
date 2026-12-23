@@ -48,7 +48,7 @@ export function Balagha({ ctx, jd }: { ctx: StudyCtx; jd: { j: Jadwal; read: Rea
   const unnamed = figures.filter((f) => !f.d.name);
 
   return (
-    <Chapter id="balagha" num="04" kicker={t("ulum.k.balagha")} title={t("ulum.t.balagha")} sub={t("ulum.s.balagha")} arabic="البلاغة" ctx={ctx} innerRef={ref}>
+    <Chapter id="balagha" term={t("ulum.t.balagha")} sub={t("ulum.s.balagha")} arabic="البلاغة" ctx={ctx} innerRef={ref}>
       {named.length ? (
         named.map(({ d, id, read }, k) => {
           const spans = d.at.map((p) => local(p, read, n)).filter((x): x is { from: number; to: number } => !!x);
