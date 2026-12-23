@@ -231,6 +231,12 @@ export function belongs(r: Remark, read: Read, n: number): boolean {
   return !r.at && !!read.p && read.p.from === read.p.to;
 }
 
+/**
+ * A word by itself, without the pause mark the muṣḥaf sets after it: the mark
+ * belongs to the line, and beside a word standing alone it is a stray letter.
+ */
+export const alone = (word: string) => word.replace(/\s+[\u06D6-\u06DE\u06E9]+/g, "").trim();
+
 // ── small things said often ─────────────────────────────────────────────────
 
 const ARABIC = "٠١٢٣٤٥٦٧٨٩";

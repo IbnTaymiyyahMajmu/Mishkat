@@ -21,12 +21,12 @@ function titleFor(pathname: string, t: Translate, arabicNames: boolean): string 
     return page(read[2] ? t("title.mushaf", { surah: name }) : `${name} · ${t("common.surahN", { n })}`);
   }
   if (pathname.startsWith("/surahs")) return page(t("title.surahs"));
-  if (pathname.startsWith("/tafsir")) return page(t("nav.tafsir"));
+  // The study of an ayah and of a word are rooms of the tafsir page, and their
+  // old addresses only lead there.
+  if (/^\/(tafsir|ayah|study)/.test(pathname)) return page(t("nav.tafsir"));
   if (pathname.startsWith("/notes")) return page(t("notes.title"));
   if (pathname.startsWith("/bookmarks")) return page(t("bookmarks.title"));
   if (pathname.startsWith("/settings")) return page(t("settings.title"));
-  if (pathname.startsWith("/study")) return page(t("title.study"));
-  if (pathname.startsWith("/ayah")) return page(t("ulum.open"));
   if (pathname.startsWith("/questions")) return page(t("q.title"));
   if (pathname.startsWith("/plan")) return page(t("plan.title"));
   if (pathname.startsWith("/hifz")) return page(t("hifz.title"));

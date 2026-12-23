@@ -216,9 +216,28 @@ ayah last being read. And each ayah has a **Tafsir →** under its translation. 
 the panel beside the text on the work last being read, with the others kept to
 hand as tabs and the whole library behind one button. Next and previous move
 the panel and the text together, stepping past a run of ayat the author took
-as one. For reading at length, `/tafsir/?v=2:255` gives the passage a page: the
-ayah at its head, a measure to read in, the text at a size the reader sets, the
-library down the side, and any second work set beside the first.
+as one. For reading at length, `/tafsir/?v=2:255` gives the ayah a page.
+
+*The tafsir page.* The ayah stands at its head, and under it three doors to
+three rooms. **Tafsir** is what the scholars said: one work read at length with
+the library down the side, two or three compared with where they differ and who
+wrote when, or the whole library. **The words** (`&in=words&word=7`) is any
+word of the ayah, reached by touching it: what it means there, the lexicons, its
+parts, its root and everywhere the root occurs, its form, grammar, rhetoric and
+readings. **Go deeper** (`&in=deep`) is its occasion, the transmitted reports,
+its rulings, its connections and what to draw from it. The words and the deeper
+study were two pages of their own, `/study/` and `/ayah/`; those addresses still
+open, on the same word or ayah in the room that has it now. `lib/tafsirHref.ts`
+is where every link to the page is made.
+
+*The light on it.* A pierced lamp hangs above the ayah, out of sight, and throws
+its star lattice on the wall behind: `components/tafsir/light/`. It is drawn
+with WebGPU, with WebGL 2 where there is none, and where there is neither the
+stylesheet's glow is all there is. The lattice is one drawing with one angle in
+it, and the angle is the room's. Behind the text the light is capped, and no
+dust is drawn at all, since a speck beside an Arabic letter could be taken for a
+dot. It rests when it is out of sight, when nobody has touched the page for a
+while, and wherever the reader has asked for less motion.
 
 *How it is set.* The Qurʾan being commented on is in the accent, so the phrase
 under discussion is found before the discussion of it. The editors' footnotes
@@ -295,12 +314,12 @@ page read in either direction.
 
 ## The ayah study
 
-`/ayah/?v=2:255` takes any one ayah through its sciences, chapter by chapter:
-its words and roots, their forms, its grammar, its rhetoric, its readings, its
-occasion, the transmitted reports, the commentators side by side, its rulings,
-where the muṣḥaf says it again, and what is to be drawn from it. It opens from
-the word panel in the reader, the muṣḥaf's ayah bar, the tafsir page and the word
-study page.
+The rooms **The words** and **Go deeper** of the tafsir page take any one ayah
+through its sciences, section by section: its words and roots, their forms, its
+grammar, its rhetoric, its readings, its occasion, the transmitted reports, its
+rulings, where the muṣḥaf says it again, and what is to be drawn from it; the
+commentators side by side are under **Compare**. They open from the word panel
+in the reader, the hadith pages, and the doors of the tafsir page itself.
 
 *What it stands on.* Nothing on the page is the site's own claim about the ayah.
 Each chapter is the books of that science, in their Arabic, under their names,

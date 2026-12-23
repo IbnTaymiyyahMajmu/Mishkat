@@ -1,0 +1,299 @@
+/* The three doors under the ayah, the same three small in the bar, and the
+   ways on at the foot of a room. */
+
+.doors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 940px;
+  margin: 24px auto 0;
+}
+.door {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 12px 18px 12px 14px;
+  background: linear-gradient(color-mix(in srgb, var(--mk-gold) 9%, transparent), transparent) var(--color-bg);
+  border: 1px solid color-mix(in srgb, var(--mk-gold) 26%, var(--color-divider));
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  text-align: start;
+  color: var(--color-text);
+  font-family: inherit;
+  transition: border-color 200ms ease, transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.door:hover {
+  border-color: color-mix(in srgb, var(--mk-gold) 70%, transparent);
+  transform: translateY(-2px);
+}
+.door:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.door[aria-current] {
+  border-color: var(--mk-gold);
+}
+/* The light of the lit door on the wall about it. Its own box, so that turning
+   it up and down is one layer's opacity. */
+.door::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 34px -4px color-mix(in srgb, var(--mk-gold) 50%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms ease;
+}
+.door[aria-current]::after {
+  opacity: 1;
+}
+.door:active {
+  transform: scale(0.985);
+}
+.arch {
+  position: relative;
+  flex: none;
+  width: 46px;
+}
+.arch svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.archLine {
+  stroke: color-mix(in srgb, var(--mk-gold) 75%, transparent);
+  stroke-width: 1.2;
+}
+.sign {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+}
+.lamp {
+  fill: color-mix(in srgb, var(--mk-gold) 35%, transparent);
+  transition: fill 300ms ease;
+}
+.door[aria-current] .lamp {
+  fill: var(--mk-gold);
+}
+/* The light of the lamp in the door the reader has gone through: a box of its
+   own, so that lighting it is the compositor's work. */
+.glow {
+  position: absolute;
+  inset: 3px 3px 2px;
+  border-radius: 50% 50% 4px 4px / 48% 48% 4px 4px;
+  background: radial-gradient(90% 70% at 50% 24%, color-mix(in srgb, var(--mk-gold) 62%, transparent), color-mix(in srgb, var(--mk-gold) 12%, transparent) 70%, transparent);
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+.door:hover .glow {
+  opacity: 0.45;
+}
+.door[aria-current] .glow {
+  opacity: 1;
+  animation: flame 5.5s ease-in-out 600ms infinite;
+}
+/* A flame is never quite still. */
+@keyframes flame {
+  0%, 100% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 0.78;
+  }
+  55% {
+    opacity: 0.94;
+  }
+  72% {
+    opacity: 0.72;
+  }
+}
+.doorText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.doorName {
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 20px;
+  line-height: 1.2;
+}
+.door[aria-current] .doorName {
+  color: var(--color-accent-800);
+}
+.doorSub {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--muted-72);
+}
+
+/* — in the bar — */
+
+.segments {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  border: 1px solid var(--color-divider);
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 200ms ease, transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.segments[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+.segLight {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  inset-inline-start: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:global(html[dir="rtl"]) .segLight {
+  transform: translateX(calc(var(--at) * -100%));
+}
+.segment {
+  position: relative;
+  min-height: 30px;
+  padding: 0 16px;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--muted-72);
+}
+.segment[aria-current] {
+  color: var(--color-accent-800);
+}
+.segment:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* — at the foot of a room — */
+
+.onward {
+  max-width: 900px;
+  margin: 64px auto 0;
+}
+.onwardTitle {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--muted-72);
+}
+.onwardCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+.onwardCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: linear-gradient(color-mix(in srgb, var(--mk-gold) 7%, transparent), transparent);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  text-align: start;
+  color: var(--color-text);
+  font-family: inherit;
+  transition: border-color 200ms ease, background 200ms ease;
+}
+.onwardCard:hover {
+  border-color: var(--mk-gold);
+  background: color-mix(in srgb, var(--color-accent) 6%, transparent);
+}
+.onwardCard:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.onwardName {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 17.5px;
+  line-height: 1.3;
+}
+.onwardName span {
+  color: var(--color-accent);
+}
+.onwardSub {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted-72);
+}
+
+@media (max-width: 760px) {
+  .doors {
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .door {
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 6px 11px;
+    text-align: center;
+  }
+  .arch {
+    width: 38px;
+  }
+  .doorName {
+    font-size: 15.5px;
+  }
+  .doorSub {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .segments {
+    display: none;
+  }
+  .segments[data-shown] {
+    display: grid;
+  }
+  .segment {
+    padding: 0 6px;
+    font-size: 13.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door,
+  .door::after,
+  .segments,
+  .segLight,
+  .glow {
+    transition: none;
+  }
+  .door:hover {
+    transform: none;
+  }
+  .door[aria-current] .glow {
+    animation: none;
+  }
+}

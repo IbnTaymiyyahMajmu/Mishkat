@@ -5,14 +5,15 @@ import { book, file } from "@/lib/ulum/books";
 import { quotedIn } from "@/lib/ulum/read";
 import { readTabariViews } from "@/lib/ulum/views";
 import { useLocale } from "@/lib/i18n";
-import { Block, BookText, Chapter, Cite, Deck, Silent } from "./Chapter";
+import { Block, BookText, Cite, Deck, Section, Silent } from "./Chapter";
 import { ar, local, paras, useBook, useNear, type Read, type StudyCtx } from "./study";
 import { Differences, useViews } from "./Views";
 import { whoStyle } from "./who";
 import styles from "./AyahStudy.module.css";
 
 /**
- * 08 · The mufassirūn — eleven centuries, side by side, sentence by sentence.
+ * The mufassirūn — eleven centuries, side by side, sentence by sentence: what the
+ * tafsir page's comparison sets under the works themselves.
  *
  * Where the scholars differ comes first, as al-Ṭabarī and Ibn al-Jawzī record it,
  * with al-Samʿānī, al-Qurṭubī and al-Shinqīṭī where they list views too: what they
@@ -73,10 +74,10 @@ const words = (lines: string[]) => lines.join(" ").replace(/\[\[[\s\S]*?\]\]/g, 
 
 export function Mufassirun({ ctx }: { ctx: StudyCtx }) {
   const { t, n: num } = useLocale();
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const near = useNear(ref);
   const { sentence, sentences } = ctx;
-  const lit = ctx.seen("mufassirun");
+  const lit = (ctx.seen("eras") || ctx.seen("sentences"));
   const [chosen, setChosen] = useState<string[]>(DEFAULT);
 
   const tabari = useBook("tabari", ctx, near);
@@ -142,31 +143,8 @@ export function Mufassirun({ ctx }: { ctx: StudyCtx }) {
   const X = (d: number) => 4 + ((d - 100) / (1450 - 100)) * 92;
 
   return (
-    <Chapter
-      id="mufassirun"
-      num="08"
-      kicker={t("ulum.k.mufassirun")}
-      title={t("ulum.t.mufassirun")}
-      sub={t("ulum.s.mufassirun")}
-      arabic="أقوال المفسرين"
-      ctx={ctx}
-      innerRef={ref}
-    >
-      <div className={styles.question}>
-        <div className={styles.kicker}>{t("ulum.muf.sentence", { n: num(sentence.n), all: num(sentences.length) })}</div>
-        <div className={styles.questionAr} lang="ar" dir="rtl">
-          {ctx.words
-            .filter((w) => w.j === sentence.n)
-            .map((w) => w.ar)
-            .join(" ")}
-        </div>
-        <p className={styles.prose}>{t("ulum.muf.ask")}</p>
-      </div>
-
-      <Block
-        kicker={t("ulum.diff.kicker")}
-        title={t("ulum.diff.title", { count: viewCount })}
-      >
+    <div className={styles.page} ref={ref}>
+      <Section id="differ" sub={viewCount ? t("ulum.diff.title", { count: viewCount }) : undefined}>
         {viewCount ? (
           <>
             <p className={styles.fromBook}>{t("ulum.diff.note")}</p>
@@ -184,9 +162,9 @@ export function Mufassirun({ ctx }: { ctx: StudyCtx }) {
         ) : (
           <Silent>{tabari.loading || zad.loading ? t("ulum.loading") : t("ulum.diff.none")}</Silent>
         )}
-      </Block>
+      </Section>
 
-      <Block kicker={t("ulum.era.kicker")} title={t("ulum.era.title")} aside={<span className={styles.blockNote}>{t("ulum.era.tap")}</span>}>
+      <Section id="eras" sub={`${t("ulum.era.title")} · ${t("ulum.era.tap")}`}>
         {nodes.length ? (
           <div className={styles.eraScroll}>
             <div className={`${styles.era} ${lit ? styles.eraDrawn : ""}`} style={{ minWidth: `${nodes.length * 104}px` }}>
@@ -243,7 +221,19 @@ export function Mufassirun({ ctx }: { ctx: StudyCtx }) {
         ) : (
           <Silent>{measure ? t("ulum.era.none") : t("ulum.loading")}</Silent>
         )}
-      </Block>
+      </Section>
+
+      <Section id="sentences">
+      <div className={styles.question}>
+        <div className={styles.kicker}>{t("ulum.muf.sentence", { n: num(sentence.n), all: num(sentences.length) })}</div>
+        <div className={styles.questionAr} lang="ar" dir="rtl">
+          {ctx.words
+            .filter((w) => w.j === sentence.n)
+            .map((w) => w.ar)
+            .join(" ")}
+        </div>
+        <p className={styles.prose}>{t("ulum.muf.ask")}</p>
+      </div>
 
       <Block kicker={t("ulum.matrix.kicker")} title={t("ulum.matrix.title")}>
         <div className={styles.matrixScroll}>
@@ -342,6 +332,7 @@ export function Mufassirun({ ctx }: { ctx: StudyCtx }) {
           })}
         />
       </Block>
-    </Chapter>
+      </Section>
+    </div>
   );
 }

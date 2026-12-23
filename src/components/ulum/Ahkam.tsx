@@ -39,7 +39,7 @@ export function Ahkam({ ctx }: { ctx: StudyCtx }) {
   const loading = [...schools, ...later].some((r) => r.loading) || places.loading;
 
   return (
-    <Chapter id="ahkam" num="09" kicker={t("ulum.k.ahkam")} title={t("ulum.t.ahkam")} sub={t("ulum.s.ahkam")} arabic="الأحكام" ctx={ctx} innerRef={ref}>
+    <Chapter id="ahkam" term={t("ulum.t.ahkam")} sub={t("ulum.s.ahkam")} arabic="الأحكام" ctx={ctx} innerRef={ref}>
       {!any && !loading ? (
         <div className={styles.two}>
           <div className={styles.bigLine}>{t("ulum.ahkam.none")}</div>

@@ -1,192 +1,17 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   One word, given a page.
-
-   Two columns: a rail that says where you are and lets you jump, and a reading
-   measure narrow enough to actually read a few thousand words of Ibn Manẓūr in.
-   Below 1080px the rail lies down across the top and the measure takes the
-   width.
-
-   ── on the colour coding ────────────────────────────────────────────────
-   Three roles — prefix, stem, suffix — and every one of them is marked three
-   ways: by colour, by the shape of the underline beneath it, and by a chip
-   that says the word. Colour is never the only channel, so the coding survives
-   both a colour-blind reader and a monochrome print.
-
-   The colours are mixed from `--mk-gold` and `--color-text`, which are the two
-   primitives every reading light redefines. That is what keeps the key legible
-   on paper at noon and on near-black at night without a second set of values.
+   A word's sections that rest on the corpus and the lexicons: what it is made
+   of, the ayat that carry its root, the lexicons' entries, its sisters. The
+   sections' own headings, and everything around them, are AyahStudy.module.css;
+   and as there, narrow and wide are asked of the column and not the window.
    ══════════════════════════════════════════════════════════════════════════ */
 
-.layout {
-  --role-stem: var(--color-accent);
-  --role-prefix: color-mix(in srgb, var(--color-text) 56%, transparent);
-  --role-suffix: color-mix(in srgb, var(--mk-gold) 52%, var(--color-text));
+.quiet { margin: 0 0 8px; font-size: 14px; color: var(--muted-62); }
 
-  display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
-  gap: 52px;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 38px 32px 140px;
-}
-
-.body { min-width: 0; max-width: 720px; }
-
-/* ── the rail ─────────────────────────────────────────────────────────── */
-
-.rail { position: relative; }
-
-.railInner {
-  position: sticky;
-  top: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.railLink {
-  display: block;
-  padding: 5px 12px;
-  border-inline-start: 2px solid var(--color-divider);
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--muted-55);
-  text-decoration: none;
-  transition: color 0.15s, border-color 0.15s;
-}
-.railLink:hover { color: var(--color-text); }
-
-.railSub {
-  padding-inline-start: 22px;
-  font-size: 11.5px;
-  color: var(--muted-45);
-}
-
-.railOn {
-  color: var(--color-accent);
-  border-inline-start-color: var(--color-accent);
-}
-
-/* ── the head ─────────────────────────────────────────────────────────── */
-
-.head {
-  scroll-margin-top: 20px;
-  text-align: center;
-  padding-bottom: 30px;
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.back {
-  display: inline-block;
-  margin-bottom: 26px;
-  font-family: var(--font-heading);
-  font-size: 12.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-}
-
-.headword {
-  font-family: var(--font-amiri-quran), serif;
-  font-size: clamp(56px, 11vw, 96px);
-  line-height: 1.75;
-  padding-bottom: var(--quran-descender-pad);
-}
-
-.headTranslit {
-  font-style: italic;
-  font-size: 19px;
-  color: var(--muted-62);
-}
-
-.headGloss {
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 30px;
-  line-height: 1.3;
-  margin-top: 8px;
-}
-
-.headWhere {
-  margin-top: 14px;
-  font-size: 11.5px;
-  letter-spacing: 0.05em;
-  color: var(--muted-45);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── the ayah it stands in ────────────────────────────────────────────── */
-
-.context {
-  margin-top: 30px;
-  padding: 22px 24px;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-text) 2.5%, transparent);
-}
-
-.contextArabic {
-  margin: 12px 0 0;
-  font-family: var(--font-amiri-quran), serif;
-  font-size: 27px;
-  line-height: 2.15;
-  text-align: right;
-  padding-bottom: var(--quran-descender-pad);
-}
-
-/* The word this page is about, wherever it turns up in an ayah. */
 .here {
-  color: var(--color-accent);
+  color: color-mix(in srgb, var(--color-accent) 84%, var(--color-text));
   background: color-mix(in srgb, var(--color-accent) 13%, transparent);
   border-radius: 3px;
   padding: 0 2px;
-}
-
-.contextEnglish {
-  margin: 16px 0 0;
-  font-size: 14.5px;
-  line-height: 1.85;
-  color: var(--muted-88);
-}
-
-.credit {
-  margin-top: 8px;
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-family: var(--font-heading);
-  color: var(--muted-45);
-}
-
-/* ── sections ─────────────────────────────────────────────────────────── */
-
-.section {
-  margin-top: 56px;
-  scroll-margin-top: 20px;
-}
-
-.h2 {
-  font-size: 27px;
-  line-height: 1.3;
-  margin: 0 0 14px;
-  padding-bottom: 11px;
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.lede {
-  margin: 0 0 20px;
-  font-size: 13.5px;
-  line-height: 1.85;
-  color: var(--muted-62);
-}
-
-.quiet { margin: 0 0 8px; font-size: 13px; color: var(--muted-55); }
-
-.footnote {
-  margin-top: 16px;
-  font-size: 11.5px;
-  line-height: 1.75;
-  color: var(--muted-45);
 }
 
 /* ── the word split into its pieces ───────────────────────────────────── */
@@ -230,8 +55,8 @@
   flex-wrap: wrap;
   gap: 8px 20px;
   margin-top: 14px;
-  font-size: 11.5px;
-  color: var(--muted-55);
+  font-size: 12.5px;
+  color: var(--muted-62);
 }
 .legendItem { display: inline-flex; align-items: center; gap: 7px; }
 
@@ -250,7 +75,6 @@
   display: flex;
   gap: 22px;
   align-items: flex-start;
-  margin-top: 14px;
   padding: 16px 20px;
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-md);
@@ -286,12 +110,10 @@
 }
 
 .segRole {
-  font-size: 9.5px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 12px;
   font-family: var(--font-heading);
-  padding: 2px 7px;
-  border-radius: 2px;
+  padding: 1px 9px;
+  border-radius: 999px;
   border: 1px solid currentColor;
   white-space: nowrap;
 }
@@ -307,9 +129,7 @@
   align-items: baseline;
 }
 .segStem dt {
-  font-size: 9.5px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 12.5px;
   font-family: var(--font-heading);
   color: var(--muted-45);
 }
@@ -325,87 +145,12 @@
 }
 
 .trait {
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.5;
   padding: 3px 9px;
   border: 1px solid var(--color-divider);
   border-radius: 3px;
   color: var(--muted-62);
-}
-
-/* ── the root ─────────────────────────────────────────────────────────── */
-
-.rootBlock {
-  text-align: center;
-  padding: 26px 20px 22px;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-lg);
-}
-
-.rootArabic {
-  font-family: var(--font-amiri), serif;
-  font-size: clamp(48px, 9vw, 68px);
-  line-height: 1.55;
-  letter-spacing: 0.1em;
-  color: var(--color-accent);
-  padding-bottom: var(--quran-descender-pad);
-}
-
-.rootRoman {
-  font-style: italic;
-  font-size: 16px;
-  letter-spacing: 0.1em;
-  color: var(--muted-55);
-}
-
-.figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-  gap: 1px;
-  margin-top: 22px;
-  background: var(--color-divider);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.figure {
-  background: var(--color-bg);
-  padding: 16px 12px;
-  text-align: center;
-}
-
-.figureN {
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 30px;
-  line-height: 1.1;
-  color: var(--color-accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.figureLabel {
-  margin-top: 5px;
-  font-size: 10.5px;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  color: var(--muted-55);
-}
-
-.lemmas { display: flex; flex-wrap: wrap; gap: 7px; }
-
-.lemmaChip {
-  font-family: var(--font-amiri), serif;
-  font-size: 21px;
-  line-height: 1.9;
-  padding: 1px 12px;
-  border: 1px solid var(--color-divider);
-  border-radius: 3px;
-}
-.lemmaOn {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 9%, transparent);
 }
 
 /* ── where it occurs ──────────────────────────────────────────────────── */
@@ -421,8 +166,7 @@
 
 .occKey {
   display: block;
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
+  font-size: 13px;
   font-family: var(--font-heading);
   color: var(--color-accent);
   font-variant-numeric: tabular-nums;
@@ -435,25 +179,24 @@
   font-size: 22px;
   line-height: 2.05;
   text-align: right;
+  color: var(--mk-quran);
   padding-bottom: var(--quran-descender-pad);
 }
 
 .occEnglish {
   display: block;
   margin-top: 5px;
-  font-size: 12.5px;
-  line-height: 1.7;
-  color: var(--muted-55);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted-72);
 }
 
 /* ── a lexicon entry ──────────────────────────────────────────────────── */
 
 .work {
-  margin-top: 16px;
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-md);
   overflow: hidden;
-  scroll-margin-top: 20px;
 }
 
 .workHead {
@@ -491,52 +234,66 @@
 }
 
 .workBy {
-  display: block;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted-55);
 }
 
 .tag {
   display: inline-block;
-  margin-inline-start: 9px;
-  padding: 1px 7px;
-  border-radius: 2px;
-  font-size: 9.5px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
   font-family: var(--font-heading);
   color: var(--color-accent);
   border: 1px solid var(--color-divider);
 }
 
-.workState {
-  display: block;
-  margin-top: 9px;
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-family: var(--font-heading);
-  color: var(--color-accent);
-}
+.workChevron,
+.workChevronUp { margin-inline-start: auto; color: var(--color-accent); transition: transform 200ms ease; }
+.workChevronUp { transform: rotate(180deg); }
 
 .workBody { padding: 22px 22px 18px; }
 
 /* The entry itself, set to be read rather than skimmed: a long measure, open
    leading, and the Arabic a size you can follow unvowelled. */
-.entryArabic {
-  margin: 12px 0 0;
-  font-family: var(--font-amiri), serif;
-  font-size: 24px;
-  line-height: 2.35;
-  text-align: justify;
-  padding-bottom: var(--quran-descender-pad);
+.entryKicker {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--color-accent);
+}
+.workBody > * + .entryKicker { margin-top: 26px; }
+
+/* A long entry opens on its beginning, and says that it runs on. */
+.proseFolded {
+  max-height: 15em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.proseMore {
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-weight: var(--font-heading-weight);
+  font-size: 14px;
+  color: var(--color-accent);
 }
 
 .entryPara {
   margin: 0 0 13px;
-  font-size: 14.5px;
-  line-height: 1.9;
+  max-width: 72ch;
+  font-size: 15.5px;
+  line-height: 1.8;
   color: var(--muted-88);
 }
 
@@ -569,9 +326,7 @@
 }
 
 .out {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13px;
   font-family: var(--font-heading);
   text-decoration: none;
   white-space: nowrap;
@@ -592,11 +347,11 @@
 
 .cogWord { font-size: 18px; line-height: 1.6; }
 
-.cogLang { font-size: 12px; color: var(--muted-62); text-align: end; }
-.cogFamily { display: block; font-size: 10px; color: var(--muted-45); }
+.cogLang { font-size: 13px; color: var(--muted-62); text-align: end; }
+.cogFamily { display: block; font-size: 12.5px; color: var(--muted-62); }
 
 .cogWhen {
-  font-size: 10.5px;
+  font-size: 12.5px;
   color: var(--muted-45);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -611,82 +366,19 @@
   color: var(--muted-62);
 }
 
-/* ── sources ──────────────────────────────────────────────────────────── */
+.segs > * + *,
+.works > * + * { margin-top: 14px; }
+.split + .legend + *,
+.legend { margin-bottom: 18px; }
+.occs { margin-bottom: 18px; border-top: 1px solid var(--color-divider); }
 
-.sources {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px 22px;
-  margin: 0;
-  font-size: 13px;
-  align-items: baseline;
-}
-.sources dt {
-  font-size: 10px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  font-family: var(--font-heading);
-  color: var(--muted-45);
-  white-space: nowrap;
-}
-.sources dd { margin: 0; line-height: 1.7; color: var(--muted-88); }
+/* Each lexicon in its colour, as every other work on the page. */
+.work { border-inline-start: 3px solid var(--who, transparent); }
 
-/* ── nothing chosen ───────────────────────────────────────────────────── */
-
-.missingTitle { font-size: 38px; margin: 4px 0 14px; }
-.missingBody { font-size: 15px; line-height: 1.85; color: var(--muted-62); max-width: 46ch; }
-
-/* ── narrow ───────────────────────────────────────────────────────────── */
-
-@media (max-width: 1080px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    padding: 26px 22px 110px;
-  }
-
-  /* The rail lies down and scrolls sideways, which keeps the jumps without
-     spending a screen's height on them. Sub-entries are dropped: on a phone
-     the list of twelve lexicons is the section itself, one scroll below. */
-  .rail {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    margin: -26px -22px 24px;
-    padding: 10px 22px;
-    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
-    backdrop-filter: blur(9px);
-    border-bottom: 1px solid var(--color-divider);
-  }
-  .railInner {
-    position: static;
-    flex-direction: row;
-    gap: 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .railInner::-webkit-scrollbar { display: none; }
-  .railInner > :global(.kicker) { display: none; }
-  .railSub { display: none; }
-  .railLink {
-    border-inline-start: 0;
-    border-bottom: 2px solid transparent;
-    padding: 5px 2px;
-    white-space: nowrap;
-  }
-  .railOn { border-bottom-color: var(--color-accent); }
-
-  .body { max-width: none; }
+@container (max-width: 600px) {
   .seg { gap: 14px; padding: 14px 15px; }
   .segForm { font-size: 29px; min-width: 2.9em; }
   .workBody { padding: 18px 15px 15px; }
-  .entryArabic { font-size: 21px; line-height: 2.2; text-align: right; }
   .cog { grid-template-columns: minmax(0, 1fr) auto; }
   .cogWhen { grid-column: 2; }
-}
-
-/* Each lexicon in its colour, as on the ayah study. */
-.work {
-  border-inline-start: 3px solid var(--who, transparent);
-  padding-inline-start: 14px;
 }

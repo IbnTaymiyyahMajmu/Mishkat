@@ -5,34 +5,74 @@ import { book, bookUrl, credit } from "@/lib/ulum/books";
 import { labelsOf } from "@/lib/ulum/scholars";
 import { useLocale } from "@/lib/i18n";
 import { paras, type StudyCtx } from "./study";
+import type { SectionId } from "./sections";
 import { Marked } from "./Weak";
 import { whoStyle } from "./who";
 import styles from "./AyahStudy.module.css";
 
 /**
- * The parts every chapter of the ayah study is built from: its opening, its
+ * The parts every section of the study is built from: its heading, its
  * sub-headings, the line that names a book and where it was opened, and a
  * book's own words set as the book set them.
  */
 
 /** The chapters that rest on the books the app reads from the site. */
-const NEEDS_THE_BOOKS = new Set(["sarf", "nahw", "balagha", "qiraat"]);
+const NEEDS_THE_BOOKS = new Set<SectionId>(["sarf", "nahw", "balagha", "qiraat"]);
 
-export function Chapter({
+/**
+ * One section of the page: its heading, and what is under it.
+ *
+ * The heading asks in plain words what the section answers — "Why it came
+ * down" — and gives the science its own name beside that, in Arabic and as
+ * students call it, so that a reader who has never heard of asbāb al-nuzūl and
+ * one who came looking for it both find it.
+ */
+export function Section({
   id,
-  num,
-  kicker,
-  title,
+  term,
   sub,
   arabic,
-  ctx,
   innerRef,
   children,
 }: {
-  id: string;
-  num: string;
-  kicker: string;
-  title: string;
+  id: SectionId;
+  /** The science's own name. */
+  term?: string;
+  sub?: string;
+  arabic?: string;
+  innerRef?: RefObject<HTMLElement | null>;
+  children: ReactNode;
+}) {
+  const { t, arabicScript } = useLocale();
+  return (
+    <section id={`s-${id}`} data-ch={id} className={styles.section} ref={innerRef} aria-labelledby={`h-${id}`}>
+      <header className={styles.sectionHead}>
+        <h2 className={styles.sectionTitle} id={`h-${id}`}>
+          {t(`hall.at.${id}`)}
+        </h2>
+        {(term || arabic) && (
+          <p className={styles.sectionTerm}>
+            {/* In a language written in Arabic letters the term is the Arabic. */}
+            {!arabicScript && term && <span>{term}</span>}
+            {arabic && <span lang="ar">{arabic}</span>}
+          </p>
+        )}
+        {sub && <p className={styles.sectionSub}>{sub}</p>}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+/** A section that is one of the sciences, read from its books. */
+export function Chapter({
+  id,
+  ctx,
+  children,
+  ...head
+}: {
+  id: SectionId;
+  term: string;
   sub: string;
   arabic: string;
   ctx: StudyCtx;
@@ -41,25 +81,10 @@ export function Chapter({
 }) {
   const { t } = useLocale();
   return (
-    <section id={`s-${id}`} data-ch={id} className={styles.chapter} ref={innerRef}>
-      <div className={styles.wrap}>
-        <header className={`${styles.opener} ${ctx.seen(id) ? styles.risen : ""}`}>
-          <div className={styles.openNum} aria-hidden>
-            {num}
-          </div>
-          <div className={styles.openText}>
-            <div className={styles.kicker}>{kicker}</div>
-            <h2 className={styles.openTitle}>{title}</h2>
-            <div className={styles.openSub}>{sub}</div>
-          </div>
-          <div className={styles.openArabic} dir="rtl" lang="ar">
-            {arabic}
-          </div>
-        </header>
-        {ctx.booksDown && NEEDS_THE_BOOKS.has(id) && <Silent>{t("ulum.booksDown")}</Silent>}
-        {children}
-      </div>
-    </section>
+    <Section id={id} {...head}>
+      {ctx.booksDown && NEEDS_THE_BOOKS.has(id) && <Silent>{t("ulum.booksDown")}</Silent>}
+      {children}
+    </Section>
   );
 }
 
@@ -256,6 +281,9 @@ function RailBar({ at, count, go }: { at: number; count: number; go: (to: number
   );
 }
 
+/** How many leaves of a book are set out in one go. */
+const AT_ONCE = 6;
+
 /**
  * Long text, set on leaves that turn from right to left like the pages of an Arabic
  * book, each leaf no taller than the last, so that a passage of any length stays
@@ -274,6 +302,24 @@ export function Leaves({ lines, lineClass, render }: { lines: string[]; lineClas
   const size = Math.max(FEWEST_LETTERS, (width || 560) * LETTERS_PER_PIXEL);
   const leaves = useMemo(() => leavesOf(lines, size), [lines, size]);
   const { track, at, sync, go, onKey } = useRail(leaves.length);
+
+  // Al-Ṭabarī on one ayah, or a root in Lisān al-ʿArab, is some hundreds of
+  // leaves. The first few are set out at once and the rest a handful at a time
+  // when the page has nothing else to do, so that opening a book never holds it
+  // still. A leaf turned to before its time comes is set out then and there.
+  const [set, setSet] = useState({ leaves, upTo: AT_ONCE });
+  const upTo = set.leaves === leaves ? set.upTo : AT_ONCE;
+  useEffect(() => {
+    if (upTo >= leaves.length) return;
+    const more = () => setSet({ leaves, upTo: upTo + AT_ONCE });
+    if (typeof requestIdleCallback === "undefined") {
+      const id = setTimeout(more, 60);
+      return () => clearTimeout(id);
+    }
+    const id = requestIdleCallback(more, { timeout: 400 });
+    return () => cancelIdleCallback(id);
+  }, [leaves, upTo]);
+
   const body = (leaf: string[]) => leaf.map((l, i) => (render ? render(l, i) : <Line key={i} text={l} className={lineClass} />));
   if (leaves.length < 2) {
     return (
@@ -287,7 +333,7 @@ export function Leaves({ lines, lineClass, render }: { lines: string[]; lineClas
       <div className={styles.leafTrack} ref={track} dir="rtl" tabIndex={0} onScroll={sync} onKeyDown={(e) => onKey(e, true)}>
         {leaves.map((leaf, i) => (
           <section key={i} className={styles.leaf} aria-hidden={i !== at}>
-            <div className={styles.leafPage}>{body(leaf)}</div>
+            <div className={styles.leafPage}>{(i < upTo || Math.abs(i - at) < 2) && body(leaf)}</div>
           </section>
         ))}
       </div>

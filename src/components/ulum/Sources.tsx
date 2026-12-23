@@ -4,33 +4,26 @@ import { book, credit } from "@/lib/ulum/books";
 import { MORPHOLOGY_SOURCE } from "@/lib/quran/lexicon";
 import { TAFSIR_APP } from "@/lib/quran/tafsirApp";
 import { useLocale } from "@/lib/i18n";
-import { Chapter } from "./Chapter";
-import { useCitations, type Citations, type StudyCtx } from "./study";
+import { Section } from "./Chapter";
+import { useCitations, type Citations } from "./study";
 import { whoStyle } from "./who";
 import styles from "./AyahStudy.module.css";
 
 /**
- * 12 · Sources — every work this study cited, and the places it was opened,
- * built from what the chapters above actually showed. Then what the page stands
- * on that is not a book: the corpus, tafsir.app, and where the rest was read.
+ * Every work this room cited, and the places it was opened, built from what the
+ * sections above actually showed. Then what it stands on that is not a book: the
+ * corpus, tafsir.app, and where the rest was read — and, among the words, who
+ * served the lexicons and where the printed pages can be seen.
  */
-export function Sources({ ctx, cited }: { ctx: StudyCtx; cited: Citations }) {
-  const { t } = useLocale();
+export function Sources({ cited, scan }: { cited: Citations; /** The scanned pages of the word's root, and the root. */ scan?: { href: string; root: string } | null }) {
+  const { t, rich } = useLocale();
   const list = useCitations(cited)
     .map(({ id, places }) => ({ id, places, b: book(id) }))
     .filter((x) => x.b)
     .sort((a, b) => (a.b!.died ?? 1500) - (b.b!.died ?? 1500));
 
   return (
-    <Chapter
-      id="sources"
-      num="12"
-      kicker={t("ulum.k.sources", { count: list.length })}
-      title={t("ulum.ch.sources")}
-      sub={t("ulum.s.sources")}
-      arabic="المصادر"
-      ctx={ctx}
-    >
+    <Section id="sources" sub={list.length ? t("ulum.k.sources", { count: list.length }) : undefined} arabic="المصادر">
       <div className={styles.ledger}>
         {list.map(({ id, places, b }, k) => (
           <div key={id} className={styles.ledgerRow} style={whoStyle(id)}>
@@ -49,6 +42,27 @@ export function Sources({ ctx, cited }: { ctx: StudyCtx; cited: Citations }) {
           </div>
         ))}
       </div>
+      {scan !== undefined && (
+        <p className={styles.colophon}>
+          {rich(
+            "study.source.served",
+            {
+              served: (words) => (
+                <a href={MORPHOLOGY_SOURCE.servedHref} target="_blank" rel="noopener noreferrer">
+                  {words}
+                </a>
+              ),
+            },
+            { served: MORPHOLOGY_SOURCE.served },
+          )}{" "}
+          {scan && (
+            <a href={scan.href} target="_blank" rel="noopener noreferrer">
+              {t("study.source.scansValue", { root: scan.root })}
+            </a>
+          )}
+        </p>
+      )}
+      {scan !== undefined && <p className={styles.colophon}>{t("study.generated")}</p>}
       <p className={styles.colophon}>
         {t("ulum.colophon", { corpus: MORPHOLOGY_SOURCE.name, site: TAFSIR_APP.name, shamela: "Shamela", openiti: "OpenITI" })}{" "}
         <a href={MORPHOLOGY_SOURCE.href} target="_blank" rel="noopener noreferrer">
@@ -74,6 +88,6 @@ export function Sources({ ctx, cited }: { ctx: StudyCtx; cited: Citations }) {
           (CC BY-NC-SA 4.0)
         </a>
       </p>
-    </Chapter>
+    </Section>
   );
 }

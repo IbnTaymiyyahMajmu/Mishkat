@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchVerse } from "@/lib/quran/api";
 import { SURAH_NAMES } from "@/lib/quran/surahNames";
 import { useSettings } from "@/lib/store/settings";
+import { tafsirHref } from "@/lib/tafsirHref";
 import { useLocale, type MessageKey } from "@/lib/i18n";
 import { useSurahNames } from "@/lib/i18n/surah";
 import { CITES, FILED, TRACED, fetchSunnahIndex, type SunnahIndex } from "@/lib/sunnah/data";
@@ -306,7 +307,7 @@ function OnAyah({
           <span className={styles.hint}>
             {here ? t(measure === "h" ? "hadith.map.cellHadith" : "hadith.map.cellReports", { key: `${s}:${a}`, count: here }) : t("hadith.map.cellNone", { key: `${s}:${a}` })}
             {" · "}
-            <Link href={`/ayah/?v=${s}:${a}`}>{t("hadith.ayah.study")}</Link>
+            <Link href={tafsirHref({ v: `${s}:${a}`, room: "deep" })}>{t("hadith.ayah.study")}</Link>
           </span>
         </div>
       )}

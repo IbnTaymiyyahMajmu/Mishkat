@@ -23,6 +23,7 @@ import {
 import { readGrammar, romanizeRoot, sayPos } from "@/lib/quran/morphology";
 import { stripDiacritics } from "@/lib/text";
 import { useGoToVerse } from "@/lib/useGoToVerse";
+import { wordHref } from "@/lib/tafsirHref";
 import { useLocale } from "@/lib/i18n";
 import { markWords } from "@/components/study/mark";
 import styles from "./Panels.module.css";
@@ -182,16 +183,8 @@ export function WordStudyPanel({ verse, word, surahName, onOpenTafsir }: Props) 
           column this narrow is good for. Reading Ibn Manẓūr at length is not,
           so the way through to the page that is built for it sits at the top
           rather than at the end of a scroll. */}
-      <Link href={`/study/?w=${studyKey}`} className="btn btn-secondary btn-block" style={{ marginTop: 18 }}>
+      <Link href={wordHref(verseKey, word.position)} className="btn btn-secondary btn-block" style={{ marginTop: 18 }}>
         {t("word.inFull")}
-      </Link>
-      {/* And the whole ayah the word stands in, science by science. */}
-      <Link
-        href={`/ayah/?v=${verseKey}${word?.position && word.position > 1 ? `&w=${word.position}` : ""}`}
-        className="btn btn-ghost btn-block"
-        title={t("ulum.openHint")}
-      >
-        {t("ulum.open")}
       </Link>
 
       {/* ── what the word is made of ───────────────────────────────────── */}
@@ -382,7 +375,7 @@ export function WordStudyPanel({ verse, word, surahName, onOpenTafsir }: Props) 
                         {t("common.close")}
                       </button>
                       <div style={{ flex: 1 }} />
-                      <Link href={`/study/?w=${studyKey}&work=${w.id}`} className={styles.sourceLink}>
+                      <Link href={wordHref(verseKey, word.position, { lex: w.id })} className={styles.sourceLink}>
                         {t("word.readEntry")} {arrows.next}
                       </Link>
                     </footer>
@@ -393,7 +386,7 @@ export function WordStudyPanel({ verse, word, surahName, onOpenTafsir }: Props) 
           })}
 
           <div className={styles.workFoot} style={{ borderTop: 0, paddingLeft: 0, paddingRight: 0 }}>
-            <Link href={`/study/?w=${studyKey}`} className={styles.sourceLink}>
+            <Link href={wordHref(verseKey, word.position, { at: "lexicons" })} className={styles.sourceLink}>
               {works?.length ? t("word.allEntriesN", { count: works.length }) : t("word.allEntries")} {arrows.next}
             </Link>
           </div>
@@ -476,7 +469,7 @@ export function WordStudyPanel({ verse, word, surahName, onOpenTafsir }: Props) 
 
         {byRoot && byRoot.total > elsewhere.length + 1 && (
           <div className={styles.workFoot} style={{ borderTop: 0, paddingLeft: 0, paddingRight: 0 }}>
-            <Link href={`/study/?w=${studyKey}#occurrences`} className={styles.sourceLink}>
+            <Link href={wordHref(verseKey, word.position, { at: "occurs" })} className={styles.sourceLink}>
               {t("word.everyOccurrence")} {arrows.next}
             </Link>
           </div>

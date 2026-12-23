@@ -108,7 +108,7 @@ export function Fawaid({ ctx, jd }: { ctx: StudyCtx; jd: { j: Jadwal; read: Read
   const loading = aysar.loading || uthaymin.loading;
 
   return (
-    <Chapter id="fawaid" num="11" kicker={t("ulum.k.fawaid")} title={t("ulum.t.fawaid")} sub={t("ulum.s.fawaid")} arabic="الفوائد" ctx={ctx} innerRef={ref}>
+    <Chapter id="fawaid" term={t("ulum.t.fawaid")} sub={t("ulum.s.fawaid")} arabic="الفوائد" ctx={ctx} innerRef={ref}>
       {points.length === 0 ? (
         <Silent>{loading ? t("ulum.loading") : t("ulum.fawaid.none")}</Silent>
       ) : (

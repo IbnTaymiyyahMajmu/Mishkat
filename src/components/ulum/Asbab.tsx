@@ -6,6 +6,7 @@ import { fetchVerse } from "@/lib/quran/api";
 import type { Verse } from "@/lib/quran/types";
 import { useSettings } from "@/lib/store/settings";
 import { plainText } from "@/lib/text";
+import { tafsirHref } from "@/lib/tafsirHref";
 import { useLocale } from "@/lib/i18n";
 import { Block, BookText, Chapter, Cite, Silent } from "./Chapter";
 import { useBook, useNear, type StudyCtx } from "./study";
@@ -50,7 +51,7 @@ export function Asbab({ ctx, prevKey, nextKey }: { ctx: StudyCtx; prevKey: strin
   ];
 
   return (
-    <Chapter id="asbab" num="06" kicker={t("ulum.k.asbab")} title={t("ulum.t.asbab")} sub={t("ulum.s.asbab")} arabic="أسباب النزول" ctx={ctx} innerRef={ref}>
+    <Chapter id="asbab" term={t("ulum.t.asbab")} sub={t("ulum.s.asbab")} arabic="أسباب النزول" ctx={ctx} innerRef={ref}>
       {wahidi.p ? (
         <div className={styles.report}>
           <div>
@@ -70,7 +71,7 @@ export function Asbab({ ctx, prevKey, nextKey }: { ctx: StudyCtx; prevKey: strin
       ) : (
         <div className={styles.two}>
           <div className={styles.bigLine}>{wahidi.loading ? t("ulum.loading") : t("ulum.asbab.none")}</div>
-          <p className={styles.prose}>{t("ulum.asbab.noneBody")}</p>
+          {!wahidi.loading && <p className={styles.prose}>{t("ulum.asbab.noneBody")}</p>}
         </div>
       )}
 
@@ -84,14 +85,14 @@ export function Asbab({ ctx, prevKey, nextKey }: { ctx: StudyCtx; prevKey: strin
                     {c.me ? (
                       <div className={styles.siyaqKey}>{c.k}</div>
                     ) : (
-                      <Link className={styles.siyaqKey} href={`/ayah/?v=${c.k}`}>
+                      <Link className={styles.siyaqKey} href={tafsirHref({ v: c.k, room: "deep" })}>
                         {c.k}
                       </Link>
                     )}
                     <div className={styles.siyaqAr} dir="rtl" lang="ar">
                       {c.me ? ctx.words.map((w) => w.ar).join(" ") : (c.v?.text_uthmani ?? "")}
                     </div>
-                    <div className={styles.siyaqEn}>{c.me ? ctx.translation : plainText(c.v?.translations?.[0]?.text ?? "")}</div>
+                    <div className={styles.siyaqEn} dir="auto">{c.me ? ctx.translation : plainText(c.v?.translations?.[0]?.text ?? "")}</div>
                   </>
                 ) : (
                   <Silent>{idx === 0 ? t("ulum.siyaq.first") : t("ulum.siyaq.last")}</Silent>

@@ -108,7 +108,7 @@ const NAV: { href: string; label: MessageKey; match: (p: string) => boolean; ico
   {
     href: "/tafsir/",
     label: "nav.tafsir",
-    match: (p) => p.startsWith("/tafsir"),
+    match: (p) => /^\/(tafsir|ayah|study)/.test(p),
     // The shelf: volumes standing, one leaning.
     icon: (
       <>

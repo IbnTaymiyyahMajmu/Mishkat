@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { WordStudy } from "@/components/study/WordStudy";
+import { Forward } from "@/components/Forward";
 
 export const metadata: Metadata = {
   title: "Study a word",
-  description:
-    "One word of the Qur'an in full: its segments and their grammar, its root, everywhere it occurs, and the classical lexicons on it.",
+  description: "One word of the Qur'an in full, on the tafsir page.",
+  robots: { index: false },
 };
 
 /**
- * One page for one word, reached as `/study/?w=1:2:3`.
- *
- * The word is a query rather than a path segment because the site is exported
- * as static files and there are 77,430 words in the muṣḥaf — a route parameter
- * would mean prerendering 77,430 pages to serve one of them. A query costs one
- * page and reads the same in the address bar.
+ * `/study/?w=1:2:3&work=4#occurrences`, as the study of a word used to be
+ * addressed. It is a room of the tafsir page now, and this sends the reader to
+ * the same word there, with the same lexicon or section open.
  *
  * `useSearchParams` suspends on a statically rendered page, so the boundary is
  * required rather than decorative: without it the export fails.
@@ -22,7 +19,7 @@ export const metadata: Metadata = {
 export default function StudyPage() {
   return (
     <Suspense fallback={null}>
-      <WordStudy />
+      <Forward from="word" />
     </Suspense>
   );
 }

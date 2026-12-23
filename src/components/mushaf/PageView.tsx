@@ -519,8 +519,8 @@ export function PageView() {
             <Link href={`/read/${pickedSurah}/#${picked}`} className="btn btn-primary">
               {t("pages.openReader")}
             </Link>
-            <Link href={`/ayah/?v=${picked}`} className="btn btn-secondary">
-              {t("ulum.open")}
+            <Link href={`/tafsir/?v=${picked}`} className="btn btn-secondary">
+              {t("common.tafsir")}
             </Link>
             {/* What the Sunnah says of it, where it says anything. */}
             {pickedHadith > 0 && (
